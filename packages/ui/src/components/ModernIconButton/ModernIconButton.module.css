@@ -1,0 +1,96 @@
+@keyframes lcd-iconbtn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--lh-radius-pill);
+  background-color: transparent;
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  line-height: 0;
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+  user-select: none;
+  appearance: none;
+  transition: background-color 0.15s ease;
+}
+
+.root:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-state-hover);
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.root:disabled,
+.root[aria-disabled="true"] {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.small {
+  padding: 5px;
+}
+
+.large {
+  padding: 12px;
+}
+
+.neutral {
+  color: var(--lh-text-secondary);
+}
+
+.primary {
+  color: var(--lh-tone-primary-fill);
+}
+
+.error {
+  color: var(--lh-tone-error-fill);
+}
+
+.inherit {
+  color: inherit;
+}
+
+.hiddenIcon {
+  display: inline-flex;
+  visibility: hidden;
+}
+
+.spinnerOverlay {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--lh-radius-pill);
+  animation: lcd-iconbtn-spin 0.7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation-duration: 1.8s;
+  }
+}

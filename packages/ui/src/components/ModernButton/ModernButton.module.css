@@ -1,0 +1,239 @@
+@keyframes lcd-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.root {
+  --lcd-btn-fg: var(--lh-tone-primary-on);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-width: 64px;
+  padding: calc(var(--lh-density, 1) * 6px) 18px;
+  border: 0;
+  border-radius: var(--lh-radius-btn);
+  background-color: transparent;
+  color: var(--lcd-btn-fg);
+  font-family: var(--font-body);
+  font-size: var(--lh-type-button-size);
+  font-weight: var(--lh-type-button-weight);
+  line-height: var(--lh-type-button-leading);
+  letter-spacing: var(--lh-type-button-tracking);
+  text-decoration: none;
+  text-transform: none;
+  vertical-align: middle;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  appearance: none;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.small {
+  padding: 4px 18px;
+  font-size: var(--lh-type-caption-size);
+}
+
+.large {
+  padding: 8px 18px;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* Variants */
+.primary {
+  --lcd-btn-fg: var(--lh-tone-primary-on);
+  color: var(--lh-tone-primary-on);
+  background-color: var(--lh-tone-primary-fill);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.primary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-tone-primary-fill-hover);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.son {
+  --lcd-btn-fg: var(--lh-tone-accent-on);
+  color: var(--lh-tone-accent-on);
+  background-color: var(--lh-tone-accent-fill);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.son:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-tone-accent-fill-hover);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.straw {
+  --lcd-btn-fg: var(--lh-tone-warning-on);
+  color: var(--lh-tone-warning-on);
+  background-color: var(--lh-tone-warning-fill);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.straw:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-tone-warning-fill-hover);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.danger {
+  --lcd-btn-fg: var(--lh-tone-error-on);
+  color: var(--lh-tone-error-on);
+  background-color: var(--lh-tone-error-fill);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.danger:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-tone-error-fill-hover);
+  box-shadow: var(--lh-shadow-btn);
+}
+
+.secondary {
+  --lcd-btn-fg: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-fill);
+  background-color: transparent;
+  border: 1.5px solid var(--lh-tone-primary-fill);
+}
+
+.secondary:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-state-hover);
+  border-color: var(--lh-tone-primary-fill-hover);
+}
+
+.ghost {
+  --lcd-btn-fg: var(--lh-text-primary);
+  color: var(--lh-text-primary);
+  background-color: transparent;
+}
+
+.ghost:hover:not(:disabled):not([aria-disabled="true"]) {
+  background-color: var(--lh-state-hover);
+}
+
+/* Disabled states */
+.root:disabled,
+.root[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+.primary:disabled,
+.primary[aria-disabled="true"],
+.son:disabled,
+.son[aria-disabled="true"],
+.straw:disabled,
+.straw[aria-disabled="true"],
+.danger:disabled,
+.danger[aria-disabled="true"] {
+  opacity: 0.5;
+}
+
+.secondary:disabled,
+.secondary[aria-disabled="true"],
+.ghost:disabled,
+.ghost[aria-disabled="true"] {
+  color: var(--lh-text-disabled);
+}
+
+/* Icons */
+.startIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 8px;
+  margin-left: -4px;
+}
+
+.small .startIcon {
+  margin-left: -2px;
+}
+
+.endIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 8px;
+  margin-right: -4px;
+}
+
+.small .endIcon {
+  margin-right: -2px;
+}
+
+.arrow {
+  transition: transform 0.15s ease;
+}
+
+/* Loading states */
+.loadingCenter {
+  color: transparent;
+}
+
+.spinnerOverlay {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--lcd-btn-fg);
+  pointer-events: none;
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--lh-radius-pill);
+  animation: lcd-btn-spin 0.7s linear infinite;
+}
+
+/* Hover delight */
+@media (hover: hover) {
+  .root:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: translateY(-1px);
+  }
+
+  .root:hover:not(:disabled):not([aria-disabled="true"]) .arrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .root:hover:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
+  }
+
+  .arrow {
+    transition: none;
+  }
+
+  .root:hover:not(:disabled):not([aria-disabled="true"]) .arrow {
+    transform: none;
+  }
+
+  .spinner {
+    animation-duration: 1.8s;
+  }
+}

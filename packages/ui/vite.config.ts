@@ -12,6 +12,8 @@ const ENTRIES: Record<string, string> = {
   index: resolve(srcDir, "index.ts"),
   "provider/ModernUIProvider": resolve(srcDir, "provider/ModernUIProvider.tsx"),
   "icons/index": resolve(srcDir, "icons/index.ts"),
+  "components/ModernButton/index": resolve(srcDir, "components/ModernButton/index.tsx"),
+  "components/ModernIconButton/index": resolve(srcDir, "components/ModernIconButton/index.tsx"),
 };
 
 /**
