@@ -89,7 +89,41 @@ try {
     stdio: "inherit",
   });
 
-  console.log("smoke-pack passed: ESM, CJS, CSS export, and tarball contents verified.");
+  // Verify TypeScript side-effect CSS imports under bundler and nodenext resolution.
+  const tscBin = resolve(repoRoot, "node_modules/typescript/bin/tsc");
+  writeFileSync(
+    join(appDir, "css-imports.ts"),
+    [
+      'import "@lcdkhoa/design-tokens/css/all.css";',
+      'import "@lcdkhoa/design-tokens/tailwind.css";',
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  for (const moduleResolution of ["bundler", "nodenext"]) {
+    const moduleMode = moduleResolution === "nodenext" ? "nodenext" : "esnext";
+    execFileSync(
+      process.execPath,
+      [
+        tscBin,
+        "--noEmit",
+        "--noUncheckedSideEffectImports",
+        "--module",
+        moduleMode,
+        "--moduleResolution",
+        moduleResolution,
+        join(appDir, "css-imports.ts"),
+      ],
+      {
+        cwd: appDir,
+        stdio: "inherit",
+      },
+    );
+  }
+
+  console.log(
+    "smoke-pack passed: ESM, CJS, CSS export, TypeScript CSS imports, and tarball contents verified.",
+  );
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
 }

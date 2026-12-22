@@ -339,7 +339,7 @@ export const inkMist: Skin = {
       divider: "#30363D",
       action: {
         hover: "rgba(88,166,255,0.08)",
-        selected: "rgba(88,166,255,0.14)",
+        selected: "rgba(88,166,255,0.12)",
         focus: "rgba(88,166,255,0.24)",
       },
       table: {

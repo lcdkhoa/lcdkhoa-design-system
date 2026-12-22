@@ -155,4 +155,13 @@ describe("shapeCssVars", () => {
     expect(vars["--lh-heading-wt-1"]).toBe(wt1);
     expect(vars["--lh-heading-wt"]).toBe(wt);
   });
+
+  it("falls back to the skin's shape values when patch fields are invalid", () => {
+    const badPatch = {
+      typeRatio: 1.3,
+      density: "x",
+      radiusScale: Number.NaN,
+    } as unknown as Parameters<typeof shapeCssVars>[1];
+    expect(shapeCssVars(sample, badPatch)).toEqual(shapeCssVars(sample));
+  });
 });

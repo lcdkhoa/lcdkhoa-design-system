@@ -18,3 +18,4 @@ for (const skin of skins) {
 
 writeFileSync(resolve(distCssDir, "all.css"), allSkinsCss(skins), "utf8");
 copyFileSync(resolve(pkgRoot, "src/tailwind.css"), resolve(pkgRoot, "dist/tailwind.css"));
+writeFileSync(resolve(pkgRoot, "dist/css.d.ts"), "export {};\n", "utf8");

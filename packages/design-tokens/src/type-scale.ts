@@ -1,5 +1,17 @@
-// Typography scale variables for body and utility text roles.
-// Headings h1-h4 are emitted by shapeCssVars so they respond to typeRatio.
+// Typography scale variables for body, utility, and heading text roles.
+// Headings h1-h4 keep size and weight in shapeCssVars so they respond to typeRatio;
+// this module emits their leading and tracking alongside the 12 non-display roles.
+//
+// Font and weight mapping per role:
+//   h1           var(--font-display), weight var(--lh-heading-wt-1)
+//   h2-h4        var(--font-display), weight var(--lh-heading-wt)
+//   caption3     var(--font-mono)
+//   h5, h6,
+//   body1-body3,
+//   subtitle1-2,
+//   button,
+//   caption,
+//   caption1-2   var(--font-body)
 
 interface TypeRoleSpec {
   size: string;
@@ -7,6 +19,13 @@ interface TypeRoleSpec {
   leading: string;
   tracking: string;
 }
+
+const HEADING_METRICS: Record<string, Pick<TypeRoleSpec, "leading" | "tracking">> = {
+  h1: { leading: "1.15", tracking: "-0.015em" },
+  h2: { leading: "1.2", tracking: "-0.01em" },
+  h3: { leading: "1.25", tracking: "-0.005em" },
+  h4: { leading: "1.3", tracking: "normal" },
+};
 
 const TYPE_ROLES: Record<string, TypeRoleSpec> = {
   h5: { size: "1.125rem", weight: "700", leading: "1.4", tracking: "normal" },
@@ -23,9 +42,16 @@ const TYPE_ROLES: Record<string, TypeRoleSpec> = {
   caption3: { size: "0.625rem", weight: "500", leading: "1.4", tracking: "0.06em" },
 };
 
-/** Emits `--lh-type-<role>-{size,weight,leading,tracking}` for all 12 non-display text roles. */
+/**
+ * Emits `--lh-type-<role>-{leading,tracking}` for h1-h4 and
+ * `--lh-type-<role>-{size,weight,leading,tracking}` for all 12 non-display text roles.
+ */
 export function typeCssVars(): Record<string, string> {
   const vars: Record<string, string> = {};
+  for (const [role, spec] of Object.entries(HEADING_METRICS)) {
+    vars[`--lh-type-${role}-leading`] = spec.leading;
+    vars[`--lh-type-${role}-tracking`] = spec.tracking;
+  }
   for (const [role, spec] of Object.entries(TYPE_ROLES)) {
     vars[`--lh-type-${role}-size`] = spec.size;
     vars[`--lh-type-${role}-weight`] = spec.weight;

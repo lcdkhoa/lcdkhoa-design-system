@@ -36,9 +36,21 @@ Activate a skin by setting `data-lh-skin` on `<html>` (or on any subtree wrapper
 </html>
 ```
 
+Setting `data-lh-skin` only defines CSS custom properties — it does not paint the surface, text color, or base font. Apply them in your app stylesheet:
+
+```css
+[data-lh-skin] {
+  background: var(--lh-surface-page);
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+}
+```
+
+Set `--lh-*` tokens from one source only (either the shipped CSS file or `skinCssVars()`), because `[data-lh-skin]` and `:root` have equal specificity.
+
 ### Dark mode
 
-Skins that define a dark scheme (currently `ink-mist`) switch when `data-lh-scheme="dark"` is set alongside `data-lh-skin`:
+Skins that define a dark scheme (currently `ink-mist`) switch when `data-lh-scheme="dark"` is set on the same element as `data-lh-skin`:
 
 ```html
 <html data-lh-skin="ink-mist" data-lh-scheme="dark">
@@ -46,7 +58,7 @@ Skins that define a dark scheme (currently `ink-mist`) switch when `data-lh-sche
 </html>
 ```
 
-Light-only skins stay light even when `data-lh-scheme="dark"` is present.
+Light-only skins stay light even when `data-lh-scheme="dark"` is present. A nested element that sets `data-lh-skin` without `data-lh-scheme` is light.
 
 ### Tailwind CSS v4
 
@@ -58,9 +70,35 @@ Import the preset after Tailwind to map `--lh-*` tokens into `@theme inline` uti
 @import "@lcdkhoa/design-tokens/tailwind.css";
 ```
 
+Note that this package's `--font-mono` replaces Tailwind's default `--font-mono`.
+
 ### Fonts
 
-This package does not bundle or fetch webfonts. It references CSS variables such as `--font-bricolage`, `--font-bevn`, `--font-plex-mono`, `--font-playfair`, `--font-montserrat`, and `--font-jetbrains-mono`, with `:where(:root)` fallbacks to each font family name. Load the fonts you need in your app (for example via `next/font` or `@fontsource/*`).
+This package does not bundle or fetch webfonts. It references the following CSS variables with `:where(:root)` fallbacks to each family name. Load the fonts you need in your app (for example via `next/font` or `@fontsource/*`). When using `next/font`, place the generated font variable classes on the element that has `data-lh-skin` or on an ancestor of it.
+
+| CSS variable            | Font family         |
+| ----------------------- | ------------------- |
+| `--font-bricolage`      | Bricolage Grotesque |
+| `--font-bevn`           | Be Vietnam Pro      |
+| `--font-plex-mono`      | IBM Plex Mono       |
+| `--font-comfortaa`      | Comfortaa           |
+| `--font-baloo2`         | Baloo 2             |
+| `--font-nunito`         | Nunito              |
+| `--font-literata`       | Literata            |
+| `--font-roboto-slab`    | Roboto Slab         |
+| `--font-space-grotesk`  | Space Grotesk       |
+| `--font-playfair`       | Playfair Display    |
+| `--font-montserrat`     | Montserrat          |
+| `--font-jetbrains-mono` | JetBrains Mono      |
+
+### Typography font mapping
+
+| Role                                                                                       | Font variable         | Heading weight variable |
+| ------------------------------------------------------------------------------------------ | --------------------- | ----------------------- |
+| `h1`                                                                                       | `var(--font-display)` | `--lh-heading-wt-1`     |
+| `h2`–`h4`                                                                                  | `var(--font-display)` | `--lh-heading-wt`       |
+| `caption3`                                                                                 | `var(--font-mono)`    | —                       |
+| `h5`, `h6`, `body1`–`body3`, `subtitle1`, `subtitle2`, `button`, `caption`, `caption1`–`2` | `var(--font-body)`    | —                       |
 
 ### JavaScript / TypeScript API
 

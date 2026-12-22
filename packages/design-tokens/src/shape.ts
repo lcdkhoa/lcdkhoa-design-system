@@ -72,19 +72,30 @@ export const SHAPE_VAR_NAMES: readonly string[] = Object.freeze([
   "--lh-heading-wt",
 ]);
 
-/** Merges a sparse `ShapePatch` over a base `SkinShape`, ignoring `undefined` fields. */
+function pickAllowed<T>(allowed: readonly T[], value: unknown, fallback: T): T {
+  return allowed.includes(value as T) ? (value as T) : fallback;
+}
+
+/** Merges a sparse `ShapePatch` over a base `SkinShape`, falling back to `base` for invalid or `undefined` fields. */
 export function resolveShape(base: SkinShape, patch?: ShapePatch | null): SkinShape {
   if (!patch) return base;
+  const radiusScale =
+    typeof patch.radiusScale === "number" &&
+    Number.isFinite(patch.radiusScale) &&
+    patch.radiusScale >= RADIUS_SCALE_MIN &&
+    patch.radiusScale <= RADIUS_SCALE_MAX
+      ? patch.radiusScale
+      : base.radiusScale;
   return {
     ...base,
-    radiusScale: patch.radiusScale ?? base.radiusScale,
-    buttonShape: patch.buttonShape ?? base.buttonShape,
-    inputStyle: patch.inputStyle ?? base.inputStyle,
-    borderWidth: patch.borderWidth ?? base.borderWidth,
-    shadowStyle: patch.shadowStyle ?? base.shadowStyle,
-    surface: patch.surface ?? base.surface,
-    density: patch.density ?? base.density,
-    typeRatio: patch.typeRatio ?? base.typeRatio,
+    radiusScale,
+    buttonShape: pickAllowed(BUTTON_SHAPES, patch.buttonShape, base.buttonShape),
+    inputStyle: pickAllowed(INPUT_STYLES, patch.inputStyle, base.inputStyle),
+    borderWidth: pickAllowed(BORDER_WIDTHS, patch.borderWidth, base.borderWidth),
+    shadowStyle: pickAllowed(SHADOW_STYLES, patch.shadowStyle, base.shadowStyle),
+    surface: pickAllowed(SURFACES, patch.surface, base.surface),
+    density: pickAllowed(DENSITIES, patch.density, base.density),
+    typeRatio: pickAllowed(TYPE_RATIOS, patch.typeRatio, base.typeRatio),
   };
 }
 

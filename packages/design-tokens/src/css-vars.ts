@@ -77,7 +77,9 @@ export function skinCssVars(
     "--lh-hairline": isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)",
     "--lh-hero-gradient": `linear-gradient(135deg, ${ramps.primary[50]} 0%, ${ramps.accent[50]} 100%)`,
     "--lh-media-gradient": `linear-gradient(135deg, ${ramps.primary[50]} 0%, ${ramps.primary[100]} 100%)`,
-    "--lh-auth-gradient": `linear-gradient(155deg, ${ramps.primary[700]} 0%, ${ramps.primary[600]} 45%, ${ramps.primary[500]} 100%)`,
+    "--lh-auth-gradient": isDark
+      ? `linear-gradient(155deg, ${ramps.primary[200]} 0%, ${ramps.primary[300]} 45%, ${ramps.primary[400]} 100%)`
+      : `linear-gradient(155deg, ${ramps.primary[700]} 0%, ${ramps.primary[600]} 45%, ${ramps.primary[500]} 100%)`,
     "--lh-card-glass": neutral[0],
     "--lh-page-pattern": pattern.image,
     "--lh-page-pattern-size": pattern.size,
