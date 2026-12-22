@@ -13,6 +13,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
 - Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) làm trên nhánh `feat/step-2-ui-base`, plan
   `docs/superpowers/plans/2026-12-22-step-2-ui-base.md`. Tiếp theo là bước 3: chốt biến bóng của lớp nổi, `ModernHelpTooltip`, rồi ô nhập liệu.
+- Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
