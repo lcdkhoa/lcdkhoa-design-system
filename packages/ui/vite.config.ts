@@ -1,5 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
-import { dirname, resolve } from "node:path";
+import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { transformCssModule } from "./scripts/css-modules";
@@ -11,6 +11,7 @@ const srcDir = resolve(here, "src");
 const ENTRIES: Record<string, string> = {
   index: resolve(srcDir, "index.ts"),
   "provider/ModernUIProvider": resolve(srcDir, "provider/ModernUIProvider.tsx"),
+  "icons/index": resolve(srcDir, "icons/index.ts"),
 };
 
 /**
@@ -19,18 +20,26 @@ const ENTRIES: Record<string, string> = {
  */
 function deterministicCssModulesPlugin(): Plugin {
   const prefix = "\0lcd-css-module:";
+  const idToPath = new Map<string, string>();
   return {
     name: "lcd-deterministic-css-modules",
     enforce: "pre",
     resolveId(source, importer) {
       if (source.endsWith(".module.css") && importer) {
-        return prefix + resolve(dirname(importer), source);
+        const realPath = resolve(dirname(importer), source);
+        const rel = relative(srcDir, realPath)
+          .replaceAll("\\", "/")
+          .replace(/\.module\.css$/, ".css-map.js");
+        const virtualId = `${prefix}${rel}`;
+        idToPath.set(virtualId, realPath);
+        return virtualId;
       }
       return null;
     },
     load(id) {
       if (!id.startsWith(prefix)) return null;
-      const realPath = id.slice(prefix.length);
+      const realPath = idToPath.get(id);
+      if (!realPath) return null;
       const raw = readFileSync(realPath, "utf8");
       const { classes } = transformCssModule(raw, realPath);
       return `export default ${JSON.stringify(classes)};\n`;
