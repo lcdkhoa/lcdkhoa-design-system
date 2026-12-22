@@ -594,6 +594,24 @@
             "Found in the step 1 review. `[data-lh-skin]` and `:root` have equal specificity, so with two sources the later one wins. `SKIN_IDS` lists every skin of the package, including MayGuy's. Exception to D-12: `--lh-auth-gradient` carries white text, so in dark it uses the dark end of the ramp (200 to 400). Still open: shadow variables for floating layers, to settle before step 4.",
           tags: ["Tokens", "Process"],
         },
+        {
+          id: "D-14",
+          date: "2026-12-22",
+          decision:
+            "**Step 2 ships nine components without overlays, and `ModernIconButton` is new.** `ModernSnackbar` and `ModernLoadingOverlay` move to step 4; `ModernHelpTooltip` comes first in step 3.",
+          notes:
+            "Approved by the owner on 2026-12-22. `ModernField` and `ModernTextField` need the tooltip, so the shadow variables for floating layers must be settled before step 3. Little House uses MUI's `IconButton` in 134 places and MayGuy in 30. Google, Facebook and Messenger logos and the subject icon map stay in Little House: third-party marks and business data.",
+          tags: ["Components"],
+        },
+        {
+          id: "D-15",
+          date: "2026-12-22",
+          decision:
+            "**Components report results through callbacks and never show a toast themselves.** `ModernCopyButton` has `onCopied` and `onCopyError`; `ModernShareButton` has `onShared` and `onShareError`.",
+          notes:
+            "Approved by the owner on 2026-12-22. The app owns its toast. Both buttons still announce success to screen readers through a visually hidden status region.",
+          tags: ["Components"],
+        },
       ];
 
       // <</DECISIONS>>

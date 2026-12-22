@@ -8,9 +8,10 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 ## 1. Trạng thái
 
-- Bước 1 (khung repo, gói token, Storybook, CI) đã làm xong trên nhánh `feat/step-1-tokens`. Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
+- Bước 1 (khung repo, gói token, Storybook, CI) đã vào `main` (PR #1). Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
 - GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Plan bước 1:
   `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
+- Đang làm bước 2 trên nhánh `feat/step-2-ui-base`, plan `docs/superpowers/plans/2026-12-22-step-2-ui-base.md`.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế
