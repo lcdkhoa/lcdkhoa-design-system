@@ -36,44 +36,23 @@ export interface TooltipProps {
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-function isInsideVisuallyHidden(el: HTMLElement, root: HTMLElement | null): boolean {
-  let cur: HTMLElement | null = el;
-  while (cur && cur !== root) {
-    if (
-      cur.style.position === "absolute" &&
-      cur.style.width === "1px" &&
-      cur.style.height === "1px"
-    ) {
-      return true;
-    }
-    cur = cur.parentElement;
-  }
-  return false;
+function getHiddenTooltipClone(contentEl: HTMLDivElement | null): HTMLElement | null {
+  if (!contentEl || contentEl.getAttribute("role") === "tooltip") return null;
+  return contentEl.querySelector<HTMLElement>('[role="tooltip"]');
 }
 
 function getVisibleFocusables(contentEl: HTMLDivElement | null): HTMLElement[] {
   if (!contentEl) return [];
+  const hiddenClone = getHiddenTooltipClone(contentEl);
   const all = contentEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
   const out: HTMLElement[] = [];
   for (const el of all) {
-    if (isInsideVisuallyHidden(el, contentEl)) continue;
+    if (hiddenClone?.contains(el)) continue;
     const cs = window.getComputedStyle(el);
     if (cs.display === "none") continue;
     out.push(el);
   }
   return out;
-}
-
-function getNextTabbableAfter(target: HTMLElement): HTMLElement | null {
-  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
-    (el) => {
-      if (isInsideVisuallyHidden(el, document.body)) return false;
-      const cs = window.getComputedStyle(el);
-      return cs.display !== "none" && cs.visibility !== "hidden";
-    },
-  );
-  const idx = all.indexOf(target);
-  return idx >= 0 && idx + 1 < all.length ? all[idx + 1]! : null;
 }
 
 /**
@@ -94,6 +73,7 @@ export function Tooltip({
   const [open, setOpen] = useState(false);
   const pinnedRef = useRef(false);
   const keepOnClickRef = useRef(false);
+  const suppressFocusOpenRef = useRef(false);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastCloseSignalRef = useRef(closeSignal);
@@ -111,24 +91,23 @@ export function Tooltip({
     }
   }, [closeSignal, closeTooltip]);
 
-  // Remove tab stops and duplicate ids from Radix's hidden visually-hidden clone.
+  // Remove tab stops and duplicate ids from Radix's hidden role="tooltip" clone.
   useLayoutEffect(() => {
     if (!open || !contentRef.current) return;
-    for (const el of contentRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) {
-      if (isInsideVisuallyHidden(el, contentRef.current)) {
-        el.setAttribute("tabindex", "-1");
-      }
+    const hiddenClone = getHiddenTooltipClone(contentRef.current);
+    if (!hiddenClone) return;
+    for (const el of hiddenClone.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) {
+      el.setAttribute("tabindex", "-1");
     }
-    for (const el of contentRef.current.querySelectorAll<HTMLElement>("[id]")) {
-      if (isInsideVisuallyHidden(el, contentRef.current)) {
-        el.removeAttribute("id");
-      }
+    for (const el of hiddenClone.querySelectorAll<HTMLElement>("[id]")) {
+      el.removeAttribute("id");
     }
   }, [open, content]);
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
       if (next) {
+        if (suppressFocusOpenRef.current) return;
         setOpen(true);
         return;
       }
@@ -270,12 +249,12 @@ export function Tooltip({
                 event.preventDefault();
                 triggerRef.current?.focus();
               } else if (!event.shiftKey && active === focusables[focusables.length - 1]) {
-                const next = triggerRef.current ? getNextTabbableAfter(triggerRef.current) : null;
+                // Close and restore focus to trigger without reopening or calling preventDefault,
+                // letting the browser advance Tab naturally from the trigger.
                 closeTooltip();
-                if (next) {
-                  event.preventDefault();
-                  next.focus();
-                }
+                suppressFocusOpenRef.current = true;
+                triggerRef.current?.focus();
+                suppressFocusOpenRef.current = false;
               }
             }}
             onBlur={(event) => {

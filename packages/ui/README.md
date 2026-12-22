@@ -92,19 +92,26 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ### `portalContainer` (native modal `<dialog>`)
 
-Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element as `portalContainer` so popups stay inside the top layer and remain clickable:
+Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element via a **state callback ref** (not a `useRef` object, which is `null` on the first render and never triggers a re-render) and open it with `showModal()`:
 
 ```tsx
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 import { ModernHelpTooltip, ModernUIProvider } from "@lcdkhoa/ui";
 
 export function ModalExample() {
-  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [dialog]);
+
   return (
-    <dialog ref={dialogRef} open>
-      <ModernUIProvider portalContainer={dialogRef.current}>
+    <dialog ref={setDialog}>
+      <ModernUIProvider portalContainer={dialog}>
         <ModernHelpTooltip title="Visible inside the modal top layer." />
       </ModernUIProvider>
     </dialog>

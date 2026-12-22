@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernCopyButton } from "../src/components/ModernCopyButton";
 import { ModernHelpTooltip } from "../src/components/ModernHelpTooltip";
@@ -137,6 +138,35 @@ describe("ModernHelpTooltip", () => {
     await waitFor(() => {
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
+  });
+
+  it("portals tooltip inside a modal <dialog> when portalContainer uses a state callback ref", async () => {
+    function DialogPortalExample() {
+      const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+
+      useEffect(() => {
+        if (dialog && typeof dialog.showModal === "function" && !dialog.open) {
+          dialog.showModal();
+        }
+      }, [dialog]);
+
+      return (
+        <dialog ref={setDialog} open>
+          <ModernUIProvider locale="en" portalContainer={dialog}>
+            <ModernHelpTooltip ariaLabel="Dialog help" title="Inside modal" />
+          </ModernUIProvider>
+        </dialog>
+      );
+    }
+
+    const { container } = render(<DialogPortalExample />);
+    const dialog = container.querySelector("dialog")!;
+    const trigger = screen.getByRole("button", { name: "Dialog help" });
+    fireEvent.pointerDown(trigger, { pointerType: "mouse" });
+    fireEvent.click(trigger);
+
+    const tooltip = await screen.findByRole("tooltip");
+    expect(dialog.contains(tooltip)).toBe(true);
   });
 });
 
