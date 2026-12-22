@@ -7,9 +7,10 @@ import { bangXanh } from "../src/skins/bang-xanh";
 import { hocVui } from "../src/skins/hoc-vui";
 import { hopMau } from "../src/skins/hop-mau";
 import { getSkin, resolveScheme, SKIN_IDS, SKINS } from "../src/skins/index";
+import { inkMist } from "../src/skins/ink-mist";
 import { mucTim } from "../src/skins/muc-tim";
 import { tiaSang } from "../src/skins/tia-sang";
-import type { NeutralRamp, Ramp, Skin } from "../src/types";
+import type { NeutralRamp, Ramp, Skin, SkinRamps, SemanticScheme } from "../src/types";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const skinsDir = join(__dirname, "..", "src", "skins");
@@ -17,18 +18,18 @@ const skinsDir = join(__dirname, "..", "src", "skins");
 const REQUIRED_RAMP_SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900] as const;
 const REQUIRED_NEUTRAL_SHADES = [0, 50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
 
-function verifySkinStructure(skin: Skin, name: string) {
+function verifyPaletteStructure(ramps: SkinRamps, semantic: SemanticScheme, name: string) {
   const rampKeys = ["primary", "accent", "premium", "success", "error", "info"] as const;
 
   for (const rampKey of rampKeys) {
-    const ramp = skin.ramps[rampKey] as Ramp;
+    const ramp = ramps[rampKey] as Ramp;
     expect(ramp, `${name} missing ramp ${rampKey}`).toBeDefined();
     for (const shade of REQUIRED_RAMP_SHADES) {
       expect(ramp[shade], `${name} ${rampKey}[${shade}] missing`).toMatch(/^#[0-9A-Fa-f]{6}$/);
     }
   }
 
-  const neutral = skin.ramps.neutral as NeutralRamp;
+  const neutral = ramps.neutral as NeutralRamp;
   expect(neutral, `${name} missing neutral ramp`).toBeDefined();
   for (const shade of REQUIRED_NEUTRAL_SHADES) {
     expect(neutral[shade], `${name} neutral[${shade}] missing`).toMatch(/^#[0-9A-Fa-f]{6}$/);
@@ -36,13 +37,20 @@ function verifySkinStructure(skin: Skin, name: string) {
 
   const semanticColors = ["primary", "secondary", "success", "warning", "error", "info"] as const;
   for (const colorKey of semanticColors) {
-    const sem = skin.semantic[colorKey];
+    const sem = semantic[colorKey];
     expect(sem, `${name} missing semantic.${colorKey}`).toBeDefined();
     const ratio = contrast(sem.main, sem.contrastText);
     expect(
       ratio,
       `${name} semantic.${colorKey} contrast ratio ${ratio.toFixed(2)}:1 is below 4.5:1 (main: ${sem.main}, text: ${sem.contrastText})`,
     ).toBeGreaterThanOrEqual(4.5);
+  }
+}
+
+function verifySkinStructure(skin: Skin, name: string) {
+  verifyPaletteStructure(skin.ramps, skin.semantic, name);
+  if (skin.dark) {
+    verifyPaletteStructure(skin.dark.ramps, skin.dark.semantic, `${name}.dark`);
   }
 }
 
@@ -57,6 +65,7 @@ const LH_THEME_SKINS = [
 const STRUCTURE_SKINS = [
   { id: "nha-nho", skin: getSkin("nha-nho"), name: "nhaNho" },
   ...LH_THEME_SKINS,
+  { id: "ink-mist", skin: inkMist, name: "inkMist" },
 ] as const;
 
 describe("Theme Skins", () => {
@@ -75,6 +84,12 @@ describe("Theme Skins", () => {
 
   it("keeps a light-only skin light", () => {
     expect(resolveScheme(getSkin("nha-nho"), "dark")).toBe("light");
+  });
+
+  it("allows dark scheme on ink-mist and lists 7 skins with nha-nho first", () => {
+    expect(resolveScheme(getSkin("ink-mist"), "dark")).toBe("dark");
+    expect(SKIN_IDS).toHaveLength(7);
+    expect(SKIN_IDS[0]).toBe("nha-nho");
   });
 });
 
@@ -133,13 +148,17 @@ describe("Theme Skin Font Stacks", () => {
     expect(tiaSang.fonts.display).toContain("var(--font-space-grotesk)");
   });
 
-  it("never self-references var(--font-mono) and always uses var(--font-plex-mono)", () => {
-    const skins = Object.values(SKINS).filter((s): s is Skin => Boolean(s));
+  it("never self-references var(--font-mono) and uses each skin's own mono variable", () => {
+    const skins = Object.values(SKINS);
     expect(skins.length).toBeGreaterThan(0);
 
     for (const skin of skins) {
       expect(skin.fonts.mono).not.toContain("var(--font-mono)");
-      expect(skin.fonts.mono).toContain("var(--font-plex-mono)");
+      if (skin.id === "ink-mist") {
+        expect(skin.fonts.mono).toContain("var(--font-jetbrains-mono)");
+      } else {
+        expect(skin.fonts.mono).toContain("var(--font-plex-mono)");
+      }
     }
   });
 });
@@ -171,6 +190,23 @@ describe("text on a tint", () => {
           `${id} ${semanticKey}.text (${textColor}) on ${rampKey}[100] (${ramp[100]}) ratio ${ratio100.toFixed(2)}:1 is below 4.5:1`,
         ).toBeGreaterThanOrEqual(4.5);
       }
+      if (skin.dark) {
+        for (const { semanticKey, rampKey } of TINT_PAIRS) {
+          const textColor =
+            skin.dark.semantic[semanticKey].text ?? skin.dark.semantic[semanticKey].dark;
+          const ramp = skin.dark.ramps[rampKey] as Ramp;
+          const ratio50 = contrast(textColor, ramp[50]);
+          const ratio100 = contrast(textColor, ramp[100]);
+          expect(
+            ratio50,
+            `${id}.dark ${semanticKey}.text (${textColor}) on ${rampKey}[50] (${ramp[50]}) ratio ${ratio50.toFixed(2)}:1 is below 4.5:1`,
+          ).toBeGreaterThanOrEqual(4.5);
+          expect(
+            ratio100,
+            `${id}.dark ${semanticKey}.text (${textColor}) on ${rampKey}[100] (${ramp[100]}) ratio ${ratio100.toFixed(2)}:1 is below 4.5:1`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
     });
   }
 });
@@ -186,6 +222,7 @@ const EXPECTED_PRESETS: Record<
     surface: string;
     density: string;
     typeRatio: number;
+    radius?: { xs: number; sm: number; md: number; lg: number; xl: number; pill: number };
   }
 > = {
   "nha-nho": {
@@ -247,6 +284,17 @@ const EXPECTED_PRESETS: Record<
     surface: "outlined",
     density: "compact",
     typeRatio: 1.25,
+  },
+  "ink-mist": {
+    radiusScale: 1,
+    buttonShape: "radius",
+    inputStyle: "outlined",
+    borderWidth: 1,
+    shadowStyle: "soft",
+    surface: "outlined",
+    density: "regular",
+    typeRatio: 1.25,
+    radius: { xs: 8, sm: 12, md: 12, lg: 20, xl: 28, pill: 9999 },
   },
 };
 
