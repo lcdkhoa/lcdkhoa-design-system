@@ -22,6 +22,8 @@ const ENTRIES: Record<string, string> = {
   "components/ModernCopyButton/index": resolve(srcDir, "components/ModernCopyButton/index.tsx"),
   "components/ModernShareButton/index": resolve(srcDir, "components/ModernShareButton/index.tsx"),
   "components/ModernHelpTooltip/index": resolve(srcDir, "components/ModernHelpTooltip/index.tsx"),
+  "components/ModernField/index": resolve(srcDir, "components/ModernField/index.tsx"),
+  "components/ModernTextField/index": resolve(srcDir, "components/ModernTextField/index.tsx"),
 };
 
 /**

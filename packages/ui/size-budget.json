@@ -10,6 +10,8 @@
   "ModernCopyButton": 29487,
   "ModernShareButton": 29424,
   "ModernHelpTooltip": 28093,
+  "ModernField": 28682,
+  "ModernTextField": 32002,
   "SingleIcon(ArrowIcon)": 590,
   "AllIcons": 8333
 }

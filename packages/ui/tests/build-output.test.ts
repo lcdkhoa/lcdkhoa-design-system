@@ -42,6 +42,8 @@ const MUST_BE_CLIENT = [
   "internal/ActionElement.cjs",
   "internal/Tooltip.js",
   "internal/Tooltip.cjs",
+  "internal/FieldShell.js",
+  "internal/FieldShell.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -58,6 +60,10 @@ const MUST_BE_CLIENT = [
   "components/ModernShareButton/index.cjs",
   "components/ModernHelpTooltip/index.js",
   "components/ModernHelpTooltip/index.cjs",
+  "components/ModernField/index.js",
+  "components/ModernField/index.cjs",
+  "components/ModernTextField/index.js",
+  "components/ModernTextField/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

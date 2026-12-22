@@ -1,0 +1,250 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  border-radius: var(--lh-input-radius);
+  font-family: var(--font-body);
+  font-size: var(--lh-type-body1-size);
+  line-height: 1.4375;
+  color: var(--lh-text-primary);
+  cursor: text;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.multiline {
+  align-items: flex-start;
+}
+
+.outline {
+  position: absolute;
+  inset: -5px 0 0;
+  min-width: 0;
+  margin: 0;
+  padding: 0 8px;
+  overflow: hidden;
+  border-style: solid;
+  border-width: var(--lh-input-bw);
+  border-color: var(--lh-input-border);
+  border-radius: inherit;
+  text-align: left;
+  pointer-events: none;
+  transition: border-color 0.15s ease;
+}
+
+.legend {
+  display: block;
+  width: auto;
+  max-width: 0.01px;
+  height: 11px;
+  padding: 0;
+  overflow: hidden;
+  visibility: hidden;
+  white-space: nowrap;
+  font-size: 0.75em;
+  line-height: 1;
+  transition: max-width 0.1s ease-out;
+}
+
+.legendLabel {
+  display: inline-block;
+  padding-inline: 5px;
+  opacity: 0;
+  visibility: visible;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  max-width: calc(100% - 28px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  pointer-events: none;
+  transform-origin: top left;
+  transform: translate(14px, 16px) scale(1);
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--lh-type-body1-size);
+  font-weight: 400;
+  line-height: 1.4375;
+  transition:
+    color 0.15s ease,
+    transform 0.15s ease,
+    max-width 0.15s ease;
+}
+
+.small .label {
+  transform: translate(14px, 9px) scale(1);
+}
+
+.asterisk {
+  margin-left: 2px;
+  color: var(--lh-tone-error-text);
+}
+
+/* Native control inside FieldShell */
+.root input,
+.root textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 16.5px 14px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4375;
+}
+
+.small input,
+.small textarea {
+  padding: 8.5px 14px;
+}
+
+.hasStart input,
+.hasStart textarea {
+  padding-left: 0;
+}
+
+.hasEnd input,
+.hasEnd textarea {
+  padding-right: 0;
+}
+
+.startAdornment {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-left: 14px;
+  padding-right: 8px;
+  color: var(--lh-text-secondary);
+}
+
+.endAdornment {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  padding-right: 10px;
+  padding-left: 6px;
+  color: var(--lh-text-secondary);
+}
+
+.multiline .startAdornment,
+.multiline .endAdornment {
+  padding-top: 16.5px;
+}
+
+.multiline.small .startAdornment,
+.multiline.small .endAdornment {
+  padding-top: 8.5px;
+}
+
+/* Placeholder stays hidden while floating label rests inside the box */
+.withFloatingLabel input::placeholder,
+.withFloatingLabel textarea::placeholder {
+  color: var(--lh-text-secondary);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.root:not(.withFloatingLabel) input::placeholder,
+.root:not(.withFloatingLabel) textarea::placeholder {
+  color: var(--lh-text-secondary);
+  opacity: 1;
+}
+
+/* Hover */
+.root:not(.disabled):not(.error):not(:focus-within):hover .outline {
+  border-color: var(--lh-text-primary);
+}
+
+/* Focus */
+.root:not(.disabled):focus-within .outline {
+  border-width: var(--lh-input-bw-focus);
+  border-color: var(--lh-tone-primary-fill);
+}
+
+.root:not(.disabled):not(.error):focus-within .label {
+  color: var(--lh-tone-primary-text);
+}
+
+/* Pure-CSS floating label trigger states (SSR & uncontrolled safe, no JS needed) */
+.root:focus-within .label,
+.root:has(input:not(:placeholder-shown)) .label,
+.root:has(textarea:not(:placeholder-shown)) .label,
+.root:has(input:-webkit-autofill) .label,
+.root:has(input:autofill) .label,
+.root[data-has-start="true"] .label,
+.root[data-floated="true"] .label {
+  max-width: calc(133% - 32px);
+  transform: translate(14px, -9px) scale(0.75);
+}
+
+.root:focus-within .legend,
+.root:has(input:not(:placeholder-shown)) .legend,
+.root:has(textarea:not(:placeholder-shown)) .legend,
+.root:has(input:-webkit-autofill) .legend,
+.root:has(input:autofill) .legend,
+.root[data-has-start="true"] .legend,
+.root[data-floated="true"] .legend {
+  max-width: 100%;
+}
+
+.withFloatingLabel:focus-within input::placeholder,
+.withFloatingLabel:focus-within textarea::placeholder,
+.withFloatingLabel[data-has-start="true"] input::placeholder,
+.withFloatingLabel[data-has-start="true"] textarea::placeholder,
+.withFloatingLabel[data-floated="true"] input::placeholder,
+.withFloatingLabel[data-floated="true"] textarea::placeholder {
+  opacity: 1;
+}
+
+/* Error */
+.error .outline,
+.error:focus-within .outline {
+  border-color: var(--lh-tone-error-fill);
+}
+
+.error .label,
+.error:focus-within .label {
+  color: var(--lh-tone-error-text);
+}
+
+/* Disabled */
+.disabled {
+  color: var(--lh-text-disabled);
+  cursor: not-allowed;
+}
+
+.disabled .label {
+  color: var(--lh-text-disabled);
+}
+
+.disabled input,
+.disabled textarea {
+  cursor: not-allowed;
+}
+
+.disabled .startAdornment,
+.disabled .endAdornment {
+  color: var(--lh-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .outline,
+  .legend,
+  .label,
+  .withFloatingLabel input::placeholder,
+  .withFloatingLabel textarea::placeholder {
+    transition: none;
+  }
+}
