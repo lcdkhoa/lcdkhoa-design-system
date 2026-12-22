@@ -20,6 +20,12 @@
       ],
       "ModernIconButton": [
         "./dist/components/ModernIconButton/index.d.ts"
+      ],
+      "ModernChip": [
+        "./dist/components/ModernChip/index.d.ts"
+      ],
+      "ModernNumberBadge": [
+        "./dist/components/ModernNumberBadge/index.d.ts"
       ]
     }
   },
@@ -72,6 +78,26 @@
       "require": {
         "types": "./dist/components/ModernIconButton/index.d.cts",
         "default": "./dist/components/ModernIconButton/index.cjs"
+      }
+    },
+    "./ModernChip": {
+      "import": {
+        "types": "./dist/components/ModernChip/index.d.ts",
+        "default": "./dist/components/ModernChip/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernChip/index.d.cts",
+        "default": "./dist/components/ModernChip/index.cjs"
+      }
+    },
+    "./ModernNumberBadge": {
+      "import": {
+        "types": "./dist/components/ModernNumberBadge/index.d.ts",
+        "default": "./dist/components/ModernNumberBadge/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernNumberBadge/index.d.cts",
+        "default": "./dist/components/ModernNumberBadge/index.cjs"
       }
     },
     "./styles.css": {

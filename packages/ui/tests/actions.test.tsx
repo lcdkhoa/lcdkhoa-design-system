@@ -3,6 +3,7 @@ import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
+import { ModernChip } from "../src/components/ModernChip";
 import { ModernIconButton } from "../src/components/ModernIconButton";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
@@ -193,5 +194,50 @@ describe("ModernButton & ModernIconButton", () => {
     await user.keyboard(" ");
 
     expect(onClick).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("ModernChip", () => {
+  it("clicking delete does not trigger onClick and never nests buttons", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onDelete = vi.fn();
+
+    const { container } = render(<ModernChip label="Tag" onClick={onClick} onDelete={onDelete} />);
+
+    expect(container.querySelector("button button")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Xoá Tag" }));
+    expect(onDelete).toHaveBeenCalledTimes(1);
+    expect(onClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Tag" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("sets aria-pressed accurately for undefined, true, and false", () => {
+    render(
+      <>
+        <ModernChip label="Plain" onClick={() => undefined} />
+        <ModernChip label="On" selected={true} onClick={() => undefined} />
+        <ModernChip label="Off" selected={false} onClick={() => undefined} />
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Plain" }).hasAttribute("aria-pressed")).toBe(false);
+    expect(screen.getByRole("button", { name: "On" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "Off" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("blocks both onClick and onDelete when disabled", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+    const onDelete = vi.fn();
+
+    render(<ModernChip label="Locked" disabled onClick={onClick} onDelete={onDelete} />);
+
+    await user.click(screen.getByRole("button", { name: "Locked" }));
+    await user.click(screen.getByRole("button", { name: "Xoá Locked" }));
+    expect(onClick).not.toHaveBeenCalled();
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });

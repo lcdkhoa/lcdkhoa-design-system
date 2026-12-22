@@ -1,0 +1,95 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import CheckCircleIcon from "../../icons/CheckCircleIcon";
+import { ModernChip, type ChipTone } from "./index";
+
+const TONES: ChipTone[] = [
+  "neutral",
+  "success",
+  "warning",
+  "error",
+  "info",
+  "son",
+  "ultra",
+  "brand",
+];
+
+const meta: Meta<typeof ModernChip> = {
+  title: "Display/ModernChip",
+  component: ModernChip,
+  args: {
+    label: "Published",
+    tone: "neutral",
+    size: "small",
+    selected: false,
+    disabled: false,
+  },
+  argTypes: {
+    tone: { control: "select", options: TONES },
+    size: { control: "select", options: ["small", "medium"] },
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ModernChip>;
+
+export const Default: Story = {};
+
+export const Tones: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      {TONES.map((tone) => (
+        <ModernChip key={tone} tone={tone} label={tone} />
+      ))}
+    </div>
+  ),
+};
+
+export const Sizes: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernChip size="small" tone="info" label="Small chip" />
+      <ModernChip size="medium" tone="info" label="Medium chip" />
+    </div>
+  ),
+};
+
+export const InteractiveAndDeletable: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernChip tone="neutral" label="Filter" selected={false} onClick={() => undefined} />
+      <ModernChip tone="neutral" label="Selected" selected onClick={() => undefined} />
+      <ModernChip
+        tone="success"
+        label="With icon"
+        icon={<CheckCircleIcon size={15} />}
+        onDelete={() => undefined}
+      />
+      <ModernChip
+        tone="info"
+        label="Click & delete"
+        onClick={() => undefined}
+        onDelete={() => undefined}
+      />
+      <ModernChip
+        tone="warning"
+        label="Disabled"
+        disabled
+        onClick={() => undefined}
+        onDelete={() => undefined}
+      />
+    </div>
+  ),
+};
+
+export const Truncation: Story = {
+  render: () => (
+    <div style={{ maxWidth: 180 }}>
+      <ModernChip
+        tone="brand"
+        label="Very long chip label that should truncate cleanly"
+        onDelete={() => undefined}
+      />
+    </div>
+  ),
+};

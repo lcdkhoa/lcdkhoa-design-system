@@ -1,0 +1,11 @@
+.root {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: var(--lh-radius-pill);
+  background-color: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-on);
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1;
+}

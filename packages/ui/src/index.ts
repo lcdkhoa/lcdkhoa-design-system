@@ -11,3 +11,5 @@ export {
   type ModernButtonVariant,
 } from "./components/ModernButton";
 export { ModernIconButton, type ModernIconButtonProps } from "./components/ModernIconButton";
+export { ModernChip, type ChipTone, type ModernChipProps } from "./components/ModernChip";
+export { ModernNumberBadge, type ModernNumberBadgeProps } from "./components/ModernNumberBadge";

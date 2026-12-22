@@ -29,6 +29,8 @@ const MUST_BE_SERVER = [
   "icons/index.cjs",
   "icons/IconBase.js",
   "icons/IconBase.cjs",
+  "components/ModernNumberBadge/index.js",
+  "components/ModernNumberBadge/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [
@@ -40,6 +42,8 @@ const MUST_BE_CLIENT = [
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
   "components/ModernIconButton/index.cjs",
+  "components/ModernChip/index.js",
+  "components/ModernChip/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
