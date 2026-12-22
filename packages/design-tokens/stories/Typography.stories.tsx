@@ -3,10 +3,34 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 const SAMPLE = "Ngôi nhà nhỏ dưới tán cây, ầm ĩ tiếng ve";
 
 const HEADINGS = [
-  { role: "h1", size: "--lh-h1", weight: "--lh-heading-wt-1" },
-  { role: "h2", size: "--lh-h2", weight: "--lh-heading-wt-1" },
-  { role: "h3", size: "--lh-h3", weight: "--lh-heading-wt" },
-  { role: "h4", size: "--lh-h4", weight: "--lh-heading-wt" },
+  {
+    role: "h1",
+    size: "--lh-h1",
+    weight: "--lh-heading-wt-1",
+    leading: "--lh-type-h1-leading",
+    tracking: "--lh-type-h1-tracking",
+  },
+  {
+    role: "h2",
+    size: "--lh-h2",
+    weight: "--lh-heading-wt",
+    leading: "--lh-type-h2-leading",
+    tracking: "--lh-type-h2-tracking",
+  },
+  {
+    role: "h3",
+    size: "--lh-h3",
+    weight: "--lh-heading-wt",
+    leading: "--lh-type-h3-leading",
+    tracking: "--lh-type-h3-tracking",
+  },
+  {
+    role: "h4",
+    size: "--lh-h4",
+    weight: "--lh-heading-wt",
+    leading: "--lh-type-h4-leading",
+    tracking: "--lh-type-h4-tracking",
+  },
 ] as const;
 
 const TYPE_ROLES = [
@@ -40,7 +64,9 @@ function TypographyScale() {
             margin: 0,
             fontFamily: "var(--font-display)",
             fontSize: "var(--lh-h2)",
-            fontWeight: "var(--lh-heading-wt-1)",
+            fontWeight: "var(--lh-heading-wt)",
+            lineHeight: "var(--lh-type-h2-leading)",
+            letterSpacing: "var(--lh-type-h2-tracking)",
             color: "var(--lh-text-primary)",
           }}
         >
@@ -69,7 +95,7 @@ function TypographyScale() {
           boxShadow: "var(--lh-card-shadow)",
         }}
       >
-        {HEADINGS.map(({ role, size, weight }) => (
+        {HEADINGS.map(({ role, size, weight, leading, tracking }) => (
           <div
             key={role}
             style={{
@@ -94,6 +120,8 @@ function TypographyScale() {
                 fontFamily: "var(--font-display)",
                 fontSize: `var(${size})`,
                 fontWeight: `var(${weight})`,
+                lineHeight: `var(${leading})`,
+                letterSpacing: `var(${tracking})`,
                 color: "var(--lh-text-primary)",
               }}
             >
@@ -124,7 +152,7 @@ function TypographyScale() {
             <p
               style={{
                 margin: 0,
-                fontFamily: "var(--font-body)",
+                fontFamily: role === "caption3" ? "var(--font-mono)" : "var(--font-body)",
                 fontSize: `var(--lh-type-${role}-size)`,
                 fontWeight: `var(--lh-type-${role}-weight)`,
                 lineHeight: `var(--lh-type-${role}-leading)`,

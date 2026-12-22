@@ -27,7 +27,9 @@ function ShapeTokensView() {
             margin: 0,
             fontFamily: "var(--font-display)",
             fontSize: "var(--lh-h2)",
-            fontWeight: "var(--lh-heading-wt-1)",
+            fontWeight: "var(--lh-heading-wt)",
+            lineHeight: "var(--lh-type-h2-leading)",
+            letterSpacing: "var(--lh-type-h2-tracking)",
             color: "var(--lh-text-primary)",
           }}
         >
@@ -59,7 +61,7 @@ function ShapeTokensView() {
         <h2
           style={{
             margin: 0,
-            fontFamily: "var(--font-display)",
+            fontFamily: "var(--font-body)",
             fontSize: "var(--lh-type-h5-size)",
             fontWeight: "var(--lh-type-h5-weight)",
             color: "var(--lh-text-primary)",
@@ -129,7 +131,7 @@ function ShapeTokensView() {
         >
           <span
             style={{
-              fontFamily: "var(--font-display)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--lh-type-h6-size)",
               fontWeight: "var(--lh-type-h6-weight)",
               color: "var(--lh-text-primary)",
@@ -161,7 +163,7 @@ function ShapeTokensView() {
         >
           <span
             style={{
-              fontFamily: "var(--font-display)",
+              fontFamily: "var(--font-body)",
               fontSize: "var(--lh-type-h6-size)",
               fontWeight: "var(--lh-type-h6-weight)",
               color: "var(--lh-text-primary)",
