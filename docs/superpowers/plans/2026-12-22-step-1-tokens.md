@@ -171,7 +171,7 @@ it("emits the page frame", () => {
 });
 it("emits four properties for each text role", () => {
   const v = typeCssVars();
-  expect(Object.keys(v)).toHaveLength(48);
+  expect(Object.keys(v)).toHaveLength(56);
   expect(v["--lh-type-body1-size"]).toBe("1.0625rem");
   expect(v["--lh-type-button-weight"]).toBe("700");
   expect(v["--lh-type-caption3-tracking"]).toBe("0.06em");
@@ -182,7 +182,7 @@ it("emits four properties for each text role", () => {
 `sample` là một `Skin` tối giản dựng trong `tests/helpers/sample-skin.ts` từ màu của `nha-nho`.
 
 - [ ] **Step 2:** `npm test`. Expected: FAIL vì thiếu module.
-- [ ] **Step 3:** Viết code. Tên biến chữ: `--lh-type-<vai>-{size,weight,leading,tracking}` cho 12 vai `h5 h6 body1 body2 body3 subtitle1 subtitle2 button caption caption1 caption2 caption3`; không khai `letterSpacing` thì `normal`. h1 đến h4 đã có biến riêng trong `shapeCssVars`.
+- [ ] **Step 3:** Viết code. Tên biến chữ: `--lh-type-<vai>-{size,weight,leading,tracking}` cho 12 vai `h5 h6 body1 body2 body3 subtitle1 subtitle2 button caption caption1 caption2 caption3`; không khai `letterSpacing` thì `normal`. h1 đến h4 lấy cỡ và độ đậm từ `shapeCssVars`; `typeCssVars` phát thêm `-leading` và `-tracking` cho chúng (sửa sau review vòng 1).
 - [ ] **Step 4:** `npm run check`. Expected: exit 0.
 - [ ] **Step 5:** Commit `feat(tokens): add skin types, shape, pattern and frame variables`.
 
@@ -263,7 +263,7 @@ secondary `#6AB7FF` / `#1565C0`, warning `#FFD54F` / `#5F4303`; các vai còn l�
 | header / footer            | `rgba(250,251,255,0.80)` / `#E8EEFF`          | `rgba(13,17,23,0.80)` / `#161B22`             |
 | chữ chính/phụ/tắt          | `#0B1529` / `#3D5A8A` / `#8BA3C7`             | `#E6EDF3` / `#8B949E` / `#6E7681`             |
 | divider                    | `#DDE4F5`                                     | `#30363D`                                     |
-| hover/selected/focus       | `rgba(21,101,192,α)`, α = 0.06/0.10/0.18      | `rgba(88,166,255,α)`, α = 0.08/0.14/0.24      |
+| hover/selected/focus       | `rgba(21,101,192,α)`, α = 0.06/0.10/0.18      | `rgba(88,166,255,α)`, α = 0.08/0.12/0.24      |
 | bảng: nền đầu/chữ đầu/dòng | `#E8EEFF` / `#0B1529` / `#F0F4FF`             | `#21262D` / `#E6EDF3` / `#161B22`             |
 | focusRing                  | `#1E88E5`                                     | `#58A6FF`                                     |
 | bóng (rgb)                 | `30,136,229`                                  | `0,0,0`                                       |

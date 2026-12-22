@@ -585,6 +585,15 @@
             "Shared formulas (gradients, tint backgrounds, tooltip from the neutral ramp) read shades by role, so one formula serves both schemes. MayGuy had no 50-900 ramps; these were built in OkLCH from its existing colours on 2026-12-22.",
           tags: ["Tokens"],
         },
+        {
+          id: "D-13",
+          date: "2026-12-22",
+          decision:
+            "**An app sets `--lh-*` from one source and keeps its own list of allowed skins.** Little House uses either the package's CSS file or `skinCssVars()` in its theme, never both, and does not offer `ink-mist`.",
+          notes:
+            "Found in the step 1 review. `[data-lh-skin]` and `:root` have equal specificity, so with two sources the later one wins. `SKIN_IDS` lists every skin of the package, including MayGuy's. Exception to D-12: `--lh-auth-gradient` carries white text, so in dark it uses the dark end of the ramp (200 to 400). Still open: shadow variables for floating layers, to settle before step 4.",
+          tags: ["Tokens", "Process"],
+        },
       ];
 
       // <</DECISIONS>>
