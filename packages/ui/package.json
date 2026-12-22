@@ -35,6 +35,12 @@
       ],
       "ModernSaveStatus": [
         "./dist/components/ModernSaveStatus/index.d.ts"
+      ],
+      "ModernCopyButton": [
+        "./dist/components/ModernCopyButton/index.d.ts"
+      ],
+      "ModernShareButton": [
+        "./dist/components/ModernShareButton/index.d.ts"
       ]
     }
   },
@@ -137,6 +143,26 @@
       "require": {
         "types": "./dist/components/ModernSaveStatus/index.d.cts",
         "default": "./dist/components/ModernSaveStatus/index.cjs"
+      }
+    },
+    "./ModernCopyButton": {
+      "import": {
+        "types": "./dist/components/ModernCopyButton/index.d.ts",
+        "default": "./dist/components/ModernCopyButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernCopyButton/index.d.cts",
+        "default": "./dist/components/ModernCopyButton/index.cjs"
+      }
+    },
+    "./ModernShareButton": {
+      "import": {
+        "types": "./dist/components/ModernShareButton/index.d.ts",
+        "default": "./dist/components/ModernShareButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernShareButton/index.d.cts",
+        "default": "./dist/components/ModernShareButton/index.cjs"
       }
     },
     "./styles.css": {

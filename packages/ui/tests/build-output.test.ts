@@ -50,6 +50,10 @@ const MUST_BE_CLIENT = [
   "components/ModernAlert/index.cjs",
   "components/ModernSaveStatus/index.js",
   "components/ModernSaveStatus/index.cjs",
+  "components/ModernCopyButton/index.js",
+  "components/ModernCopyButton/index.cjs",
+  "components/ModernShareButton/index.js",
+  "components/ModernShareButton/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

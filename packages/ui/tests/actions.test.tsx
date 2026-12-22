@@ -1,10 +1,12 @@
 import { createRef, type AnchorHTMLAttributes, type Ref } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernChip } from "../src/components/ModernChip";
+import { ModernCopyButton } from "../src/components/ModernCopyButton";
 import { ModernIconButton } from "../src/components/ModernIconButton";
+import { ModernShareButton } from "../src/components/ModernShareButton";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 afterEach(cleanup);
@@ -239,5 +241,119 @@ describe("ModernChip", () => {
     await user.click(screen.getByRole("button", { name: "Xoá Locked" }));
     expect(onClick).not.toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
+  });
+});
+
+describe("ModernCopyButton & ModernShareButton", () => {
+  const originalClipboard = navigator.clipboard;
+  const originalShare = navigator.share;
+
+  afterEach(() => {
+    vi.useRealTimers();
+    Object.defineProperty(navigator, "clipboard", {
+      value: originalClipboard,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "share", {
+      value: originalShare,
+      configurable: true,
+    });
+  });
+
+  it("copies value, announces status, and calls onCopied", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    const onCopied = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<ModernCopyButton value="hello" onCopied={onCopied} />);
+    await user.click(screen.getByRole("button", { name: "Sao chép" }));
+
+    expect(writeText).toHaveBeenCalledWith("hello");
+    expect(onCopied).toHaveBeenCalledWith("hello");
+    expect(screen.getByRole("status").textContent).toBe("Đã chép!");
+  });
+
+  it("calls onCopyError without throwing when clipboard API is missing", async () => {
+    const user = userEvent.setup();
+    const onCopyError = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      value: undefined,
+      configurable: true,
+    });
+
+    render(<ModernCopyButton value="hello" onCopyError={onCopyError} />);
+    await user.click(screen.getByRole("button", { name: "Sao chép" }));
+
+    expect(onCopyError).toHaveBeenCalledTimes(1);
+  });
+
+  it("clears the copied timer on unmount without warnings", async () => {
+    vi.useFakeTimers();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const { unmount } = render(<ModernCopyButton value="timer" />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
+      await Promise.resolve();
+    });
+    expect(screen.getByRole("status").textContent).toBe("Đã chép!");
+    expect(vi.getTimerCount()).toBe(1);
+
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(3000);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("reports nothing when native share sheet is dismissed with AbortError", async () => {
+    const user = userEvent.setup();
+    const onShared = vi.fn();
+    const onShareError = vi.fn();
+    const abortErr = new DOMException("Aborted", "AbortError");
+    Object.defineProperty(navigator, "share", {
+      value: vi.fn().mockRejectedValue(abortErr),
+      configurable: true,
+    });
+
+    render(
+      <ModernShareButton
+        url="https://example.com"
+        onShared={onShared}
+        onShareError={onShareError}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "Chia sẻ" }));
+
+    expect(onShared).not.toHaveBeenCalled();
+    expect(onShareError).not.toHaveBeenCalled();
+  });
+
+  it("falls back to clipboard copy when navigator.share is unavailable", async () => {
+    const user = userEvent.setup();
+    const onShared = vi.fn();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "share", {
+      value: undefined,
+      configurable: true,
+    });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    render(<ModernShareButton url="https://example.com/share" onShared={onShared} />);
+    await user.click(screen.getByRole("button", { name: "Chia sẻ" }));
+
+    expect(writeText).toHaveBeenCalledWith("https://example.com/share");
+    expect(onShared).toHaveBeenCalledWith("copy");
+    expect(screen.getByRole("status").textContent).toBe("Đã chép liên kết");
   });
 });
