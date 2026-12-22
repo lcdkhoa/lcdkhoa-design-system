@@ -146,9 +146,7 @@ export const AsChild: Story = {
           <input
             type="file"
             style={{
-              position: "fixed",
-              top: 0,
-              left: 0,
+              position: "absolute",
               width: 1,
               height: 1,
               padding: 0,

@@ -119,6 +119,6 @@ import { ModernButton } from "@lcdkhoa/ui/ModernButton";
 </ModernButton>;
 ```
 
-When `disabled` or `loading` is set with `asChild`, `href` and `onClick` are stripped from string children (`<a>`), `aria-disabled="true"` and `tabIndex={-1}` are applied, and `<a>` children receive `role="link"`. Component children (such as `next/link`) keep `href` and receive `pointer-events: none` via CSS.
+When `disabled` or `loading` is set with `asChild`, `onClick` is always removed; `href` is removed only from HTML elements such as `<a>`, `aria-disabled="true"` and `tabIndex={-1}` are applied, and `<a>` children receive `role="link"`. Component children (such as `next/link`) keep `href` and receive `pointer-events: none` via CSS.
 
-If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the input visually (not with `display: none`) so it stays reachable by keyboard; the button root displays the focus ring via `:has(:focus-visible)`.
+If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the input visually with `position: absolute` (not `fixed` or `display: none`) so it stays reachable by keyboard and the page scrolls to the button on Tab; the button root displays the focus ring via `:has(:focus-visible)`.
