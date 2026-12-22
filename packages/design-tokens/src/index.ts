@@ -71,3 +71,5 @@ export { DEFAULT_SHAPE } from "./skins/default-shape";
 export { DEFAULT_SKIN_ID, getSkin, isSkinId, resolveScheme, SKIN_IDS, SKINS } from "./skins/index";
 
 export { skinCssVars, TONES, type Tone } from "./css-vars";
+
+export { skinCss } from "./css-file";
