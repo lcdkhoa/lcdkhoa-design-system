@@ -9,7 +9,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 ## 1. Trạng thái
 
 - Mới có tài liệu. Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
-- Chưa có plan, code, repo GitHub hay gói npm.
+- GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Đang làm bước 1 trên nhánh
+  `feat/step-1-tokens`, plan `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế

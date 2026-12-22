@@ -40,7 +40,13 @@ If neither implementer is available, stop and tell the owner. Claude writes prod
 8. **Business components stay in the app.** Something only one product needs is not a library component.
 9. **Everything here is public under MIT.** Do not copy code from `360f-design-system` (a company repo marked `UNLICENSED`; only its process is a reference), and commit no secret, customer data or private URL. Third-party code or icon shapes need a compatible licence and a line in the package's notices.
 
-A new shared component or prop needs the owner's yes, a story covering its states, and tests.
+A new shared component or prop needs the owner's yes.
+
+## Done means a story; tests stay light for now
+
+- **A component is done only when `<Name>.stories.tsx` sits beside it**, in the same commit, covering its variants and states. A new prop or state updates the story. Stories call no network and hold no literal colour or size. A component without a story is unfinished work and does not merge.
+- **Until the component set is complete, keep tests at the level that catches real breakage:** every story renders, plus a few behaviour tests for components with logic (keyboard, callbacks, submitting in a form). Presentational components need only their story. No coverage threshold, no snapshot suites, no tests written to raise a number.
+- **Coverage comes afterwards**, as its own piece of work once every component exists and before `0.1.0`.
 
 ## Two changelogs
 

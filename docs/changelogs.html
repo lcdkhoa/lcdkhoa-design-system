@@ -549,6 +549,24 @@
             "Owner decision. GitHub Packages was rejected because it needs a token even to install a public package, which would put a token in Docker, CI and Vercel. Whether the npm scope is free is not checked yet; the owner creates it.",
           tags: ["Release"],
         },
+        {
+          id: "D-09",
+          date: "2026-12-22",
+          decision:
+            "**A component is done only when its story ships with it**, in the same commit, covering its variants and states.",
+          notes:
+            "Owner decision. Storybook is how the owner and both apps see and choose components, so a component without a story is unfinished and does not merge. The check that fails on a missing story arrives with the first component package (step 2).",
+          tags: ["Components", "Process"],
+        },
+        {
+          id: "D-10",
+          date: "2026-12-22",
+          decision:
+            "**Tests stay light until the component set is complete; coverage is raised afterwards**, before `0.1.0`.",
+          notes:
+            "Owner decision. While components are being built: every story renders, plus a few behaviour tests where there is logic. The 90% coverage, axe on every story, keyboard tests for every control and visual snapshots in spec section 9 move to step 5. Kept in step 1 because they are cheap and guard data: the Little House value fixture and the contrast matrix.",
+          tags: ["Process"],
+        },
       ];
 
       // <</DECISIONS>>

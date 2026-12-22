@@ -212,8 +212,12 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 
 ## 9. Chất lượng, bảo mật, phát hành
 
-- **Test:** Vitest + Testing Library; axe cho mọi story; thao tác bàn phím cho mọi control; so ảnh trên Linux với
-  `nha-nho` sáng, `ink-mist` sáng và tối. Coverage từ 90%.
+- **Story:** mỗi component xong phải có story đi kèm trong cùng commit, đủ biến thể và trạng thái; thiếu story là chưa
+  xong. **[Owner]**
+- **Test khi đang làm component:** vừa đủ để bắt lỗi thật: mọi story render được, thêm vài test hành vi cho component có
+  logic (bàn phím, callback, gửi form). Không đặt ngưỡng coverage. **[Owner]**
+- **Test khi đã đủ component (bước 5):** axe cho mọi story; thao tác bàn phím cho mọi control; so ảnh trên Linux với
+  `nha-nho` sáng, `ink-mist` sáng và tối; coverage từ 90%.
 - **CI:** typecheck, lint, test, build, kiểm gói (`publint`, `attw`), dung lượng từng component, cài thử vào một app
   Next 16 và một app Tailwind v4.
 - **Bảo mật:** không có script lúc cài; không `dangerouslySetInnerHTML`; lockfile và `npm audit` trong CI; phát hành từ
@@ -230,7 +234,7 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 2. Icon và component không có lớp phủ.
 3. Control form.
 4. Lớp phủ, rồi dữ liệu và bố cục.
-5. Phát hành `0.1.0`.
+5. Bổ sung test cho đủ mức ở mục 9, rồi phát hành `0.1.0`.
 6. Đưa vào LH.
 7. Đưa vào MG. Hai app chạy ổn trên production thì phát hành `1.0.0`.
 
@@ -242,7 +246,7 @@ OrcaRouter hoặc agy viết code; một reviewer độc lập.
 Cần trước bước 1, vì tên gói nằm trong mọi câu import và cấu hình CI:
 
 - Tạo tài khoản hoặc tổ chức npm giữ scope `@lcdkhoa`. Chưa kiểm tra scope còn trống. Nếu đã có người lấy thì đổi tên.
-- Tạo repo GitHub công khai `lcdkhoa-design-system`.
+- ~~Tạo repo GitHub công khai~~: xong, `https://github.com/lcdkhoa/lcdkhoa-design-system`.
 
 Cần trước bước 5: bật quyền phát hành OIDC trên npm.
 
