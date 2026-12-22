@@ -58,7 +58,16 @@ export function ModernUIProvider({
         ? DEFAULT_MESSAGES[resolvedLocale]
         : parent.messages;
 
-    const mergedMessages = messages ? { ...baseMessages, ...messages } : baseMessages;
+    let mergedMessages = baseMessages;
+    if (messages) {
+      mergedMessages = { ...baseMessages };
+      for (const key of Object.keys(messages) as Array<keyof ModernMessages>) {
+        const override = messages[key];
+        if (override !== undefined) {
+          mergedMessages[key] = override;
+        }
+      }
+    }
 
     return {
       locale: resolvedLocale,

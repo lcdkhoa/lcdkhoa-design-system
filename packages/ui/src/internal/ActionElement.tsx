@@ -111,10 +111,10 @@ export function ActionElement({
       ...rest,
       ref,
       className: inertClass ? `${className} ${inertClass}` : className,
-      "aria-label": ariaLabel,
+      "aria-label": ariaLabel ?? rest["aria-label"],
       "data-variant": dataVariant,
-      "aria-busy": loading || undefined,
-      "aria-disabled": isInert || undefined,
+      "aria-busy": (loading ? true : undefined) ?? rest["aria-busy"],
+      "aria-disabled": (isInert ? true : undefined) ?? rest["aria-disabled"],
       role: resolvedRole,
       tabIndex: isInert ? -1 : tabIndex,
       ...(stripHref ? { href: undefined } : href !== undefined ? { href } : {}),
@@ -140,10 +140,14 @@ export function ActionElement({
       ...(rest as AnchorHTMLAttributes<HTMLAnchorElement>),
       ref: ref as Ref<HTMLAnchorElement>,
       className,
-      "aria-label": ariaLabel,
+      "aria-label": ariaLabel ?? (rest["aria-label"] as string | undefined),
       "data-variant": dataVariant,
-      "aria-busy": loading || undefined,
-      "aria-disabled": isInert || undefined,
+      "aria-busy":
+        (loading ? true : undefined) ??
+        (rest["aria-busy"] as AnchorHTMLAttributes<HTMLAnchorElement>["aria-busy"]),
+      "aria-disabled":
+        (isInert ? true : undefined) ??
+        (rest["aria-disabled"] as AnchorHTMLAttributes<HTMLAnchorElement>["aria-disabled"]),
       role: isInert ? (role ?? "link") : role,
       tabIndex: isInert ? -1 : tabIndex,
       href: isInert ? undefined : href,
@@ -169,8 +173,15 @@ export function ActionElement({
       ref={ref as Ref<HTMLButtonElement>}
       type={type}
       disabled={isInert}
-      aria-label={ariaLabel}
-      aria-busy={loading || undefined}
+      aria-label={ariaLabel ?? (rest["aria-label"] as string | undefined)}
+      aria-busy={
+        (loading ? true : undefined) ??
+        (rest["aria-busy"] as ButtonHTMLAttributes<HTMLButtonElement>["aria-busy"])
+      }
+      aria-disabled={
+        (isInert ? true : undefined) ??
+        (rest["aria-disabled"] as ButtonHTMLAttributes<HTMLButtonElement>["aria-disabled"])
+      }
       data-variant={dataVariant}
       role={role}
       tabIndex={tabIndex}

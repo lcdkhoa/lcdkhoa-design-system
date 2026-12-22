@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, Ref } from "react";
+import { useRef, type CSSProperties, type Ref } from "react";
 import SendIcon from "../../icons/SendIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
@@ -44,20 +44,28 @@ export function ModernShareButton({
 }: ModernShareButtonProps) {
   const { messages } = useModernUI();
   const [linkCopied, markLinkCopied] = useTemporaryFlag(2000);
+  const sharingRef = useRef(false);
 
   const handleShare = async () => {
-    if (disabled) return;
+    if (disabled || sharingRef.current) return;
     const shareUrl = url ?? (typeof window !== "undefined" ? window.location.href : "");
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      sharingRef.current = true;
+      let shared = false;
       try {
         await navigator.share({ title, url: shareUrl });
+        shared = true;
       } catch (error) {
-        if (isAbortError(error)) return;
-        onShareError?.(error);
-        return;
+        if (!isAbortError(error)) {
+          onShareError?.(error);
+        }
+      } finally {
+        sharingRef.current = false;
       }
-      onShared?.("share");
+      if (shared) {
+        onShared?.("share");
+      }
       return;
     }
 

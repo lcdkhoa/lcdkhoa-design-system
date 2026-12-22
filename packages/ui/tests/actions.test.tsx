@@ -211,6 +211,24 @@ describe("ModernButton & ModernIconButton", () => {
     expect(iconBtnRef.current).toBeInstanceOf(HTMLButtonElement);
   });
 
+  it("preserves caller aria-label across button, link, and asChild paths", () => {
+    render(
+      <>
+        <ModernButton aria-label="Next button">→</ModernButton>
+        <ModernButton href="/next" aria-label="Next link">
+          →
+        </ModernButton>
+        <ModernButton asChild aria-label="Next slotted">
+          <a href="/next">→</a>
+        </ModernButton>
+      </>,
+    );
+
+    expect(screen.getByRole("button", { name: "Next button" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Next link" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Next slotted" })).toBeTruthy();
+  });
+
   it("activates via Enter and Space keys", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
@@ -255,6 +273,11 @@ describe("ModernChip", () => {
     expect(screen.getByRole("button", { name: "Plain" }).hasAttribute("aria-pressed")).toBe(false);
     expect(screen.getByRole("button", { name: "On" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "Off" }).getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it("keeps '$&' and '$$' literal in delete aria-label", () => {
+    render(<ModernChip label="$& $$" onDelete={() => undefined} />);
+    expect(screen.getByRole("button", { name: "Xoá $& $$" })).toBeTruthy();
   });
 
   it("blocks both onClick and onDelete when disabled", async () => {
@@ -366,6 +389,69 @@ describe("ModernCopyButton & ModernShareButton", () => {
     expect(onCopied).toHaveBeenCalledWith("deferred");
   });
 
+  it("ignores repeated clicks while navigator.share is pending and allows later clicks", async () => {
+    let resolveShare!: () => void;
+    let rejectShare!: (err: unknown) => void;
+    const share = vi
+      .fn()
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((resolve) => {
+            resolveShare = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise<void>((_resolve, reject) => {
+            rejectShare = reject;
+          }),
+      )
+      .mockResolvedValueOnce(undefined);
+    const onShared = vi.fn();
+    const onShareError = vi.fn();
+    Object.defineProperty(navigator, "share", {
+      value: share,
+      configurable: true,
+    });
+
+    render(
+      <ModernShareButton
+        url="https://example.com"
+        onShared={onShared}
+        onShareError={onShareError}
+      />,
+    );
+
+    const btn = screen.getByRole("button", { name: "Chia sẻ" });
+    fireEvent.click(btn);
+    fireEvent.click(btn);
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(onShareError).not.toHaveBeenCalled();
+
+    await act(async () => {
+      resolveShare();
+      await Promise.resolve();
+    });
+    expect(onShared).toHaveBeenCalledTimes(1);
+
+    // Next click triggers share again; cancel with AbortError
+    fireEvent.click(btn);
+    expect(share).toHaveBeenCalledTimes(2);
+    await act(async () => {
+      rejectShare(new DOMException("Aborted", "AbortError"));
+      await Promise.resolve();
+    });
+    expect(onShareError).not.toHaveBeenCalled();
+
+    // After cancel, a later click works again
+    fireEvent.click(btn);
+    expect(share).toHaveBeenCalledTimes(3);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(onShared).toHaveBeenCalledTimes(2);
+  });
+
   it("reports nothing when native share sheet is dismissed with AbortError", async () => {
     const user = userEvent.setup();
     const onShared = vi.fn();
@@ -408,5 +494,17 @@ describe("ModernCopyButton & ModernShareButton", () => {
     expect(writeText).toHaveBeenCalledWith("https://example.com/share");
     expect(onShared).toHaveBeenCalledWith("copy");
     expect(screen.getByRole("status").textContent).toBe("Đã chép liên kết");
+  });
+});
+
+describe("ModernUIProvider", () => {
+  it("skips undefined values when merging messages", () => {
+    render(
+      <ModernUIProvider locale="vi" messages={{ copy: undefined }}>
+        <ModernCopyButton value="keep-default" />
+      </ModernUIProvider>,
+    );
+
+    expect(screen.getByRole("button", { name: "Sao chép" })).toBeTruthy();
   });
 });

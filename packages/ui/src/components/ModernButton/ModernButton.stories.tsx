@@ -118,3 +118,48 @@ export const FullWidth: Story = {
     </div>
   ),
 };
+
+export const LongLabel: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 300 }}>
+      <div>
+        <ModernButton>
+          Lưu tất cả thay đổi của khoá học và xuất bản cho học viên ngay bây giờ
+        </ModernButton>
+      </div>
+      <ModernButton fullWidth>
+        Lưu tất cả thay đổi của khoá học và xuất bản cho học viên ngay bây giờ
+      </ModernButton>
+    </div>
+  ),
+};
+
+export const AsChild: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernButton asChild buttonVariant="primary">
+        <a href="#as-child-link">Slotted link</a>
+      </ModernButton>
+      <ModernButton asChild buttonVariant="secondary">
+        <label>
+          Upload file
+          <input
+            type="file"
+            style={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: 1,
+              height: 1,
+              padding: 0,
+              overflow: "hidden",
+              clip: "rect(0, 0, 0, 0)",
+              whiteSpace: "nowrap",
+              border: 0,
+            }}
+          />
+        </label>
+      </ModernButton>
+    </div>
+  ),
+};

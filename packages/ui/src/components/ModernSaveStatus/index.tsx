@@ -34,7 +34,7 @@ export function ModernSaveStatus({
     <div {...rest} ref={ref} className={classes} data-state="saved">
       <CheckCircleIcon size={16} className={styles.savedIcon} />
       <span className={styles.savedText}>
-        {savedAt ? messages.savedAt.replace("{time}", savedAt) : messages.synced}
+        {savedAt ? messages.savedAt.replace("{time}", () => savedAt) : messages.synced}
       </span>
     </div>
   );

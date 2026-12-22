@@ -57,7 +57,9 @@ try {
     ["design-tokens", tokensPack[0]],
     ["ui", uiPack[0]],
   ]) {
-    for (const f of info.files.map((x) => x.path)) {
+    const filePaths = info.files.map((x) => x.path);
+    assert.ok(filePaths.includes("LICENSE"), `${label} tarball must contain LICENSE`);
+    for (const f of filePaths) {
       assert.ok(!f.startsWith("src/"), `${label} tarball must not contain src/: ${f}`);
       assert.ok(!f.startsWith("tests/"), `${label} tarball must not contain tests/: ${f}`);
       assert.ok(!/(^|\/)\.env/.test(f), `${label} tarball must not contain .env*: ${f}`);

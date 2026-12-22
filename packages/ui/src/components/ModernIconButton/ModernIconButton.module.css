@@ -30,7 +30,8 @@
   background-color: var(--lh-state-hover);
 }
 
-.root:focus-visible {
+.root:focus-visible,
+.root:has(:focus-visible) {
   outline: 2px solid var(--lh-focus-ring);
   outline-offset: 2px;
 }

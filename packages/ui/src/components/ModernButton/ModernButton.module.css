@@ -23,10 +23,10 @@
   font-weight: var(--lh-type-button-weight);
   line-height: var(--lh-type-button-leading);
   letter-spacing: var(--lh-type-button-tracking);
+  text-align: center;
   text-decoration: none;
   text-transform: none;
   vertical-align: middle;
-  white-space: nowrap;
   cursor: pointer;
   user-select: none;
   appearance: none;
@@ -36,7 +36,8 @@
     border-color 0.15s ease;
 }
 
-.root:focus-visible {
+.root:focus-visible,
+.root:has(:focus-visible) {
   outline: 2px solid var(--lh-focus-ring);
   outline-offset: 2px;
 }

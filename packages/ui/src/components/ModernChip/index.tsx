@@ -55,7 +55,7 @@ export function ModernChip({
   const resolvedDeleteLabel =
     deleteLabel ??
     messages.remove
-      .replace("{label}", typeof label === "string" ? label : "")
+      .replace("{label}", () => (typeof label === "string" ? label : ""))
       .replace(/\s+/g, " ")
       .trim();
 

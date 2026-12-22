@@ -69,3 +69,15 @@ export const States: Story = {
     </div>
   ),
 };
+
+export const AsChild: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernIconButton label="Slotted link" asChild tone="primary">
+        <a href="#icon-as-child">
+          <PlusIcon size={20} />
+        </a>
+      </ModernIconButton>
+    </div>
+  ),
+};

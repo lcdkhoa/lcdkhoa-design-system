@@ -2,9 +2,26 @@ import type { Ref, SVGAttributes } from "react";
 
 export type IconAnimation = "flicker" | "draw";
 
+/**
+ * Shared props for line icons. Icons are decorative by default (`aria-hidden="true"`)
+ * and the enclosing control carries the accessible name. Pass `title` only for
+ * standalone icons that convey meaning on their own.
+ */
 export interface IconProps extends Omit<
   SVGAttributes<SVGSVGElement>,
-  "width" | "height" | "children"
+  | "viewBox"
+  | "width"
+  | "height"
+  | "fill"
+  | "stroke"
+  | "strokeWidth"
+  | "strokeLinecap"
+  | "strokeLinejoin"
+  | "focusable"
+  | "role"
+  | "aria-hidden"
+  | "aria-label"
+  | "children"
 > {
   /** Width & height in px. Default 24. */
   size?: number;
