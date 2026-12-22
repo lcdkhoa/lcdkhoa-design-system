@@ -72,6 +72,7 @@ export function ModernShareButton({
         }
       } finally {
         sharingRef.current = false;
+        setCloseSignal((s) => s + 1);
       }
       if (shared) {
         onShared?.("share");

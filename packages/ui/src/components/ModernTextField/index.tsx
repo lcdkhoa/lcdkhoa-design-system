@@ -46,6 +46,7 @@ export interface ModernTextFieldProps extends Omit<
   helperText?: ReactNode;
   fullWidth?: boolean;
   startAdornment?: ReactNode;
+  /** Rendered before any built-in password toggle or search clear button. */
   endAdornment?: ReactNode;
   rows?: number;
   minRows?: number;
@@ -150,7 +151,11 @@ export function ModernTextField({
     el.style.height = `${nextHeight}px`;
 
     for (const item of savedScroll) {
-      item.node.scrollTop = item.top;
+      if (typeof item.node.scrollTo === "function") {
+        item.node.scrollTo({ top: item.top, behavior: "instant" });
+      } else {
+        item.node.scrollTop = item.top;
+      }
     }
   }, [isAutoGrow, supportsFieldSizing, effectiveMinRows, maxRows]);
 
@@ -224,9 +229,10 @@ export function ModernTextField({
     <SearchIcon size={20} />
   ) : undefined;
 
-  let resolvedEnd: ReactNode = hasContent(endAdornment) ? endAdornment : undefined;
+  const callerEnd = hasContent(endAdornment) ? endAdornment : undefined;
+  let builtInEnd: ReactNode;
   if (kind === "password") {
-    resolvedEnd = (
+    builtInEnd = (
       <ModernIconButton
         label={messages.togglePassword}
         size="small"
@@ -239,7 +245,7 @@ export function ModernTextField({
       </ModernIconButton>
     );
   } else if (kind === "search" && onClear && !rest.readOnly) {
-    resolvedEnd = (
+    builtInEnd = (
       <span data-search-clear="true" className={styles.clearWrap}>
         <ModernIconButton
           label={messages.clearSearch}
@@ -253,6 +259,15 @@ export function ModernTextField({
       </span>
     );
   }
+  const resolvedEnd: ReactNode =
+    callerEnd && builtInEnd ? (
+      <>
+        {callerEnd}
+        {builtInEnd}
+      </>
+    ) : (
+      (callerEnd ?? builtInEnd)
+    );
 
   // Space placeholder lets pure-CSS :placeholder-shown detect empty floating & search inputs.
   const inputPlaceholder = isFloating || kind === "search" ? (placeholder ?? " ") : placeholder;

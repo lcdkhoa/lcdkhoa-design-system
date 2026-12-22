@@ -212,6 +212,7 @@ export function Tooltip({
               const focusables = getVisibleFocusables(contentRef.current);
               if (focusables.length > 0) {
                 event.preventDefault();
+                pinnedRef.current = true;
                 focusables[0]!.focus();
               }
             }

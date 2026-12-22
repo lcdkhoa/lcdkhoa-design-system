@@ -25,13 +25,13 @@
     background-color 0.15s ease;
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: var(--lh-tone-primary-fill);
   background-color: var(--lh-state-hover);
 }
 
 .dragging,
-.dragging:hover:not(:disabled) {
+.dragging:hover:not(:disabled):not([aria-disabled="true"]) {
   border-color: var(--lh-tone-primary-fill);
   background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 6%, transparent);
 }
@@ -41,7 +41,8 @@
   outline-offset: 2px;
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   opacity: 0.65;
   cursor: default;
 }

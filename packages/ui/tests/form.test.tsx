@@ -224,7 +224,7 @@ describe("Form patterns: plain state vs react-hook-form", () => {
     expect(firstRadio.getAttribute("aria-describedby")).not.toContain(" ");
   });
 
-  it("updates textarea height and search value under RHF setValue and reset(data)", async () => {
+  it("updates search value and textarea DOM value under RHF setValue and reset(data)", async () => {
     const user = userEvent.setup();
     let submitted: { note: string; q: string } | null = null;
     function RhfMethodsForm() {

@@ -68,8 +68,11 @@ export function FieldShell({
       onClick={(event) => {
         if (disabled) return;
         const target = event.target as HTMLElement | null;
+        if (!target || !event.currentTarget.contains(target)) return;
+        const selection = window.getSelection();
+        if (selection && !selection.isCollapsed) return;
         if (
-          target?.closest(
+          target.closest(
             'button, a, input, textarea, select, label, [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [contenteditable]',
           )
         ) {

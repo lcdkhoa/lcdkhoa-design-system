@@ -123,6 +123,8 @@
 @supports (field-sizing: content) {
   .root > textarea[data-auto-grow="true"] {
     field-sizing: content;
+    contain: inline-size;
+    contain-intrinsic-inline-size: 13.176em;
     width: 100%;
     min-height: calc(var(--lcd-ta-min-rows, 1) * 1.4375em + var(--lcd-ta-pad-y, 33px));
     max-height: var(--lcd-ta-max-height, none);
@@ -206,6 +208,12 @@
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):focus-within
   .outline {
   border-width: var(--lh-input-bw-focus);
+}
+
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    .error
+  ):focus-within
+  .outline {
   border-color: var(--lh-tone-primary-fill);
 }
 

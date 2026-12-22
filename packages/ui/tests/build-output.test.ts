@@ -203,4 +203,14 @@ describe.skipIf(!hasDist)("ui build output", () => {
       expect(content, `${rel} leaks @radix-ui`).not.toContain("@radix-ui");
     }
   });
+
+  it("includes data-auto-grow (with contain: inline-size) and data-search-clear hooks in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const supportsIdx = css.indexOf("@supports (field-sizing: content)");
+    expect(supportsIdx).toBeGreaterThanOrEqual(0);
+    const supportsBlock = css.slice(supportsIdx, css.indexOf("\n}", supportsIdx) + 2);
+    expect(supportsBlock).toContain('data-auto-grow="true"');
+    expect(supportsBlock).toContain("contain: inline-size");
+    expect(css).toContain('data-search-clear="true"');
+  });
 });

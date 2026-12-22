@@ -336,12 +336,13 @@ describe("ModernTextField", () => {
   });
 
   it("renders search clear button always when onClear is set (hidden by CSS) and omits it when readOnly", () => {
-    const { rerender } = render(
+    const { rerender, container } = render(
       <ModernUIProvider locale="en">
         <ModernTextField kind="search" label="Find" onClear={() => {}} />
       </ModernUIProvider>,
     );
     expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
+    expect(container.querySelector('[data-search-clear="true"]')).toBeTruthy();
 
     rerender(
       <ModernUIProvider locale="en">
@@ -349,6 +350,66 @@ describe("ModernTextField", () => {
       </ModernUIProvider>,
     );
     expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
+  });
+
+  it("syncs JS fallback textarea height after render and restores ancestor scrollTop with instant behavior", () => {
+    vi.spyOn(globalThis.CSS, "supports").mockReturnValue(false);
+    try {
+      const { container, rerender } = render(
+        <div data-testid="scroller" style={{ overflow: "auto", height: 200 }}>
+          <ModernTextField kind="textarea" label="Fallback TA" minRows={1} />
+        </div>,
+      );
+
+      const scroller = screen.getByTestId("scroller");
+      const scrollToSpy = vi.fn();
+      Object.defineProperty(scroller, "scrollTop", { value: 120, writable: true });
+      Object.defineProperty(scroller, "scrollTo", { value: scrollToSpy, configurable: true });
+
+      const textarea = container.querySelector("textarea")!;
+      expect(textarea.getAttribute("data-auto-grow")).toBe("true");
+      let fakeHeight = 60;
+      Object.defineProperty(textarea, "scrollHeight", {
+        get: () => fakeHeight,
+        configurable: true,
+      });
+
+      fakeHeight = 140;
+      rerender(
+        <div data-testid="scroller" style={{ overflow: "auto", height: 200 }}>
+          <ModernTextField kind="textarea" label="Fallback TA" minRows={1} data-rerender="1" />
+        </div>,
+      );
+
+      expect(textarea.style.height).toBe("140px");
+      expect(scrollToSpy).toHaveBeenCalledWith({ top: 120, behavior: "instant" });
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("focuses input when clicking non-interactive shell adornment and preserves caller endAdornment before built-in button", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernTextField
+          kind="password"
+          label="Secret"
+          startAdornment={<span>$</span>}
+          endAdornment={<span>unit</span>}
+        />
+      </ModernUIProvider>,
+    );
+
+    const input = screen.getByLabelText("Secret");
+    await user.click(screen.getByText("$"));
+    expect(document.activeElement).toBe(input);
+
+    const unitEl = screen.getByText("unit");
+    const toggleBtn = screen.getByRole("button", { name: "Show or hide password" });
+    expect(
+      unitEl.compareDocumentPosition(toggleBtn) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 });
 

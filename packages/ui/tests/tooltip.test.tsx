@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -140,6 +140,68 @@ describe("ModernHelpTooltip", () => {
     });
   });
 
+  it("moves Tab-only focus (without Enter) from trigger to link, then to next control and closes tooltip", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <div>
+          <ModernHelpTooltip
+            ariaLabel="Tab only help"
+            title={
+              <span>
+                Open <a href="#docs">docs</a>.
+              </span>
+            }
+          />
+          <button type="button">Next</button>
+        </div>
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Tab only help" });
+    const next = screen.getByRole("button", { name: "Next" });
+
+    await user.tab();
+    expect(document.activeElement).toBe(trigger);
+    expect(await screen.findByRole("tooltip")).toBeTruthy();
+
+    await user.tab();
+    expect(document.activeElement?.tagName).toBe("A");
+    expect(document.activeElement?.getAttribute("href")).toBe("#docs");
+
+    await user.tab();
+    expect(document.activeElement).toBe(next);
+    await waitFor(() => {
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+  });
+
+  it("does not reopen tooltip synchronously when Tab-out returns focus to the trigger", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernHelpTooltip
+          ariaLabel="Suppress reopen help"
+          title={
+            <span>
+              Go to <a href="#docs">docs</a>.
+            </span>
+          }
+        />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Suppress reopen help" });
+    await user.tab();
+    expect(document.activeElement).toBe(trigger);
+    await user.tab();
+    expect(document.activeElement?.tagName).toBe("A");
+
+    fireEvent.keyDown(document.activeElement!, { key: "Tab" });
+    expect(document.activeElement).toBe(trigger);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
+
   it("portals tooltip inside a modal <dialog> when portalContainer uses a state callback ref", async () => {
     function DialogPortalExample() {
       const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
@@ -227,5 +289,37 @@ describe("Copy and Share tooltips", () => {
       expect(screen.getByRole("tooltip").textContent).toContain("Link copied");
     });
     expect(btn.getAttribute("aria-describedby")).toBeNull();
+  });
+
+  it("ModernCopyButton closes tooltip when copied state ends", async () => {
+    vi.useFakeTimers();
+    try {
+      const writeText = vi.fn().mockResolvedValue(undefined);
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText },
+        configurable: true,
+      });
+
+      render(
+        <ModernUIProvider locale="en">
+          <ModernCopyButton value="fade" />
+        </ModernUIProvider>,
+      );
+
+      const btn = screen.getByRole("button", { name: "Copy" });
+      fireEvent.focus(btn);
+      fireEvent.click(btn);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(screen.getByRole("tooltip").textContent).toContain("Copied!");
+
+      await act(async () => {
+        vi.advanceTimersByTime(2100);
+      });
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
