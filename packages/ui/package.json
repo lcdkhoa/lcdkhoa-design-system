@@ -26,6 +26,15 @@
       ],
       "ModernNumberBadge": [
         "./dist/components/ModernNumberBadge/index.d.ts"
+      ],
+      "ModernAlert": [
+        "./dist/components/ModernAlert/index.d.ts"
+      ],
+      "ModernEmptyState": [
+        "./dist/components/ModernEmptyState/index.d.ts"
+      ],
+      "ModernSaveStatus": [
+        "./dist/components/ModernSaveStatus/index.d.ts"
       ]
     }
   },
@@ -98,6 +107,36 @@
       "require": {
         "types": "./dist/components/ModernNumberBadge/index.d.cts",
         "default": "./dist/components/ModernNumberBadge/index.cjs"
+      }
+    },
+    "./ModernAlert": {
+      "import": {
+        "types": "./dist/components/ModernAlert/index.d.ts",
+        "default": "./dist/components/ModernAlert/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAlert/index.d.cts",
+        "default": "./dist/components/ModernAlert/index.cjs"
+      }
+    },
+    "./ModernEmptyState": {
+      "import": {
+        "types": "./dist/components/ModernEmptyState/index.d.ts",
+        "default": "./dist/components/ModernEmptyState/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernEmptyState/index.d.cts",
+        "default": "./dist/components/ModernEmptyState/index.cjs"
+      }
+    },
+    "./ModernSaveStatus": {
+      "import": {
+        "types": "./dist/components/ModernSaveStatus/index.d.ts",
+        "default": "./dist/components/ModernSaveStatus/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSaveStatus/index.d.cts",
+        "default": "./dist/components/ModernSaveStatus/index.cjs"
       }
     },
     "./styles.css": {

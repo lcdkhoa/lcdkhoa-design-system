@@ -16,6 +16,9 @@ const ENTRIES: Record<string, string> = {
   "components/ModernIconButton/index": resolve(srcDir, "components/ModernIconButton/index.tsx"),
   "components/ModernChip/index": resolve(srcDir, "components/ModernChip/index.tsx"),
   "components/ModernNumberBadge/index": resolve(srcDir, "components/ModernNumberBadge/index.tsx"),
+  "components/ModernAlert/index": resolve(srcDir, "components/ModernAlert/index.tsx"),
+  "components/ModernEmptyState/index": resolve(srcDir, "components/ModernEmptyState/index.tsx"),
+  "components/ModernSaveStatus/index": resolve(srcDir, "components/ModernSaveStatus/index.tsx"),
 };
 
 /**
