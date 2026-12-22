@@ -6,5 +6,11 @@
     "outDir": "./dist-types",
     "noEmit": true
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/fixtures/*.json"]
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "tests/fixtures/*.json",
+    "scripts/**/*.ts",
+    "tsup.config.ts"
+  ]
 }
