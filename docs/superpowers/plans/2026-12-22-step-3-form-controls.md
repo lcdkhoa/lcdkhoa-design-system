@@ -163,6 +163,7 @@ interface ModernRadioGroupProps extends Omit<
   disabled?: boolean;
   error?: boolean;
   helperText?: ReactNode;
+  ref?: Ref<HTMLInputElement>; // lựa chọn đang chọn, chưa chọn thì lựa chọn đầu tiên còn bật
 }
 interface ModernToggleProps extends NativeCheck {
   label?: ReactNode;
@@ -212,6 +213,7 @@ interface ModernDropzoneProps {
   style?: CSSProperties;
   "aria-describedby"?: string;
   ref?: Ref<HTMLButtonElement>;
+  "aria-label"?: string; // khi không có label
 }
 ```
 
