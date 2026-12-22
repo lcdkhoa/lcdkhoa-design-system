@@ -40,6 +40,8 @@ const MUST_BE_CLIENT = [
   "provider/ModernUIProvider.cjs",
   "internal/ActionElement.js",
   "internal/ActionElement.cjs",
+  "internal/Tooltip.js",
+  "internal/Tooltip.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -54,6 +56,8 @@ const MUST_BE_CLIENT = [
   "components/ModernCopyButton/index.cjs",
   "components/ModernShareButton/index.js",
   "components/ModernShareButton/index.cjs",
+  "components/ModernHelpTooltip/index.js",
+  "components/ModernHelpTooltip/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

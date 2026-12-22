@@ -21,6 +21,7 @@ const ENTRIES = [
   { name: "ModernSaveStatus", file: resolve(distDir, "components/ModernSaveStatus/index.js") },
   { name: "ModernCopyButton", file: resolve(distDir, "components/ModernCopyButton/index.js") },
   { name: "ModernShareButton", file: resolve(distDir, "components/ModernShareButton/index.js") },
+  { name: "ModernHelpTooltip", file: resolve(distDir, "components/ModernHelpTooltip/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

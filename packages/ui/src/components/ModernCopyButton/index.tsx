@@ -5,6 +5,7 @@ import CheckIcon from "../../icons/CheckIcon";
 import CopyIcon from "../../icons/CopyIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
+import { Tooltip } from "../../internal/Tooltip";
 import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
@@ -88,21 +89,29 @@ export function ModernCopyButton({
     .filter(Boolean)
     .join(" ");
 
+  const baseLabel = tooltipText ?? messages.copy;
+
   return (
     <>
-      <ModernIconButton
-        ref={ref}
-        id={id}
-        label={tooltipText ?? messages.copy}
-        size={size}
-        tone="neutral"
-        disabled={disabled}
-        className={iconBtnClasses}
-        style={style}
-        onClick={(e) => void handleCopy(e)}
+      <Tooltip
+        content={copied ? messages.copied : baseLabel}
+        keepOpenOnClick
+        describeByTooltip={false}
       >
-        {copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
-      </ModernIconButton>
+        <ModernIconButton
+          ref={ref}
+          id={id}
+          label={baseLabel}
+          size={size}
+          tone="neutral"
+          disabled={disabled}
+          className={iconBtnClasses}
+          style={style}
+          onClick={(e) => void handleCopy(e)}
+        >
+          {copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
+        </ModernIconButton>
+      </Tooltip>
       {liveRegion}
     </>
   );

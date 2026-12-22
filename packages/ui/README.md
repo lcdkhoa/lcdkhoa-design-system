@@ -104,6 +104,7 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernSaveStatus` — `@lcdkhoa/ui/ModernSaveStatus`
 - `ModernCopyButton` — `@lcdkhoa/ui/ModernCopyButton`
 - `ModernShareButton` — `@lcdkhoa/ui/ModernShareButton`
+- `ModernHelpTooltip` — `@lcdkhoa/ui/ModernHelpTooltip`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

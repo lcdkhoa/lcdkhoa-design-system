@@ -4,6 +4,7 @@ import { useRef, type CSSProperties, type Ref } from "react";
 import SendIcon from "../../icons/SendIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
+import { Tooltip } from "../../internal/Tooltip";
 import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
@@ -82,19 +83,25 @@ export function ModernShareButton({
 
   return (
     <>
-      <ModernIconButton
-        ref={ref}
-        id={id}
-        label={messages.share}
-        size={size}
-        tone="neutral"
-        disabled={disabled}
-        className={className}
-        style={style}
-        onClick={() => void handleShare()}
+      <Tooltip
+        content={linkCopied ? messages.linkCopied : messages.share}
+        keepOpenOnClick
+        describeByTooltip={false}
       >
-        <SendIcon size={size === "small" ? 18 : 22} />
-      </ModernIconButton>
+        <ModernIconButton
+          ref={ref}
+          id={id}
+          label={messages.share}
+          size={size}
+          tone="neutral"
+          disabled={disabled}
+          className={className}
+          style={style}
+          onClick={() => void handleShare()}
+        >
+          <SendIcon size={size === "small" ? 18 : 22} />
+        </ModernIconButton>
+      </Tooltip>
       <span role="status" className={srOnlyStyles.srOnly}>
         {linkCopied ? messages.linkCopied : ""}
       </span>

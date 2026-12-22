@@ -22,3 +22,9 @@ export { ModernEmptyState, type ModernEmptyStateProps } from "./components/Moder
 export { ModernSaveStatus, type ModernSaveStatusProps } from "./components/ModernSaveStatus";
 export { ModernCopyButton, type ModernCopyButtonProps } from "./components/ModernCopyButton";
 export { ModernShareButton, type ModernShareButtonProps } from "./components/ModernShareButton";
+export {
+  ModernHelpTooltip,
+  type ModernHelpTooltipProps,
+  type ModernHelpTooltipVariant,
+  type ModernTooltipPlacement,
+} from "./components/ModernHelpTooltip";

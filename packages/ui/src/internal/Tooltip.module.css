@@ -1,0 +1,50 @@
+.content {
+  box-sizing: border-box;
+  z-index: var(--lh-z-tooltip);
+  max-width: 300px;
+  padding: 7px 10px;
+  border: 1px solid var(--lh-tooltip-border);
+  border-radius: var(--lh-radius-sm);
+  background-color: var(--lh-tooltip-bg);
+  color: var(--lh-tooltip-text);
+  box-shadow: var(--lh-elevation-3);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-xs);
+  font-weight: 500;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+}
+
+.content a {
+  color: var(--lh-tone-info-text);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
+.content a:hover {
+  text-decoration: none;
+}
+
+.content b,
+.content strong {
+  font-weight: 700;
+}
+
+.arrow {
+  fill: var(--lh-tooltip-bg);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .content {
+    animation: lcdTooltipIn 0.12s ease-out;
+  }
+}
+
+@keyframes lcdTooltipIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
