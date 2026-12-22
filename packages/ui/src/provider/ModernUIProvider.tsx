@@ -26,6 +26,7 @@ export interface ModernUIProviderProps {
   locale?: ModernLocale;
   messages?: Partial<ModernMessages>;
   LinkComponent?: ModernLinkComponent;
+  portalContainer?: HTMLElement | null;
   children: ReactNode;
 }
 
@@ -33,12 +34,14 @@ interface ModernUIContextValue {
   locale: ModernLocale;
   messages: ModernMessages;
   LinkComponent: ModernLinkComponent | "a";
+  portalContainer: HTMLElement | null;
 }
 
 const DEFAULT_CONTEXT: ModernUIContextValue = {
   locale: "vi",
   messages: DEFAULT_MESSAGES.vi,
   LinkComponent: "a",
+  portalContainer: null,
 };
 
 const ModernUIContext = createContext<ModernUIContextValue>(DEFAULT_CONTEXT);
@@ -47,6 +50,7 @@ export function ModernUIProvider({
   locale,
   messages,
   LinkComponent,
+  portalContainer,
   children,
 }: ModernUIProviderProps) {
   const parent = useContext(ModernUIContext);
@@ -73,8 +77,9 @@ export function ModernUIProvider({
       locale: resolvedLocale,
       messages: mergedMessages,
       LinkComponent: LinkComponent ?? parent.LinkComponent,
+      portalContainer: portalContainer !== undefined ? portalContainer : parent.portalContainer,
     };
-  }, [locale, messages, LinkComponent, parent]);
+  }, [locale, messages, LinkComponent, portalContainer, parent]);
 
   return <ModernUIContext.Provider value={value}>{children}</ModernUIContext.Provider>;
 }

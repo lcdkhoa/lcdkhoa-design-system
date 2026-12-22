@@ -11,6 +11,10 @@ export interface ModernMessages {
   unsaved: string;
   savedAt: string;
   synced: string;
+  moreInfo: string;
+  moreInfoAbout: string;
+  togglePassword: string;
+  clearSearch: string;
 }
 
 export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
@@ -25,6 +29,10 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     unsaved: "Cảnh báo: Có thay đổi chưa lưu",
     savedAt: "Đã lưu lúc {time}",
     synced: "Dữ liệu đã đồng bộ",
+    moreInfo: "Thông tin thêm",
+    moreInfoAbout: "Thông tin thêm về {field}",
+    togglePassword: "Hiện hoặc ẩn mật khẩu",
+    clearSearch: "Xoá nội dung tìm kiếm",
   },
   en: {
     close: "Close",
@@ -37,6 +45,10 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     unsaved: "Unsaved changes",
     savedAt: "Saved at {time}",
     synced: "Synced",
+    moreInfo: "More information",
+    moreInfoAbout: "More information about {field}",
+    togglePassword: "Show or hide password",
+    clearSearch: "Clear search",
   },
 };
 
