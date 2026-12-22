@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import PlusIcon from "../../icons/PlusIcon";
 import TrashIcon from "../../icons/TrashIcon";
 import XIcon from "../../icons/XIcon";
-import ModernIconButton from "./index";
+import { ModernIconButton } from "./index";
 
 const meta: Meta<typeof ModernIconButton> = {
   title: "Actions/ModernIconButton",

@@ -53,21 +53,78 @@ describe("ModernButton & ModernIconButton", () => {
   it("renders disabled link without href and ignores clicks", async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
+    const childClick = vi.fn();
+    const iconChildClick = vi.fn();
 
     render(
-      <ModernButton href="/dashboard" disabled onClick={onClick}>
-        Dashboard
-      </ModernButton>,
+      <>
+        <ModernButton href="/dashboard" disabled onClick={onClick}>
+          Dashboard
+        </ModernButton>
+        <ModernIconButton label="Locked icon link" href="/locked" disabled onClick={onClick}>
+          <span>L</span>
+        </ModernIconButton>
+        <ModernButton asChild disabled onClick={onClick}>
+          <a href="/x" onClick={childClick}>
+            Slotted disabled
+          </a>
+        </ModernButton>
+        <ModernIconButton label="Slotted locked icon" asChild disabled onClick={onClick}>
+          <a href="/y" onClick={iconChildClick}>
+            <span>Y</span>
+          </a>
+        </ModernIconButton>
+      </>,
     );
 
-    const link = screen.getByText("Dashboard");
+    const link = screen.getByRole("link", { name: "Dashboard" });
     expect(link.tagName).toBe("A");
     expect(link.hasAttribute("href")).toBe(false);
     expect(link.getAttribute("aria-disabled")).toBe("true");
     expect(link.getAttribute("tabindex")).toBe("-1");
-
     await user.click(link);
+
+    const iconLink = screen.getByRole("link", { name: "Locked icon link" });
+    expect(iconLink.tagName).toBe("A");
+    expect(iconLink.hasAttribute("href")).toBe(false);
+    expect(iconLink.getAttribute("aria-disabled")).toBe("true");
+    expect(iconLink.getAttribute("tabindex")).toBe("-1");
+    await user.click(iconLink);
+
+    const slottedLink = screen.getByRole("link", { name: "Slotted disabled" });
+    expect(slottedLink.tagName).toBe("A");
+    expect(slottedLink.hasAttribute("href")).toBe(false);
+    expect(slottedLink.getAttribute("aria-disabled")).toBe("true");
+    expect(slottedLink.getAttribute("tabindex")).toBe("-1");
+    await user.click(slottedLink);
+
+    const slottedIconLink = screen.getByRole("link", { name: "Slotted locked icon" });
+    expect(slottedIconLink.tagName).toBe("A");
+    expect(slottedIconLink.hasAttribute("href")).toBe(false);
+    expect(slottedIconLink.getAttribute("aria-disabled")).toBe("true");
+    expect(slottedIconLink.getAttribute("tabindex")).toBe("-1");
+    await user.click(slottedIconLink);
+
     expect(onClick).not.toHaveBeenCalled();
+    expect(childClick).not.toHaveBeenCalled();
+    expect(iconChildClick).not.toHaveBeenCalled();
+  });
+
+  it("hides child icon inside ModernIconButton asChild while loading", () => {
+    const { container } = render(
+      <ModernIconButton label="Loading slotted" asChild loading>
+        <a href="/z">
+          <svg data-testid="child-svg" />
+        </a>
+      </ModernIconButton>,
+    );
+
+    const link = screen.getByRole("link", { name: "Loading slotted" });
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.getAttribute("aria-busy")).toBe("true");
+    const svg = container.querySelector('[data-testid="child-svg"]');
+    expect(svg).not.toBeNull();
+    expect(svg?.parentElement?.getAttribute("aria-hidden")).toBe("true");
   });
 
   it("uses LinkComponent from ModernUIProvider for href", () => {

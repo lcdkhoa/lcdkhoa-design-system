@@ -12,6 +12,7 @@
   justify-content: center;
   box-sizing: border-box;
   min-width: 64px;
+  margin: 0;
   padding: calc(var(--lh-density, 1) * 6px) 18px;
   border: 0;
   border-radius: var(--lh-radius-btn);
@@ -178,7 +179,15 @@
 }
 
 /* Loading states */
-.loadingCenter {
+.root.loadingCenter,
+.root.loadingCenter:disabled,
+.root.loadingCenter[aria-disabled="true"] {
+  color: transparent;
+  opacity: 1;
+}
+
+.root.loadingCenter .startIcon,
+.root.loadingCenter .endIcon {
   color: transparent;
 }
 

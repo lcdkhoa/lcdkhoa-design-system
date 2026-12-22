@@ -101,7 +101,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@lcdkhoa/design-tokens": "0.0.0",
+    "@lcdkhoa/design-tokens": "^0.0.0",
     "@radix-ui/react-slot": "^1.2.4"
   },
   "peerDependencies": {

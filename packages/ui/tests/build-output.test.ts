@@ -29,15 +29,13 @@ const MUST_BE_SERVER = [
   "icons/index.cjs",
   "icons/IconBase.js",
   "icons/IconBase.cjs",
-  "components/ModernNumberBadge/index.js",
-  "components/ModernNumberBadge/index.cjs",
-  "components/ModernEmptyState/index.js",
-  "components/ModernEmptyState/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [
   "provider/ModernUIProvider.js",
   "provider/ModernUIProvider.cjs",
+  "internal/ActionElement.js",
+  "internal/ActionElement.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -48,7 +46,7 @@ describe.skipIf(!hasDist)("ui build output", () => {
   it("preserves 'use client' strictly on client modules and keeps server modules clean", () => {
     for (const rel of MUST_BE_SERVER) {
       const full = resolve(distDir, rel);
-      if (!existsSync(full)) continue;
+      expect(existsSync(full), `${rel} is missing from dist`).toBe(true);
       const content = readFileSync(full, "utf8");
       expect(
         content.trimStart().startsWith('"use client"'),
@@ -58,7 +56,7 @@ describe.skipIf(!hasDist)("ui build output", () => {
 
     for (const rel of MUST_BE_CLIENT) {
       const full = resolve(distDir, rel);
-      if (!existsSync(full)) continue;
+      expect(existsSync(full), `${rel} is missing from dist`).toBe(true);
       const content = readFileSync(full, "utf8");
       expect(content.startsWith('"use client";'), `${rel} MUST start with "use client";`).toBe(
         true,

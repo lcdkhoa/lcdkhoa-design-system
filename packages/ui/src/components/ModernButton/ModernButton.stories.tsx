@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import PlusIcon from "../../icons/PlusIcon";
-import ModernButton, { type ModernButtonVariant } from "./index";
+import { ModernButton, type ModernButtonVariant } from "./index";
 
 const VARIANTS: ModernButtonVariant[] = ["primary", "secondary", "ghost", "son", "straw", "danger"];
 
@@ -66,19 +66,11 @@ export const WithIcons: Story = {
 export const Loading: Story = {
   render: () => (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
-      <ModernButton loading>Center</ModernButton>
-      <ModernButton loading buttonVariant="son">
-        Son
-      </ModernButton>
-      <ModernButton loading buttonVariant="straw">
-        Straw
-      </ModernButton>
-      <ModernButton loading buttonVariant="danger">
-        Danger
-      </ModernButton>
-      <ModernButton loading buttonVariant="secondary">
-        Secondary
-      </ModernButton>
+      {VARIANTS.map((variant) => (
+        <ModernButton key={variant} loading buttonVariant={variant}>
+          {variant}
+        </ModernButton>
+      ))}
       <ModernButton loading loadingPosition="start" startIcon={<PlusIcon size={18} />}>
         Start
       </ModernButton>
