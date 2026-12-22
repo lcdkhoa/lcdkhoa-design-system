@@ -34,8 +34,11 @@ jobs:
       - name: Check package outputs
         run: npm run check:package
 
-      - name: Smoke test packed tarball
+      - name: Smoke test packed tarballs
         run: npm run smoke
+
+      - name: Check UI bundle size budget
+        run: npm run size
 
       - name: Build Storybook
         run: npm run build-storybook

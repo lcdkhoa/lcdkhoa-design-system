@@ -23,12 +23,18 @@ const SURFACES = [
 ] as const;
 
 function parseRgba(value: string): { hex: string; alpha: number } {
-  const m = /^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/.exec(value);
-  if (!m) throw new Error(`Expected rgba() value, got: ${value}`);
+  const m = /^rgba?\(\s*(\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\s*\)$/.exec(value);
+  if (!m) throw new Error(`Expected rgb()/rgba() value, got: ${value}`);
   return {
     hex: rgbToHex([Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255]),
-    alpha: Number(m[4]),
+    alpha: m[4] === undefined ? 1 : Number(m[4]),
   };
+}
+
+function blendColor(fgValue: string, bg: string): string {
+  if (fgValue.startsWith("#")) return fgValue;
+  const parsed = parseRgba(fgValue);
+  return blend(parsed.hex, bg, parsed.alpha);
 }
 
 function round2(n: number): number {
@@ -83,6 +89,56 @@ describe("contrast matrix", () => {
         }
 
         check(`${prefix}/focus-ring@card`, v["--lh-focus-ring"]!, v["--lh-surface-card"]!, 3);
+
+        // Component-specific contrast pairs on page and card (minimum 4.5:1)
+        const primaryFill = v["--lh-tone-primary-fill"]!;
+        const primaryText = v["--lh-tone-primary-text"]!;
+        const successFill = v["--lh-tone-success-fill"]!;
+        const errorFill = v["--lh-tone-error-fill"]!;
+        const textSecondary = v["--lh-text-secondary"]!;
+        const stateHover = v["--lh-state-hover"]!;
+
+        for (const [surfaceName, surfaceVar] of [
+          ["page", "--lh-surface-page"],
+          ["card", "--lh-surface-card"],
+        ] as const) {
+          const bg = v[surfaceVar]!;
+          const hoverBg = blendColor(stateHover, bg);
+
+          check(`${prefix}/component/primary-fill@${surfaceName}`, primaryFill, bg, 4.5);
+          check(`${prefix}/component/primary-fill@hover-${surfaceName}`, primaryFill, hoverBg, 4.5);
+          check(
+            `${prefix}/component/primary-text@primary-9pct-${surfaceName}`,
+            primaryText,
+            blend(primaryFill, bg, 0.09),
+            4.5,
+          );
+          check(
+            `${prefix}/component/primary-text@primary-12pct-${surfaceName}`,
+            primaryText,
+            blend(primaryFill, bg, 0.12),
+            4.5,
+          );
+          check(`${prefix}/component/success-fill@${surfaceName}`, successFill, bg, 4.5);
+          check(
+            `${prefix}/component/text-secondary@hover-${surfaceName}`,
+            textSecondary,
+            hoverBg,
+            4.5,
+          );
+          check(`${prefix}/component/error-fill@${surfaceName}`, errorFill, bg, 4.5);
+
+          for (const alertTone of ["success", "error", "warning", "info"] as const) {
+            const alertFill = v[`--lh-tone-${alertTone}-fill`]!;
+            const alertText = v[`--lh-tone-${alertTone}-text`]!;
+            check(
+              `${prefix}/component/alert-${alertTone}-text@${surfaceName}`,
+              alertText,
+              blend(alertFill, bg, 0.1),
+              4.5,
+            );
+          }
+        }
       }
     }
 

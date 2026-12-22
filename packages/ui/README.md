@@ -1,3 +1,122 @@
-# @lcdkhoa/ui
+# `@lcdkhoa/ui`
 
-Shared React component library for the lcdkhoa ecosystem. Full usage guide will be added in Step 2 Task 8.
+Shared React 19 UI components and icons for the `lcdkhoa` ecosystem. Styled strictly with CSS custom properties from `@lcdkhoa/design-tokens`, with zero runtime dependency on MUI, Emotion, or Tailwind.
+
+## Install
+
+```bash
+npm install @lcdkhoa/ui @lcdkhoa/design-tokens react react-dom
+```
+
+## Enable a skin
+
+Set `data-lh-skin` and `data-lh-scheme` on the root element (or any subtree):
+
+```html
+<html lang="vi" data-lh-skin="nha-nho" data-lh-scheme="light"></html>
+```
+
+Load the token stylesheet and the UI stylesheet:
+
+- **`@lcdkhoa/ui/styles.css`** — unlayered styles (use this when your app does not use CSS cascade layers).
+- **`@lcdkhoa/ui/styles.layer.css`** — identical rules wrapped inside `@layer lcdkhoa { ... }` (use this with Tailwind v4 or custom cascade layers).
+
+### Tailwind v4 layer order
+
+Declare the cascade layer order **before** importing Tailwind so utility classes can override component styles cleanly:
+
+```css
+@layer theme, base, lcdkhoa, components, utilities;
+@import "tailwindcss";
+@import "@lcdkhoa/design-tokens/css/all.css";
+@import "@lcdkhoa/ui/styles.layer.css";
+```
+
+## `ModernUIProvider`
+
+Wrap your app to configure `locale` (`"vi" | "en"`, default `"vi"`), message overrides, and a custom `LinkComponent`:
+
+```tsx
+import { ModernUIProvider } from "@lcdkhoa/ui";
+
+export function AppProviders({ children }: { children: React.ReactNode }) {
+  return (
+    <ModernUIProvider locale="en" messages={{ close: "Dismiss" }}>
+      {children}
+    </ModernUIProvider>
+  );
+}
+```
+
+### Passing `next/link` in Next.js App Router
+
+`ModernUIProvider` is a Client Component (it uses React context). In Next.js App Router, React Server Components **cannot pass a function prop (`LinkComponent={Link}`) directly** from a Server Component `app/layout.tsx` to a Client Component — doing so fails prerendering with:
+
+> `Functions cannot be passed directly to Client Components unless you explicitly expose it by marking it with "use server".`
+
+Instead, import `Link` from `"next/link"` inside a small `"use client"` wrapper and render that wrapper in `app/layout.tsx`:
+
+```tsx
+// app/providers.tsx
+"use client";
+
+import Link from "next/link";
+import type { ReactNode } from "react";
+import { ModernUIProvider } from "@lcdkhoa/ui";
+
+export function Providers({ children }: { children: ReactNode }) {
+  return (
+    <ModernUIProvider locale="vi" LinkComponent={Link}>
+      {children}
+    </ModernUIProvider>
+  );
+}
+```
+
+```tsx
+// app/layout.tsx (Server Component)
+import type { ReactNode } from "react";
+import { Providers } from "./providers";
+import "./globals.css";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="vi" data-lh-skin="nha-nho" data-lh-scheme="light">
+      <body>
+        <Providers>{children}</Providers>
+      </body>
+    </html>
+  );
+}
+```
+
+## Components
+
+Every component is available from the root entry `@lcdkhoa/ui` and from its own subpath (named exports only):
+
+- `ModernUIProvider` — `@lcdkhoa/ui/ModernUIProvider`
+- `ModernButton` — `@lcdkhoa/ui/ModernButton`
+- `ModernIconButton` — `@lcdkhoa/ui/ModernIconButton`
+- `ModernChip` — `@lcdkhoa/ui/ModernChip`
+- `ModernNumberBadge` — `@lcdkhoa/ui/ModernNumberBadge` (Server Component safe)
+- `ModernAlert` — `@lcdkhoa/ui/ModernAlert`
+- `ModernEmptyState` — `@lcdkhoa/ui/ModernEmptyState` (Server Component safe)
+- `ModernSaveStatus` — `@lcdkhoa/ui/ModernSaveStatus`
+- `ModernCopyButton` — `@lcdkhoa/ui/ModernCopyButton`
+- `ModernShareButton` — `@lcdkhoa/ui/ModernShareButton`
+
+Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
+
+## `asChild`
+
+`ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:
+
+```tsx
+import { ModernButton } from "@lcdkhoa/ui/ModernButton";
+
+<ModernButton asChild buttonVariant="secondary">
+  <label htmlFor="avatar-input">Upload photo</label>
+</ModernButton>;
+```
+
+When `disabled` or `loading` is set with `asChild`, `href` and `onClick` are stripped from the child, `aria-disabled="true"` and `tabIndex={-1}` are applied, and `<a>` children receive `role="link"`.
