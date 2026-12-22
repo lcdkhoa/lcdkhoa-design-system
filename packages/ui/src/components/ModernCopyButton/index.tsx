@@ -1,8 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
+import type { CSSProperties, MouseEvent, Ref } from "react";
 import CheckIcon from "../../icons/CheckIcon";
 import CopyIcon from "../../icons/CopyIcon";
+import { writeClipboardText } from "../../internal/clipboard";
+import srOnlyStyles from "../../internal/srOnly.module.css";
+import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
 import styles from "./ModernCopyButton.module.css";
@@ -35,54 +38,25 @@ export function ModernCopyButton({
   ref,
 }: ModernCopyButtonProps) {
   const { messages } = useModernUI();
-  const [copied, setCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, []);
+  const [copied, markCopied] = useTemporaryFlag(2000);
 
   const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
     if (disabled) return;
 
-    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-    if (!clipboard || typeof clipboard.writeText !== "function") {
-      onCopyError?.(new Error("Clipboard API unavailable"));
+    try {
+      await writeClipboardText(value);
+    } catch (error) {
+      onCopyError?.(error);
       return;
     }
 
-    try {
-      await clipboard.writeText(value);
-      if (!mountedRef.current) return;
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-      setCopied(true);
-      onCopied?.(value);
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        if (mountedRef.current) {
-          setCopied(false);
-        }
-      }, 2000);
-    } catch (error) {
-      if (mountedRef.current) {
-        onCopyError?.(error);
-      }
-    }
+    markCopied();
+    onCopied?.(value);
   };
 
   const liveRegion = (
-    <span role="status" className={styles.srOnly}>
+    <span role="status" className={srOnlyStyles.srOnly}>
       {copied ? messages.copied : ""}
     </span>
   );

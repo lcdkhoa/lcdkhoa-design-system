@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import SendIcon from "../../icons/SendIcon";
+import { writeClipboardText } from "../../internal/clipboard";
+import srOnlyStyles from "../../internal/srOnly.module.css";
+import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
-import styles from "./ModernShareButton.module.css";
 
 export interface ModernShareButtonProps {
   title?: string;
@@ -41,20 +43,7 @@ export function ModernShareButton({
   ref,
 }: ModernShareButtonProps) {
   const { messages } = useModernUI();
-  const [linkCopied, setLinkCopied] = useState(false);
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const mountedRef = useRef(true);
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-        timerRef.current = null;
-      }
-    };
-  }, []);
+  const [linkCopied, markLinkCopied] = useTemporaryFlag(2000);
 
   const handleShare = async () => {
     if (disabled) return;
@@ -63,43 +52,24 @@ export function ModernShareButton({
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
       try {
         await navigator.share({ title, url: shareUrl });
-        if (mountedRef.current) {
-          onShared?.("share");
-        }
       } catch (error) {
         if (isAbortError(error)) return;
-        if (mountedRef.current) {
-          onShareError?.(error);
-        }
+        onShareError?.(error);
+        return;
       }
-      return;
-    }
-
-    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
-    if (!clipboard || typeof clipboard.writeText !== "function") {
-      onShareError?.(new Error("Clipboard API unavailable"));
+      onShared?.("share");
       return;
     }
 
     try {
-      await clipboard.writeText(shareUrl);
-      if (!mountedRef.current) return;
-      if (timerRef.current !== null) {
-        clearTimeout(timerRef.current);
-      }
-      setLinkCopied(true);
-      onShared?.("copy");
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        if (mountedRef.current) {
-          setLinkCopied(false);
-        }
-      }, 2000);
+      await writeClipboardText(shareUrl);
     } catch (error) {
-      if (mountedRef.current) {
-        onShareError?.(error);
-      }
+      onShareError?.(error);
+      return;
     }
+
+    markLinkCopied();
+    onShared?.("copy");
   };
 
   return (
@@ -117,7 +87,7 @@ export function ModernShareButton({
       >
         <SendIcon size={size === "small" ? 18 : 22} />
       </ModernIconButton>
-      <span role="status" className={styles.srOnly}>
+      <span role="status" className={srOnlyStyles.srOnly}>
         {linkCopied ? messages.linkCopied : ""}
       </span>
     </>

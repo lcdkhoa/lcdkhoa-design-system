@@ -7,6 +7,7 @@ import { ModernChip } from "../src/components/ModernChip";
 import { ModernCopyButton } from "../src/components/ModernCopyButton";
 import { ModernIconButton } from "../src/components/ModernIconButton";
 import { ModernShareButton } from "../src/components/ModernShareButton";
+import actionStyles from "../src/internal/ActionElement.module.css";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 afterEach(cleanup);
@@ -58,6 +59,18 @@ describe("ModernButton & ModernIconButton", () => {
     const onClick = vi.fn();
     const childClick = vi.fn();
     const iconChildClick = vi.fn();
+    const strictClick = vi.fn();
+
+    function StrictHrefLink({
+      href,
+      ref,
+      ...rest
+    }: AnchorHTMLAttributes<HTMLAnchorElement> & { href?: string; ref?: Ref<HTMLAnchorElement> }) {
+      if (href === undefined) {
+        throw new Error("href is required");
+      }
+      return <a ref={ref} href={href} {...rest} />;
+    }
 
     render(
       <>
@@ -77,6 +90,11 @@ describe("ModernButton & ModernIconButton", () => {
             <span>Y</span>
           </a>
         </ModernIconButton>
+        <ModernButton asChild disabled onClick={onClick}>
+          <StrictHrefLink href="/strict" onClick={strictClick}>
+            Strict disabled link
+          </StrictHrefLink>
+        </ModernButton>
       </>,
     );
 
@@ -108,9 +126,18 @@ describe("ModernButton & ModernIconButton", () => {
     expect(slottedIconLink.getAttribute("tabindex")).toBe("-1");
     await user.click(slottedIconLink);
 
+    const strictLink = screen.getByRole("link", { name: "Strict disabled link" });
+    expect(strictLink.tagName).toBe("A");
+    expect(strictLink.getAttribute("href")).toBe("/strict");
+    expect(strictLink.getAttribute("aria-disabled")).toBe("true");
+    expect(strictLink.getAttribute("tabindex")).toBe("-1");
+    expect(strictLink.className).toContain(actionStyles.inert);
+    fireEvent.click(strictLink);
+
     expect(onClick).not.toHaveBeenCalled();
     expect(childClick).not.toHaveBeenCalled();
     expect(iconChildClick).not.toHaveBeenCalled();
+    expect(strictClick).not.toHaveBeenCalled();
   });
 
   it("hides child icon inside ModernIconButton asChild while loading", () => {
@@ -311,6 +338,32 @@ describe("ModernCopyButton & ModernShareButton", () => {
     expect(vi.getTimerCount()).toBe(0);
     vi.advanceTimersByTime(3000);
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("calls onCopied even when unmounted before the clipboard promise resolves", async () => {
+    let resolveCopy!: () => void;
+    const writeText = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveCopy = resolve;
+        }),
+    );
+    const onCopied = vi.fn();
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+    const { unmount } = render(<ModernCopyButton value="deferred" onCopied={onCopied} />);
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép" }));
+    unmount();
+
+    await act(async () => {
+      resolveCopy();
+      await Promise.resolve();
+    });
+
+    expect(onCopied).toHaveBeenCalledWith("deferred");
   });
 
   it("reports nothing when native share sheet is dismissed with AbortError", async () => {

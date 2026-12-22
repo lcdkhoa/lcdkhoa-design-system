@@ -12,6 +12,7 @@ import {
   type Ref,
 } from "react";
 import { useModernUI } from "../provider/ModernUIProvider";
+import styles from "./ActionElement.module.css";
 
 export interface ActionElementProps {
   asChild: boolean;
@@ -73,6 +74,8 @@ export function ActionElement({
   if (asChild) {
     let child = slottedChild;
     let resolvedRole = role;
+    let stripHref = false;
+    let inertClass = "";
 
     if (isValidElement(child)) {
       const childEl = child as ReactElement<Record<string, unknown>>;
@@ -80,11 +83,16 @@ export function ActionElement({
       const overrides: Record<string, unknown> = {};
 
       if (isInert) {
-        overrides.href = undefined;
         overrides.onClick = undefined;
-        if (childEl.type === "a") {
-          resolvedRole = role ?? (childProps.role as string | undefined) ?? "link";
-          overrides.role = resolvedRole;
+        if (typeof childEl.type === "string") {
+          stripHref = true;
+          overrides.href = undefined;
+          if (childEl.type === "a") {
+            resolvedRole = role ?? (childProps.role as string | undefined) ?? "link";
+            overrides.role = resolvedRole;
+          }
+        } else {
+          inertClass = styles.inert ?? "";
         }
       }
 
@@ -102,14 +110,14 @@ export function ActionElement({
     const slotProps: Record<string, unknown> = {
       ...rest,
       ref,
-      className,
+      className: inertClass ? `${className} ${inertClass}` : className,
       "aria-label": ariaLabel,
       "data-variant": dataVariant,
       "aria-busy": loading || undefined,
       "aria-disabled": isInert || undefined,
       role: resolvedRole,
       tabIndex: isInert ? -1 : tabIndex,
-      href: isInert ? undefined : href,
+      ...(stripHref ? { href: undefined } : href !== undefined ? { href } : {}),
       target,
       rel: resolvedRel,
       onClick: handleClick,

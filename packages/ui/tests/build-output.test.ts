@@ -134,6 +134,44 @@ describe.skipIf(!hasDist)("ui build output", () => {
     }
   });
 
+  it("orders each component's CSS after every component it imports in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const componentsDir = resolve(pkgRoot, "src/components");
+    const components = readdirSync(componentsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+
+    const checkedPairs: Array<[string, string]> = [];
+
+    for (const comp of components) {
+      const entryFile = resolve(componentsDir, comp, "index.tsx");
+      const compCss = resolve(componentsDir, comp, `${comp}.module.css`);
+      if (!existsSync(entryFile) || !existsSync(compCss)) continue;
+
+      const source = readFileSync(entryFile, "utf8");
+      const importRegex = /from\s+["']\.\.\/(Modern[A-Za-z0-9]+)(?:\/[^"']*)?["']/g;
+      for (const match of source.matchAll(importRegex)) {
+        const dep = match[1]!;
+        if (dep === comp) continue;
+        const depCss = resolve(componentsDir, dep, `${dep}.module.css`);
+        if (!existsSync(depCss)) continue;
+
+        const compIdx = css.indexOf(`.lcd-${comp}-`);
+        const depIdx = css.indexOf(`.lcd-${dep}-`);
+        expect(depIdx, `First rule for ${dep} missing in styles.css`).toBeGreaterThanOrEqual(0);
+        expect(compIdx, `First rule for ${comp} missing in styles.css`).toBeGreaterThanOrEqual(0);
+        expect(
+          compIdx,
+          `${comp} imports ${dep}, so .lcd-${comp}- must come after .lcd-${dep}- in styles.css`,
+        ).toBeGreaterThan(depIdx);
+        checkedPairs.push([comp, dep]);
+      }
+    }
+
+    expect(checkedPairs.length).toBeGreaterThan(0);
+  });
+
   it("never leaks @radix-ui into public .d.ts or .d.cts files", () => {
     const dtsFiles = walk(distDir).filter((f) => f.endsWith(".d.ts") || f.endsWith(".d.cts"));
     expect(dtsFiles.length).toBeGreaterThan(0);

@@ -1,5 +1,5 @@
 .root {
-  display: inline-grid;
+  display: grid;
   place-items: center;
   flex-shrink: 0;
   border-radius: var(--lh-radius-pill);

@@ -336,7 +336,7 @@ try {
   }
 
   console.log(
-    "smoke-ui passed: Next 16 build, Server Component next/link provider, HTML, ESM/CJS subpaths, and bundler/nodenext types verified.",
+    "smoke-ui passed: Next 16 build, client next/link provider, HTML, ESM/CJS subpaths, and bundler/nodenext types verified.",
   );
 } finally {
   rmSync(tempDir, { recursive: true, force: true });
