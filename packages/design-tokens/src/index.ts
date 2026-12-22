@@ -67,3 +67,5 @@ export { CHROME, frameCssVars, layout, motion, PAGE_PAD_STEPS, space } from "./f
 export { typeCssVars } from "./type-scale";
 
 export { DEFAULT_SHAPE } from "./skins/default-shape";
+
+export { DEFAULT_SKIN_ID, getSkin, isSkinId, resolveScheme, SKIN_IDS, SKINS } from "./skins/index";
