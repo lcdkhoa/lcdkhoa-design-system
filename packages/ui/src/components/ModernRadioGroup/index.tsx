@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { useId, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { hasContent } from "../../internal/hasContent";
 import { ModernRadio } from "../ModernRadio";
 import styles from "./ModernRadioGroup.module.css";
@@ -28,6 +28,7 @@ export interface ModernRadioGroupProps extends Omit<
   disabled?: boolean;
   error?: boolean;
   helperText?: ReactNode;
+  ref?: Ref<HTMLInputElement>;
 }
 
 export function ModernRadioGroup({
@@ -43,6 +44,7 @@ export function ModernRadioGroup({
   disabled = false,
   error = false,
   helperText,
+  ref,
   id,
   className,
   style,
@@ -69,6 +71,14 @@ export function ModernRadioGroup({
   const helperClasses = [styles.helperText, error ? styles.helperError : ""]
     .filter(Boolean)
     .join(" ");
+  const descriptionClasses = [styles.description, size === "small" ? styles.descriptionSmall : ""]
+    .filter(Boolean)
+    .join(" ");
+
+  const activeValue = isControlled ? value : defaultValue;
+  const checkedIdx = options.findIndex((o) => o.value === activeValue);
+  const firstEnabledIdx = options.findIndex((o) => !(disabled || o.disabled));
+  const refTargetIdx = checkedIdx >= 0 ? checkedIdx : firstEnabledIdx;
 
   return (
     <div className={rootClasses} style={style}>
@@ -91,16 +101,18 @@ export function ModernRadioGroup({
         aria-describedby={describedBy}
         aria-required={required || undefined}
         aria-invalid={error || undefined}
+        data-error={error ? "true" : undefined}
         className={groupClasses}
       >
-        {options.map((option) => {
+        {options.map((option, index) => {
           const optDisabled = disabled || option.disabled;
           const descId = hasContent(option.description)
-            ? `${groupId}-${option.value}-desc`
+            ? `${groupId}-opt-${index}-desc`
             : undefined;
           return (
             <div key={option.value} className={styles.option}>
               <ModernRadio
+                ref={index === refTargetIdx ? ref : undefined}
                 name={groupName}
                 value={option.value}
                 label={option.label}
@@ -113,7 +125,7 @@ export function ModernRadioGroup({
                 onChange={() => onChange?.(option.value)}
               />
               {hasContent(option.description) ? (
-                <p id={descId} className={styles.description}>
+                <p id={descId} className={descriptionClasses}>
                   {option.description}
                 </p>
               ) : null}

@@ -167,6 +167,9 @@ export function Tooltip({
             ) {
               return;
             }
+            if (!nextFocus && pinnedRef.current) {
+              return;
+            }
             closeTooltip();
           }}
         >
@@ -186,6 +189,9 @@ export function Tooltip({
                 nextFocus &&
                 (contentRef.current?.contains(nextFocus) || triggerRef.current?.contains(nextFocus))
               ) {
+                return;
+              }
+              if (!nextFocus && pinnedRef.current) {
                 return;
               }
               closeTooltip();

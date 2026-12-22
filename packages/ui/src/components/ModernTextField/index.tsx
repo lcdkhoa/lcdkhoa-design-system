@@ -182,14 +182,14 @@ export function ModernTextField({
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const handleReset = () => {
-      if (kind === "search" && !isControlled) {
-        setUncontrolledHasValue(
-          defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0,
-        );
-      }
-      if (kind === "textarea" && rows === undefined) {
-        timer = setTimeout(syncTextareaHeight, 0);
-      }
+      timer = setTimeout(() => {
+        if (kind === "search" && !isControlled) {
+          setUncontrolledHasValue(el.value.length > 0);
+        }
+        if (kind === "textarea" && rows === undefined) {
+          syncTextareaHeight();
+        }
+      }, 0);
     };
     form.addEventListener("reset", handleReset);
     return () => {

@@ -26,6 +26,7 @@ export interface ModernDropzoneProps {
   className?: string;
   style?: CSSProperties;
   "aria-describedby"?: string;
+  "aria-label"?: string;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -36,24 +37,42 @@ const EXTENSION_MIME: Record<string, string> = {
   ".gif": "image/gif",
   ".webp": "image/webp",
   ".svg": "image/svg+xml",
+  ".avif": "image/avif",
+  ".heic": "image/heic",
   ".pdf": "application/pdf",
   ".txt": "text/plain",
+  ".md": "text/markdown",
   ".csv": "text/csv",
   ".json": "application/json",
+  ".doc": "application/msword",
+  ".docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  ".xls": "application/vnd.ms-excel",
+  ".xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  ".ppt": "application/vnd.ms-powerpoint",
+  ".pptx": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  ".zip": "application/zip",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
+  ".mov": "video/quicktime",
   ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
   ".wav": "audio/wav",
   ".ogg": "audio/ogg",
 };
 
-function getEffectiveMime(file: File): string {
-  const type = file.type.trim().toLowerCase();
-  if (type) return type;
+function getCandidateMimes(file: File): string[] {
+  const mimes: string[] = [];
+  const reported = file.type.trim().toLowerCase();
+  if (reported) mimes.push(reported);
   const name = file.name.toLowerCase();
   const dotIdx = name.lastIndexOf(".");
-  if (dotIdx < 0) return "";
-  return EXTENSION_MIME[name.slice(dotIdx)] ?? "";
+  if (dotIdx >= 0) {
+    const derived = EXTENSION_MIME[name.slice(dotIdx)];
+    if (derived && !mimes.includes(derived)) {
+      mimes.push(derived);
+    }
+  }
+  return mimes;
 }
 
 function matchesAccept(file: File, accept: string | undefined): boolean {
@@ -65,16 +84,16 @@ function matchesAccept(file: File, accept: string | undefined): boolean {
   if (tokens.length === 0) return true;
 
   const name = file.name.toLowerCase();
-  const mime = getEffectiveMime(file);
+  const mimes = getCandidateMimes(file);
 
   for (const token of tokens) {
     if (token.startsWith(".")) {
       if (name.endsWith(token)) return true;
     } else if (token.endsWith("/*")) {
       const prefix = token.slice(0, -1);
-      if (mime && mime.startsWith(prefix)) return true;
+      if (mimes.some((m) => m.startsWith(prefix))) return true;
     } else {
-      if (mime && mime === token) return true;
+      if (mimes.includes(token)) return true;
     }
   }
   return false;
@@ -99,6 +118,7 @@ export function ModernDropzone({
   className,
   style,
   "aria-describedby": ariaDescribedBy,
+  "aria-label": ariaLabel,
   ref,
 }: ModernDropzoneProps) {
   const { messages } = useModernUI();
@@ -190,6 +210,7 @@ export function ModernDropzone({
         type="button"
         disabled={inert}
         aria-busy={busy || undefined}
+        aria-label={ariaLabel}
         aria-describedby={ariaDescribedBy}
         className={btnClasses}
         onClick={() => {

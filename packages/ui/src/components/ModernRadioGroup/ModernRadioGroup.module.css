@@ -40,7 +40,7 @@
 }
 
 .description {
-  margin: 0 0 0 32px;
+  margin: 0 0 0 26px;
   font-family: var(--font-body);
   font-size: var(--lh-type-caption-size);
   font-weight: 400;
@@ -48,7 +48,11 @@
   color: var(--lh-text-secondary);
 }
 
-.errorInput {
+.descriptionSmall {
+  margin-left: 24px;
+}
+
+.group[data-error="true"] input:not(:checked) {
   border-color: var(--lh-tone-error-fill);
 }
 

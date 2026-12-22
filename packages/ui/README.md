@@ -122,7 +122,7 @@ On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRad
 
 ### Native `<form>` and `react-hook-form`
 
-All controls work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`:
+Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop.
 
 ```tsx
 import { Controller, useForm } from "react-hook-form";
@@ -139,9 +139,11 @@ const { register, control, handleSubmit } = useForm({
     control={control}
     render={({ field }) => (
       <ModernRadioGroup
+        ref={field.ref}
         name={field.name}
         value={field.value}
         onChange={field.onChange}
+        onBlur={field.onBlur}
         options={[
           { value: "public", label: "Public" },
           { value: "private", label: "Private" },

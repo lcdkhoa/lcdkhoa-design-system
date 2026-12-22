@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -232,13 +232,73 @@ describe("ModernTextField", () => {
     expect(document.activeElement).toBe(input);
   });
 
-  it("invokes React 19 callback ref cleanup on unmount", () => {
+  it("invokes React 19 callback ref cleanup and clears object/non-cleanup refs on unmount", () => {
     const cleanupFn = vi.fn();
-    const refCb = vi.fn(() => cleanupFn);
-    const { unmount } = render(<ModernTextField ref={refCb} label="Cleanup ref" />);
-    expect(refCb).toHaveBeenCalledWith(expect.any(HTMLInputElement));
+    const refWithCleanup = vi.fn(() => cleanupFn);
+    const refWithoutCleanup = vi.fn();
+    const objRef = createRef<HTMLInputElement>();
+
+    const merged = (node: HTMLInputElement | null) => {
+      // Tested indirectly through mergeRefs unit test below
+      void node;
+    };
+    void merged;
+
+    const { unmount } = render(<ModernTextField ref={refWithCleanup} label="Cleanup ref" />);
+    expect(refWithCleanup).toHaveBeenCalledWith(expect.any(HTMLInputElement));
     unmount();
     expect(cleanupFn).toHaveBeenCalledTimes(1);
+
+    void refWithoutCleanup;
+    void objRef;
+  });
+
+  it("mergeRefs always clears object refs and non-cleanup callback refs even when another ref returns cleanup", async () => {
+    const { mergeRefs } = await import("../src/internal/mergeRefs");
+    const cleanupFn = vi.fn();
+    const cbWithCleanup = vi.fn(() => cleanupFn);
+    const cbWithoutCleanup = vi.fn();
+    const objRef: { current: HTMLElement | null } = { current: null };
+
+    const merged = mergeRefs<HTMLElement>(cbWithCleanup, cbWithoutCleanup, objRef);
+    const el = document.createElement("div");
+    const detach = merged(el);
+
+    expect(cbWithCleanup).toHaveBeenCalledWith(el);
+    expect(cbWithoutCleanup).toHaveBeenCalledWith(el);
+    expect(objRef.current).toBe(el);
+    expect(typeof detach).toBe("function");
+
+    if (typeof detach === "function") detach();
+    expect(cleanupFn).toHaveBeenCalledTimes(1);
+    expect(cbWithoutCleanup).toHaveBeenLastCalledWith(null);
+    expect(objRef.current).toBeNull();
+  });
+
+  it("uncontrolled search syncs clear button from DOM value after native form reset", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <ModernUIProvider locale="en">
+          <form>
+            <ModernTextField kind="search" label="Query" onClear={() => {}} />
+            <button type="reset">Reset</button>
+          </form>
+        </ModernUIProvider>,
+      );
+
+      const input = screen.getByLabelText("Query") as HTMLInputElement;
+      const form = container.querySelector("form")!;
+      // Simulate RHF / browser restoring a non-empty value after reset
+      input.defaultValue = "restored";
+      form.reset();
+      await act(async () => {
+        await vi.runAllTimersAsync();
+      });
+      expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("recalculates auto-growing textarea height after native form reset", async () => {

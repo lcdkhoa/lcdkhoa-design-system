@@ -32,16 +32,31 @@ export interface ModernSearchBarProps extends Omit<
 }
 
 function isElementVisible(el: HTMLElement): boolean {
-  if (el.hidden || el.closest("[hidden]")) return false;
-  const cs = window.getComputedStyle(el);
-  return cs.display !== "none" && cs.visibility !== "hidden";
+  if (el.hidden || el.closest("[hidden], [inert], [aria-hidden='true']")) return false;
+  if (typeof el.checkVisibility === "function") {
+    return el.checkVisibility();
+  }
+  let cur: HTMLElement | null = el;
+  while (cur) {
+    const cs = window.getComputedStyle(cur);
+    if (cs.display === "none" || cs.visibility === "hidden") return false;
+    cur = cur.parentElement;
+  }
+  return true;
 }
 
 function isOpenModalBlocking(barEl: HTMLElement): boolean {
-  const dialogs = document.querySelectorAll('dialog[open], [role="dialog"][aria-modal="true"]');
-  for (const dialog of dialogs) {
-    if (!dialog.contains(barEl)) {
-      return true;
+  const ariaModals = document.querySelectorAll('[role="dialog"][aria-modal="true"]');
+  for (const dialog of ariaModals) {
+    if (!dialog.contains(barEl)) return true;
+  }
+  const openDialogs = document.querySelectorAll("dialog[open]");
+  for (const dialog of openDialogs) {
+    if (dialog.contains(barEl)) continue;
+    try {
+      if (dialog.matches(":modal")) return true;
+    } catch {
+      // jsdom does not implement :modal; ignore non-modal <dialog open>.
     }
   }
   return false;
@@ -57,6 +72,9 @@ export function ModernSearchBar({
   shortcut = true,
   width = 240,
   expandedWidth = 320,
+  disabled,
+  readOnly,
+  autoComplete = "off",
   className,
   style,
   ref,
@@ -71,6 +89,7 @@ export function ModernSearchBar({
   const expanded = focused || value.length > 0;
 
   const clear = () => {
+    if (disabled || readOnly) return;
     if (onClear) {
       onClear();
     } else {
@@ -80,7 +99,13 @@ export function ModernSearchBar({
   };
 
   const handleKeyDown: KeyboardEventHandler<HTMLInputElement> = (event) => {
-    if (event.key === "Escape" && !event.nativeEvent.isComposing && value.length > 0) {
+    if (
+      event.key === "Escape" &&
+      !event.nativeEvent.isComposing &&
+      !disabled &&
+      !readOnly &&
+      value.length > 0
+    ) {
       clear();
       event.stopPropagation();
     }
@@ -88,7 +113,7 @@ export function ModernSearchBar({
   };
 
   useEffect(() => {
-    if (!shortcut) return;
+    if (!shortcut || disabled) return;
 
     const handleDocumentKeyDown = (event: KeyboardEvent) => {
       if (
@@ -111,15 +136,21 @@ export function ModernSearchBar({
       }
 
       const barEl = rootRef.current;
-      if (!barEl || !isElementVisible(barEl) || isOpenModalBlocking(barEl)) {
+      if (
+        !barEl ||
+        inputRef.current?.disabled ||
+        !isElementVisible(barEl) ||
+        isOpenModalBlocking(barEl)
+      ) {
         return;
       }
 
-      // When multiple search bars are mounted, only the first visible one claims "/".
+      // When multiple search bars are mounted, only the first visible enabled one claims "/".
       const bars = document.querySelectorAll<HTMLElement>('[data-lcd-searchbar="true"]');
       let firstVisible: HTMLElement | null = null;
       for (const candidate of bars) {
-        if (isElementVisible(candidate)) {
+        const candidateInput = candidate.querySelector("input");
+        if (!candidateInput?.disabled && isElementVisible(candidate)) {
           firstVisible = candidate;
           break;
         }
@@ -134,9 +165,14 @@ export function ModernSearchBar({
     return () => {
       document.removeEventListener("keydown", handleDocumentKeyDown);
     };
-  }, [shortcut]);
+  }, [shortcut, disabled]);
 
-  const rootClasses = [styles.root, expanded ? styles.expanded : "", className ?? ""]
+  const rootClasses = [
+    styles.root,
+    expanded ? styles.expanded : "",
+    disabled ? styles.disabled : "",
+    className ?? "",
+  ]
     .filter(Boolean)
     .join(" ");
 
@@ -156,7 +192,9 @@ export function ModernSearchBar({
         ref={mergedRef}
         role="searchbox"
         type="text"
-        autoComplete="off"
+        disabled={disabled}
+        readOnly={readOnly}
+        autoComplete={autoComplete}
         value={value}
         className={styles.input}
         onChange={(event) => onChange(event.target.value)}
@@ -170,7 +208,7 @@ export function ModernSearchBar({
         }}
         onKeyDown={handleKeyDown}
       />
-      {value.length > 0 ? (
+      {value.length > 0 && !disabled && !readOnly ? (
         <ModernIconButton
           label={messages.clearSearch}
           size="small"

@@ -122,10 +122,12 @@ function HookForm({ onDone }: { onDone: (values: FormValues) => void }) {
         control={control}
         render={({ field }) => (
           <ModernRadioGroup
+            ref={field.ref}
             name={field.name}
             label="Visibility"
             value={field.value}
             onChange={field.onChange}
+            onBlur={field.onBlur}
             options={[
               { value: "public", label: "Public" },
               { value: "private", label: "Private" },
@@ -177,5 +179,48 @@ describe("Form patterns: plain state vs react-hook-form", () => {
       agree: true,
     });
     expect(results[1]).toEqual(results[0]);
+  });
+
+  it("focuses ModernRadioGroup via Controller ref when it is the first invalid field", async () => {
+    const user = userEvent.setup();
+    function RadioFirstForm() {
+      const {
+        control,
+        handleSubmit,
+        formState: { errors },
+      } = useForm<{ mode: string }>({ defaultValues: { mode: "" } });
+      return (
+        <form onSubmit={(e) => void handleSubmit(() => {})(e)}>
+          <Controller
+            name="mode"
+            control={control}
+            rules={{ required: "Pick a mode" }}
+            render={({ field }) => (
+              <ModernRadioGroup
+                ref={field.ref}
+                name={field.name}
+                label="Mode"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={Boolean(errors.mode)}
+                helperText={errors.mode?.message}
+                options={[
+                  { value: "a b", label: "Alpha Beta", description: "Safe id check" },
+                  { value: "c", label: "Gamma" },
+                ]}
+              />
+            )}
+          />
+          <ModernButton type="submit">Go</ModernButton>
+        </form>
+      );
+    }
+
+    render(<RadioFirstForm />);
+    await user.click(screen.getByRole("button", { name: "Go" }));
+    const firstRadio = screen.getByRole("radio", { name: "Alpha Beta" });
+    expect(document.activeElement).toBe(firstRadio);
+    expect(firstRadio.getAttribute("aria-describedby")).not.toContain(" ");
   });
 });

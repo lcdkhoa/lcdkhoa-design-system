@@ -79,6 +79,22 @@ describe("ModernHelpTooltip", () => {
       expect(tips.some((el) => el.textContent?.includes("First tip"))).toBe(false);
     });
   });
+
+  it("keeps a click-pinned tooltip open when blur has null relatedTarget (clicking plain text inside)", async () => {
+    render(
+      <ModernUIProvider locale="en">
+        <ModernHelpTooltip title="Pinned copy" />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "More information" });
+    fireEvent.pointerDown(trigger, { pointerType: "mouse" });
+    fireEvent.click(trigger);
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Pinned copy");
+
+    fireEvent.blur(trigger, { relatedTarget: null });
+    expect(screen.getByRole("tooltip").textContent).toContain("Pinned copy");
+  });
 });
 
 describe("Copy and Share tooltips", () => {

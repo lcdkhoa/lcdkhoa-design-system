@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ModernAlert } from "../components/ModernAlert";
 import { ModernButton } from "../components/ModernButton";
 import { ModernCheckbox } from "../components/ModernCheckbox";
@@ -25,6 +25,8 @@ function FormExample() {
   const [notify, setNotify] = useState(true);
   const [agree, setAgree] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const titleRef = useRef<HTMLInputElement | null>(null);
+  const agreeRef = useRef<HTMLInputElement | null>(null);
 
   const titleMissing = submitted && !title.trim();
   const agreeMissing = submitted && !agree;
@@ -36,6 +38,11 @@ function FormExample() {
       onSubmit={(e) => {
         e.preventDefault();
         setSubmitted(true);
+        if (!title.trim()) {
+          titleRef.current?.focus();
+        } else if (!agree) {
+          agreeRef.current?.focus();
+        }
       }}
       style={{ display: "grid", gap: "16px", maxWidth: 460 }}
     >
@@ -47,6 +54,7 @@ function FormExample() {
       ) : null}
 
       <ModernTextField
+        ref={titleRef}
         label="Tên khoá học"
         labelPlacement="above"
         required
@@ -90,6 +98,7 @@ function FormExample() {
       />
 
       <ModernCheckbox
+        ref={agreeRef}
         label="Tôi đồng ý với điều khoản xuất bản"
         checked={agree}
         onChange={(e) => setAgree(e.target.checked)}

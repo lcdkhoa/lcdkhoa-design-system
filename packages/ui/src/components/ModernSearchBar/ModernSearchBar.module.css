@@ -31,6 +31,19 @@
   width: var(--lcd-sb-expanded, 320px);
 }
 
+.disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.disabled:hover {
+  background-color: var(--lh-state-hover);
+}
+
+.disabled .input {
+  cursor: not-allowed;
+}
+
 .icon {
   display: inline-flex;
   align-items: center;

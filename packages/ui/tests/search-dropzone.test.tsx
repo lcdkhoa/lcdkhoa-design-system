@@ -55,16 +55,22 @@ describe("ModernSearchBar", () => {
     }
   });
 
-  it("clears and stops propagation on Escape when not composing", () => {
+  it("clears and stops propagation on Escape when not composing, and respects disabled/readOnly/autoComplete", () => {
     const onChange = vi.fn();
     const parentKeyDown = vi.fn();
-    render(
+    const { rerender } = render(
       <div onKeyDown={parentKeyDown}>
-        <ModernSearchBar value="math" onChange={onChange} aria-label="Search courses" />
+        <ModernSearchBar
+          value="math"
+          onChange={onChange}
+          aria-label="Search courses"
+          autoComplete="on"
+        />
       </div>,
     );
 
-    const input = screen.getByRole("searchbox", { name: "Search courses" });
+    const input = screen.getByRole("searchbox", { name: "Search courses" }) as HTMLInputElement;
+    expect(input.getAttribute("autocomplete")).toBe("on");
     fireEvent.keyDown(input, { key: "Escape", isComposing: true });
     expect(onChange).not.toHaveBeenCalled();
 
@@ -72,6 +78,40 @@ describe("ModernSearchBar", () => {
     fireEvent.keyDown(input, { key: "Escape" });
     expect(onChange).toHaveBeenCalledWith("");
     expect(parentKeyDown).not.toHaveBeenCalled();
+
+    onChange.mockClear();
+    rerender(
+      <ModernSearchBar value="math" onChange={onChange} aria-label="Search courses" disabled />,
+    );
+    expect(screen.queryByRole("button", { name: "Xoá nội dung tìm kiếm" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Search courses" }), { key: "Escape" });
+    expect(onChange).not.toHaveBeenCalled();
+
+    rerender(
+      <ModernSearchBar value="math" onChange={onChange} aria-label="Search courses" readOnly />,
+    );
+    expect(screen.queryByRole("button", { name: "Xoá nội dung tìm kiếm" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("searchbox", { name: "Search courses" }), { key: "Escape" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("skips bars inside display:none, inert, or aria-hidden parents for / shortcut", () => {
+    render(
+      <div>
+        <div style={{ display: "none" }}>
+          <ModernSearchBar value="" onChange={() => {}} aria-label="Hidden bar" />
+        </div>
+        <div aria-hidden="true">
+          <ModernSearchBar value="" onChange={() => {}} aria-label="Aria hidden bar" />
+        </div>
+        <ModernSearchBar value="" onChange={() => {}} aria-label="Visible bar" />
+      </div>,
+    );
+
+    const visible = screen.getByRole("searchbox", { name: "Visible bar" });
+    document.body.focus();
+    fireEvent.keyDown(document.body, { key: "/" });
+    expect(document.activeElement).toBe(visible);
   });
 });
 
@@ -93,6 +133,8 @@ describe("ModernDropzone", () => {
     const good1 = new File(["a"], "PHOTO.PNG", { type: "" }); // empty type -> image/png via ext
     const good2 = new File(["b"], "report.pdf", { type: "application/pdf" });
     const bad = new File(["c"], "unknown.xyz", { type: "" }); // unknown ext, MIME token
+    const winCsv = new File(["d"], "data.csv", { type: "application/vnd.ms-excel" });
+    const emptyDocx = new File(["e"], "notes.docx", { type: "" });
 
     fireEvent.drop(wrapper, {
       dataTransfer: { types: ["Files"], files: [bad, good1, good2] },
@@ -102,6 +144,27 @@ describe("ModernDropzone", () => {
     expect(onFiles).toHaveBeenCalledWith([good1]);
     expect(onReject).toHaveBeenCalledTimes(1);
     expect(onReject).toHaveBeenCalledWith([bad, good2]);
+
+    onFiles.mockClear();
+    onReject.mockClear();
+    fireEvent.drop(wrapper, {
+      dataTransfer: { types: ["Files"], files: [winCsv] },
+    });
+    expect(onFiles).toHaveBeenCalledWith([winCsv]);
+
+    onFiles.mockClear();
+    render(
+      <ModernDropzone
+        accept="application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        aria-label="Upload docx"
+        onFiles={onFiles}
+      />,
+    );
+    const docxWrapper = screen.getByRole("button", { name: "Upload docx" }).parentElement!;
+    fireEvent.drop(docxWrapper, {
+      dataTransfer: { types: ["Files"], files: [emptyDocx] },
+    });
+    expect(onFiles).toHaveBeenCalledWith([emptyDocx]);
   });
 
   it("never calls onFiles with an empty array when all files are rejected", () => {
