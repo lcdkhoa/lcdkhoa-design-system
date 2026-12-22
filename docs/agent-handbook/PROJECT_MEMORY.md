@@ -1,0 +1,46 @@
+# PROJECT_MEMORY.md — Trí nhớ dự án cho agent không dùng Claude Code
+
+> Ảnh chụp ngày **2026-12-22**, từ kết quả khảo sát và đo trong phiên đó. Đây là nguồn thứ cấp: code,
+> `AGENTS.md` và `docs/changelogs.html` thắng khi mâu thuẫn. Phiên Claude nào làm trạng thái dự án thay
+> đổi thì cập nhật file này.
+
+Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_nextgen_nextjs`.
+
+## 1. Trạng thái
+
+- Mới có tài liệu. Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
+- Chưa có plan, code, repo GitHub hay gói npm.
+- Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
+
+## 2. Số đo làm nền cho thiết kế
+
+- LH: MUI 9.6.0, React 19.3.1, Next 16.5.0. 44 thư mục `Modern*`, 133 file icon, 237 file import `Modern*`,
+  284 chỗ truyền `sx` vào `Modern*`.
+- MG: MUI 7.3.10, React 19.2.5, Next 16.5.3. Không có test runner. `react-hook-form` chỉ dùng ở `SwaggerCreator`.
+- JS sau gzip, không tính React, cho dialog + tooltip + select + menu: MUI kèm Emotion 72,3 KB, Base UI 1.10
+  81,9 KB, Radix 1.9 45,3 KB.
+- LH còn 13 đến 20 KB trước khi chạm ngân sách JS của bốn route được canh.
+
+## 3. Bẫy đã biết
+
+| Bẫy                          | Triệu chứng                                                                         | Cách xử lý                                                    |
+| ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Popup MUI trong dialog Radix | Dialog Radix chặn chuột và giữ focus, menu MUI gắn vào `body` có thể không bấm được | Chuyển popup bên trong sang lib cùng lúc với dialog           |
+| Bí danh biến CSS ở `:root`   | Biến nối `--a: var(--b)` ở `:root` không theo giá trị `--b` ghi đè trong thẻ bọc    | Giữ tên `--lh-*`, không nối bí danh                           |
+| Lớp phủ đưa ra `body`        | Không nhận biến skin của thẻ bọc                                                    | `portalContainer`                                             |
+| Màu Ink & Mist               | `#1E88E5` với chữ trắng chỉ 3,68:1; vài cặp màu trên nền nhạt cũng dưới 4,5:1       | Tách vai nền, chữ và điểm nhấn; test tương phản theo cặp thật |
+| Test của LH soi class MUI    | `.MuiButton-endIcon`, `.MuiChip-root`, … không còn khi đổi sang lib                 | Viết lại theo hành vi                                         |
+| jsdom                        | Mọi phép đo bố cục trả 0                                                            | Đo bằng trình duyệt thật                                      |
+| Id skin `hoc-vui`            | `User.themePreset` của LH lưu chuỗi này                                             | Không đổi id skin                                             |
+
+## 4. Nguồn để đọc
+
+| Cần biết                    | Ở đâu                                                  |
+| --------------------------- | ------------------------------------------------------ |
+| Luật của repo               | `AGENTS.md`                                            |
+| Quyết định và lý do         | `docs/changelogs.html`                                 |
+| Component, story, test gốc  | LH `src/components/Modern*`                            |
+| Token, skin gốc             | LH `src/styles`, `src/themes`, `src/brands/nha-nho.ts` |
+| Triết lý thiết kế Nhà Nhỏ   | LH `docs/design_philosophy.md`                         |
+| Quy tắc vẽ icon             | LH `.agents/skills/icon-design/SKILL.md`               |
+| Màu, chữ và ý đồ Ink & Mist | MG `src/styles`, `docs/design_philosophy.md`           |

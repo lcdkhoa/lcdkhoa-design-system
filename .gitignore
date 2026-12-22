@@ -1,0 +1,20 @@
+node_modules
+dist
+coverage
+storybook-static
+*.tsbuildinfo
+*.log
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Secrets
+.env*
+!.env.sample
+
+# Agent work ledgers (docs/agent-handbook/ANTIGRAVITY.md)
+.superpowers/
+
+# Personal agent settings
+.claude/settings.local.json
