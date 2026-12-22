@@ -1,11 +1,42 @@
 {
   "name": "@lcdkhoa/design-tokens",
   "version": "0.0.0",
+  "description": "Design tokens, skins, CSS variables, and Tailwind v4 preset for the lcdkhoa ecosystem.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./css/*.css": "./dist/css/*.css",
+    "./tailwind.css": "./dist/tailwind.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lcdkhoa/lcdkhoa-design-system.git",
+    "directory": "packages/design-tokens"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
   "scripts": {
     "build": "tsup && tsx scripts/build-css.ts"
   }
