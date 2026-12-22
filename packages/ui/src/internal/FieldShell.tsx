@@ -65,6 +65,23 @@ export function FieldShell({
       className={classes}
       data-has-start={hasStart ? "true" : undefined}
       data-floated={alwaysFloated || floated ? "true" : undefined}
+      onClick={(event) => {
+        if (disabled) return;
+        const target = event.target as HTMLElement | null;
+        if (
+          target?.closest(
+            'button, a, input, textarea, select, label, [role="button"], [role="switch"], [role="checkbox"], [role="radio"], [contenteditable]',
+          )
+        ) {
+          return;
+        }
+        const control = event.currentTarget.querySelector<HTMLElement>(
+          ":scope > input, :scope > textarea",
+        );
+        if (control && !control.matches(":disabled")) {
+          control.focus();
+        }
+      }}
     >
       {showFloatingLabel ? (
         <label htmlFor={id} className={styles.label}>

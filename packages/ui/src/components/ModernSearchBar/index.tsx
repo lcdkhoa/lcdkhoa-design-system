@@ -34,7 +34,14 @@ export interface ModernSearchBarProps extends Omit<
 function isElementVisible(el: HTMLElement): boolean {
   if (el.hidden || el.closest("[hidden], [inert], [aria-hidden='true']")) return false;
   if (typeof el.checkVisibility === "function") {
-    return el.checkVisibility();
+    try {
+      return el.checkVisibility({
+        visibilityProperty: true,
+        checkVisibilityCSS: true,
+      } as CheckVisibilityOptions);
+    } catch {
+      return el.checkVisibility();
+    }
   }
   let cur: HTMLElement | null = el;
   while (cur) {
@@ -106,8 +113,9 @@ export function ModernSearchBar({
       !readOnly &&
       value.length > 0
     ) {
-      clear();
+      event.preventDefault();
       event.stopPropagation();
+      clear();
     }
     onKeyDown?.(event);
   };

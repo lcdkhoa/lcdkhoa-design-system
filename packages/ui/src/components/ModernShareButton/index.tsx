@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, type CSSProperties, type Ref } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import SendIcon from "../../icons/SendIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
@@ -45,7 +45,16 @@ export function ModernShareButton({
 }: ModernShareButtonProps) {
   const { messages } = useModernUI();
   const [linkCopied, markLinkCopied] = useTemporaryFlag(2000);
+  const [closeSignal, setCloseSignal] = useState(0);
+  const wasCopiedRef = useRef(false);
   const sharingRef = useRef(false);
+
+  useEffect(() => {
+    if (wasCopiedRef.current && !linkCopied) {
+      setCloseSignal((s) => s + 1);
+    }
+    wasCopiedRef.current = linkCopied;
+  }, [linkCopied]);
 
   const handleShare = async () => {
     if (disabled || sharingRef.current) return;
@@ -86,6 +95,7 @@ export function ModernShareButton({
       <Tooltip
         content={linkCopied ? messages.linkCopied : messages.share}
         keepOpenOnClick
+        closeSignal={closeSignal}
         describeByTooltip={false}
       >
         <ModernIconButton

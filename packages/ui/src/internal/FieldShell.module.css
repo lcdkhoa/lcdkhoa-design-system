@@ -89,9 +89,9 @@
   color: var(--lh-tone-error-text);
 }
 
-/* Native control inside FieldShell */
-.root input,
-.root textarea {
+/* Direct child native control inside FieldShell (child combinator avoids styling adornment controls). */
+.root > input,
+.root > textarea {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -106,28 +106,38 @@
   line-height: 1.4375;
 }
 
-.root input {
+.root > input {
   height: calc(1.4375em + 33px);
 }
 
-.small input,
-.small textarea {
+.small > input,
+.small > textarea {
   padding: 8.5px 14px;
 }
 
-.small input {
+.small > input {
   height: calc(1.4375em + 17px);
 }
 
-.hasStart input,
-.hasStart textarea {
+/* Pure-CSS auto-growing textarea when supported */
+@supports (field-sizing: content) {
+  .root > textarea[data-auto-grow="true"] {
+    field-sizing: content;
+    width: 100%;
+    min-height: calc(var(--lcd-ta-min-rows, 1) * 1.4375em + var(--lcd-ta-pad-y, 33px));
+    max-height: var(--lcd-ta-max-height, none);
+  }
+}
+
+.hasStart > input,
+.hasStart > textarea {
   padding-left: 0;
   border-top-left-radius: 0;
   border-bottom-left-radius: 0;
 }
 
-.hasEnd input,
-.hasEnd textarea {
+.hasEnd > input,
+.hasEnd > textarea {
   padding-right: 0;
   border-top-right-radius: 0;
   border-bottom-right-radius: 0;
@@ -151,51 +161,67 @@
   color: var(--lh-text-secondary);
 }
 
-.multiline .startAdornment,
-.multiline .endAdornment {
+/* Pure-CSS search clear button hide when input is empty (removes tab stop & a11y node). */
+.root:has(> input:placeholder-shown) > .endAdornment [data-search-clear="true"] {
+  display: none;
+}
+
+.root:has(> input:placeholder-shown) > .endAdornment:has(> [data-search-clear="true"]:only-child) {
+  display: none;
+}
+
+.multiline > .startAdornment,
+.multiline > .endAdornment {
   padding-top: 16.5px;
 }
 
-.multiline.small .startAdornment,
-.multiline.small .endAdornment {
+.multiline.small > .startAdornment,
+.multiline.small > .endAdornment {
   padding-top: 8.5px;
 }
 
 /* Placeholder stays hidden while floating label rests inside the box */
-.withFloatingLabel input::placeholder,
-.withFloatingLabel textarea::placeholder {
+.withFloatingLabel > input::placeholder,
+.withFloatingLabel > textarea::placeholder {
   color: var(--lh-text-secondary);
   opacity: 0;
   transition: opacity 0.12s ease;
 }
 
-.root:not(.withFloatingLabel) input::placeholder,
-.root:not(.withFloatingLabel) textarea::placeholder {
+.root:not(.withFloatingLabel) > input::placeholder,
+.root:not(.withFloatingLabel) > textarea::placeholder {
   color: var(--lh-text-secondary);
   opacity: 1;
 }
 
 /* Hover */
-.root:not(.disabled):not(.error):not(:focus-within):hover .outline {
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(.error):not(
+    :focus-within
+  ):hover
+  .outline {
   border-color: var(--lh-text-primary);
 }
 
 /* Focus */
-.root:not(.disabled):focus-within .outline {
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):focus-within
+  .outline {
   border-width: var(--lh-input-bw-focus);
   border-color: var(--lh-tone-primary-fill);
 }
 
-.root:not(.disabled):not(.error):focus-within .label {
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    .error
+  ):focus-within
+  .label {
   color: var(--lh-tone-primary-text);
 }
 
-/* Pure-CSS floating label trigger states (SSR & uncontrolled safe, no JS needed) */
+/* Pure-CSS floating label trigger states (SSR & uncontrolled safe, direct child only) */
 .root:focus-within .label,
-.root:has(input:not(:placeholder-shown)) .label,
-.root:has(textarea:not(:placeholder-shown)) .label,
-.root:has(input:-webkit-autofill) .label,
-.root:has(input:autofill) .label,
+.root:has(> input:not(:placeholder-shown)) .label,
+.root:has(> textarea:not(:placeholder-shown)) .label,
+.root:has(> input:-webkit-autofill) .label,
+.root:has(> input:autofill) .label,
 .root[data-has-start="true"] .label,
 .root[data-floated="true"] .label {
   max-width: calc(133% - 32px);
@@ -203,21 +229,21 @@
 }
 
 .root:focus-within .legend,
-.root:has(input:not(:placeholder-shown)) .legend,
-.root:has(textarea:not(:placeholder-shown)) .legend,
-.root:has(input:-webkit-autofill) .legend,
-.root:has(input:autofill) .legend,
+.root:has(> input:not(:placeholder-shown)) .legend,
+.root:has(> textarea:not(:placeholder-shown)) .legend,
+.root:has(> input:-webkit-autofill) .legend,
+.root:has(> input:autofill) .legend,
 .root[data-has-start="true"] .legend,
 .root[data-floated="true"] .legend {
   max-width: 100%;
 }
 
-.withFloatingLabel:focus-within input::placeholder,
-.withFloatingLabel:focus-within textarea::placeholder,
-.withFloatingLabel[data-has-start="true"] input::placeholder,
-.withFloatingLabel[data-has-start="true"] textarea::placeholder,
-.withFloatingLabel[data-floated="true"] input::placeholder,
-.withFloatingLabel[data-floated="true"] textarea::placeholder {
+.withFloatingLabel:focus-within > input::placeholder,
+.withFloatingLabel:focus-within > textarea::placeholder,
+.withFloatingLabel[data-has-start="true"] > input::placeholder,
+.withFloatingLabel[data-has-start="true"] > textarea::placeholder,
+.withFloatingLabel[data-floated="true"] > input::placeholder,
+.withFloatingLabel[data-floated="true"] > textarea::placeholder {
   opacity: 1;
 }
 
@@ -232,23 +258,33 @@
   color: var(--lh-tone-error-text);
 }
 
-/* Disabled */
-.disabled {
+/* Disabled (direct prop or <fieldset disabled> ancestor) */
+.disabled,
+.root:has(> input:disabled),
+.root:has(> textarea:disabled) {
   color: var(--lh-text-disabled);
   cursor: not-allowed;
 }
 
-.disabled .label {
+.disabled .label,
+.root:has(> input:disabled) .label,
+.root:has(> textarea:disabled) .label {
   color: var(--lh-text-disabled);
 }
 
-.disabled input,
-.disabled textarea {
+.disabled > input,
+.disabled > textarea,
+.root > input:disabled,
+.root > textarea:disabled {
   cursor: not-allowed;
 }
 
-.disabled .startAdornment,
-.disabled .endAdornment {
+.disabled > .startAdornment,
+.disabled > .endAdornment,
+.root:has(> input:disabled) > .startAdornment,
+.root:has(> input:disabled) > .endAdornment,
+.root:has(> textarea:disabled) > .startAdornment,
+.root:has(> textarea:disabled) > .endAdornment {
   color: var(--lh-text-disabled);
 }
 
@@ -256,8 +292,8 @@
   .outline,
   .legend,
   .label,
-  .withFloatingLabel input::placeholder,
-  .withFloatingLabel textarea::placeholder {
+  .withFloatingLabel > input::placeholder,
+  .withFloatingLabel > textarea::placeholder {
     transition: none;
   }
 }

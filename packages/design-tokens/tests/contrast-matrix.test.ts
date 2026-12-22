@@ -146,6 +146,15 @@ describe("contrast matrix", () => {
             bg,
             3,
           );
+          // Help tooltip icon contrast against page and card (minimum 3:1)
+          for (const [variant, iconVar] of [
+            ["help", "--lh-tone-info-fill"],
+            ["info", "--lh-tone-info-fill"],
+            ["warning", "--lh-tone-warning-text"],
+            ["error", "--lh-tone-error-fill"],
+          ] as const) {
+            check(`${prefix}/component/help-icon-${variant}@${surfaceName}`, v[iconVar]!, bg, 3);
+          }
 
           for (const alertTone of ["success", "error", "warning", "info"] as const) {
             const alertFill = v[`--lh-tone-${alertTone}-fill`]!;

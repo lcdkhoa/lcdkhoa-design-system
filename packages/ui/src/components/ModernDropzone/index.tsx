@@ -1,19 +1,24 @@
 "use client";
 
 import {
+  useMemo,
   useRef,
   useState,
-  type CSSProperties,
+  type ButtonHTMLAttributes,
   type DragEvent,
   type ReactNode,
   type Ref,
 } from "react";
 import UploadIcon from "../../icons/UploadIcon";
 import { hasContent } from "../../internal/hasContent";
+import { mergeRefs } from "../../internal/mergeRefs";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernDropzone.module.css";
 
-export interface ModernDropzoneProps {
+export interface ModernDropzoneProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "type" | "children"
+> {
   onFiles: (files: File[]) => void;
   onReject?: (files: File[]) => void;
   accept?: string;
@@ -21,12 +26,6 @@ export interface ModernDropzoneProps {
   label?: ReactNode;
   hint?: ReactNode;
   busy?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-  style?: CSSProperties;
-  "aria-describedby"?: string;
-  "aria-label"?: string;
   ref?: Ref<HTMLButtonElement>;
 }
 
@@ -114,18 +113,21 @@ export function ModernDropzone({
   hint,
   busy = false,
   disabled = false,
-  id,
   className,
   style,
-  "aria-describedby": ariaDescribedBy,
-  "aria-label": ariaLabel,
+  onClick,
   ref,
+  ...rest
 }: ModernDropzoneProps) {
   const { messages } = useModernUI();
+  const buttonRef = useRef<HTMLButtonElement | null>(null);
+  const mergedButtonRef = useMemo(() => mergeRefs(buttonRef, ref), [ref]);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const dragDepthRef = useRef(0);
   const [dragging, setDragging] = useState(false);
-  const inert = disabled || busy;
+
+  const isFieldsetDisabled = () => Boolean(buttonRef.current?.matches(":disabled"));
+  const isInert = () => Boolean(disabled || busy || isFieldsetDisabled());
 
   const processFiles = (raw: FileList | null) => {
     if (!raw || raw.length === 0) return;
@@ -157,7 +159,7 @@ export function ModernDropzone({
     event.preventDefault();
     if (!isFileDrag(event)) return;
     dragDepthRef.current += 1;
-    if (!inert) {
+    if (!isInert()) {
       setDragging(true);
     }
   };
@@ -165,7 +167,7 @@ export function ModernDropzone({
   const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     if (!isFileDrag(event)) return;
-    if (!inert && !dragging) {
+    if (!isInert() && !dragging) {
       setDragging(true);
     }
   };
@@ -186,12 +188,12 @@ export function ModernDropzone({
     event.preventDefault();
     dragDepthRef.current = 0;
     setDragging(false);
-    if (inert) return;
+    if (isInert()) return;
     processFiles(event.dataTransfer?.files ?? null);
   };
 
   const rootClasses = [styles.root, className ?? ""].filter(Boolean).join(" ");
-  const btnClasses = [styles.button, dragging && !inert ? styles.dragging : ""]
+  const btnClasses = [styles.button, dragging && !disabled && !busy ? styles.dragging : ""]
     .filter(Boolean)
     .join(" ");
 
@@ -205,16 +207,17 @@ export function ModernDropzone({
       onDrop={handleDrop}
     >
       <button
-        ref={ref}
-        id={id}
+        {...rest}
+        ref={mergedButtonRef}
         type="button"
-        disabled={inert}
+        disabled={disabled}
+        aria-disabled={busy || rest["aria-disabled"] || undefined}
         aria-busy={busy || undefined}
-        aria-label={ariaLabel}
-        aria-describedby={ariaDescribedBy}
         className={btnClasses}
-        onClick={() => {
-          if (!inert) inputRef.current?.click();
+        onClick={(event) => {
+          onClick?.(event);
+          if (event.defaultPrevented || isInert()) return;
+          inputRef.current?.click();
         }}
       >
         {busy ? (
@@ -230,12 +233,14 @@ export function ModernDropzone({
         type="file"
         multiple={multiple}
         accept={accept}
-        disabled={inert}
+        disabled={disabled || busy}
         tabIndex={-1}
         aria-hidden="true"
         className={styles.hiddenInput}
         onChange={(event) => {
-          processFiles(event.target.files);
+          if (!isInert()) {
+            processFiles(event.target.files);
+          }
           event.currentTarget.value = "";
         }}
       />

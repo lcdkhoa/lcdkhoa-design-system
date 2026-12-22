@@ -31,16 +31,19 @@
   width: var(--lcd-sb-expanded, 320px);
 }
 
-.disabled {
+.disabled,
+.root:has(> input:disabled) {
   opacity: 0.6;
   cursor: not-allowed;
 }
 
-.disabled:hover {
+.disabled:hover,
+.root:has(> input:disabled):hover {
   background-color: var(--lh-state-hover);
 }
 
-.disabled .input {
+.disabled .input,
+.root > input:disabled {
   cursor: not-allowed;
 }
 

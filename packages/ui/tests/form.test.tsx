@@ -223,4 +223,50 @@ describe("Form patterns: plain state vs react-hook-form", () => {
     expect(document.activeElement).toBe(firstRadio);
     expect(firstRadio.getAttribute("aria-describedby")).not.toContain(" ");
   });
+
+  it("updates textarea height and search value under RHF setValue and reset(data)", async () => {
+    const user = userEvent.setup();
+    let submitted: { note: string; q: string } | null = null;
+    function RhfMethodsForm() {
+      const { register, setValue, reset, handleSubmit } = useForm<{ note: string; q: string }>({
+        defaultValues: { note: "short", q: "initial" },
+      });
+      return (
+        <form onSubmit={(e) => void handleSubmit((v) => (submitted = v))(e)}>
+          <ModernTextField kind="textarea" label="Note" {...register("note")} />
+          <ModernTextField kind="search" label="Query" onClear={() => {}} {...register("q")} />
+          <button type="button" onClick={() => setValue("q", "changed")}>
+            SetQuery
+          </button>
+          <button
+            type="button"
+            onClick={() => reset({ note: "line1\nline2\nline3\nline4", q: "from-reset" })}
+          >
+            ResetData
+          </button>
+          <button type="submit">Send</button>
+        </form>
+      );
+    }
+
+    render(
+      <ModernUIProvider locale="en">
+        <RhfMethodsForm />
+      </ModernUIProvider>,
+    );
+
+    const qInput = screen.getByLabelText("Query") as HTMLInputElement;
+    const noteInput = screen.getByLabelText("Note") as HTMLTextAreaElement;
+    expect(qInput.value).toBe("initial");
+
+    await user.click(screen.getByRole("button", { name: "SetQuery" }));
+    expect(qInput.value).toBe("changed");
+
+    await user.click(screen.getByRole("button", { name: "ResetData" }));
+    expect(qInput.value).toBe("from-reset");
+    expect(noteInput.value).toBe("line1\nline2\nline3\nline4");
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(submitted).toEqual({ note: "line1\nline2\nline3\nline4", q: "from-reset" });
+  });
 });

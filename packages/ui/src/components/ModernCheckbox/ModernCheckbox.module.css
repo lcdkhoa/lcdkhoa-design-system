@@ -21,7 +21,8 @@
   line-height: var(--lh-type-body2-leading);
 }
 
-.disabledRow {
+.disabledRow,
+.row:has(> input:disabled) {
   color: var(--lh-text-disabled);
   cursor: not-allowed;
 }

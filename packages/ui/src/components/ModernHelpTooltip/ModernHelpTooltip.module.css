@@ -1,5 +1,6 @@
 .trigger {
-  --lcd-help-color: var(--lh-tone-info-fill);
+  --lcd-help-icon: var(--lh-tone-info-fill);
+  --lcd-help-bg: var(--lh-tone-info-fill);
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -10,15 +11,15 @@
   padding: 0;
   border: 0;
   border-radius: 50%;
-  background-color: color-mix(in srgb, var(--lcd-help-color) 10%, transparent);
-  color: var(--lcd-help-color);
+  background-color: color-mix(in srgb, var(--lcd-help-bg) 10%, transparent);
+  color: var(--lcd-help-icon);
   cursor: default;
   appearance: none;
   transition: background-color 0.15s ease;
 }
 
 .trigger:hover {
-  background-color: color-mix(in srgb, var(--lcd-help-color) 18%, transparent);
+  background-color: color-mix(in srgb, var(--lcd-help-bg) 18%, transparent);
 }
 
 .trigger:focus-visible {
@@ -60,13 +61,16 @@
 
 .help,
 .info {
-  --lcd-help-color: var(--lh-tone-info-fill);
+  --lcd-help-icon: var(--lh-tone-info-fill);
+  --lcd-help-bg: var(--lh-tone-info-fill);
 }
 
 .warning {
-  --lcd-help-color: var(--lh-tone-warning-fill);
+  --lcd-help-icon: var(--lh-tone-warning-text);
+  --lcd-help-bg: var(--lh-tone-warning-fill);
 }
 
 .error {
-  --lcd-help-color: var(--lh-tone-error-fill);
+  --lcd-help-icon: var(--lh-tone-error-fill);
+  --lcd-help-bg: var(--lh-tone-error-fill);
 }

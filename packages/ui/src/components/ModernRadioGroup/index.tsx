@@ -28,6 +28,7 @@ export interface ModernRadioGroupProps extends Omit<
   disabled?: boolean;
   error?: boolean;
   helperText?: ReactNode;
+  /** Focuses the option matching `value`/`defaultValue` if enabled, otherwise the first enabled option. */
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -76,7 +77,7 @@ export function ModernRadioGroup({
     .join(" ");
 
   const activeValue = isControlled ? value : defaultValue;
-  const checkedIdx = options.findIndex((o) => o.value === activeValue);
+  const checkedIdx = options.findIndex((o) => o.value === activeValue && !(disabled || o.disabled));
   const firstEnabledIdx = options.findIndex((o) => !(disabled || o.disabled));
   const refTargetIdx = checkedIdx >= 0 ? checkedIdx : firstEnabledIdx;
 

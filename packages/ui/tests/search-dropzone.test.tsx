@@ -1,4 +1,5 @@
 import { cleanup, createEvent, fireEvent, render, screen } from "@testing-library/react";
+import type { MouseEvent } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernDropzone } from "../src/components/ModernDropzone";
 import { ModernSearchBar } from "../src/components/ModernSearchBar";
@@ -75,7 +76,9 @@ describe("ModernSearchBar", () => {
     expect(onChange).not.toHaveBeenCalled();
 
     parentKeyDown.mockClear();
-    fireEvent.keyDown(input, { key: "Escape" });
+    const escEv = createEvent.keyDown(input, { key: "Escape" });
+    fireEvent(input, escEv);
+    expect(escEv.defaultPrevented).toBe(true);
     expect(onChange).toHaveBeenCalledWith("");
     expect(parentKeyDown).not.toHaveBeenCalled();
 
@@ -201,5 +204,37 @@ describe("ModernDropzone", () => {
     const activeWrapper = activeBtn.parentElement!;
     fireEvent.dragEnter(activeWrapper, { dataTransfer: { types: ["text/plain"] } });
     expect(activeBtn.className).not.toContain("dragging");
+  });
+
+  it("keeps focusable button with aria-disabled when busy, forwards native attrs/onClick, and rejects drops inside <fieldset disabled>", () => {
+    const onFiles = vi.fn();
+    const onClick = vi.fn((e: MouseEvent<HTMLButtonElement>) => e.preventDefault());
+    const { rerender } = render(
+      <ModernDropzone
+        busy
+        aria-label="Busy zone"
+        data-testid="dz-btn"
+        onClick={onClick}
+        onFiles={onFiles}
+      />,
+    );
+
+    const btn = screen.getByTestId("dz-btn") as HTMLButtonElement;
+    expect(btn.disabled).toBe(false);
+    expect(btn.getAttribute("aria-disabled")).toBe("true");
+    expect(btn.getAttribute("aria-busy")).toBe("true");
+    fireEvent.click(btn);
+    expect(onClick).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <fieldset disabled>
+        <ModernDropzone aria-label="Fieldset zone" onFiles={onFiles} />
+      </fieldset>,
+    );
+    const fsWrapper = screen.getByRole("button", { name: "Fieldset zone" }).parentElement!;
+    fireEvent.drop(fsWrapper, {
+      dataTransfer: { types: ["Files"], files: [new File(["a"], "a.png", { type: "image/png" })] },
+    });
+    expect(onFiles).not.toHaveBeenCalled();
   });
 });

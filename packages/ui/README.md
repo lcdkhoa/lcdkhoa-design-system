@@ -90,6 +90,28 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
+### `portalContainer` (native modal `<dialog>`)
+
+Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element as `portalContainer` so popups stay inside the top layer and remain clickable:
+
+```tsx
+"use client";
+
+import { useRef } from "react";
+import { ModernHelpTooltip, ModernUIProvider } from "@lcdkhoa/ui";
+
+export function ModalExample() {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  return (
+    <dialog ref={dialogRef} open>
+      <ModernUIProvider portalContainer={dialogRef.current}>
+        <ModernHelpTooltip title="Visible inside the modal top layer." />
+      </ModernUIProvider>
+    </dialog>
+  );
+}
+```
+
 ## Components
 
 Every component is available from the root entry `@lcdkhoa/ui` and from its own subpath (named exports only):
@@ -122,7 +144,7 @@ On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRad
 
 ### Native `<form>` and `react-hook-form`
 
-Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop.
+Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop. `ModernRadioGroup`'s `ref` follows `value`/`defaultValue` when enabled, otherwise the first enabled option.
 
 ```tsx
 import { Controller, useForm } from "react-hook-form";

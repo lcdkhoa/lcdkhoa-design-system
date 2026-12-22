@@ -23,12 +23,57 @@ export interface TooltipProps {
   openOnClick?: boolean;
   /** Do not close when the trigger is clicked (used for Copy/Share feedback). */
   keepOpenOnClick?: boolean;
+  /** Optional signal that closes the tooltip when incremented (e.g. when copied state ends). */
+  closeSignal?: number;
   /**
    * When false, removes Radix's auto-wired `aria-describedby` from the trigger
    * so tooltips repeating the button's accessible name are not announced twice.
    */
   describeByTooltip?: boolean;
   children: ReactElement;
+}
+
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function isInsideVisuallyHidden(el: HTMLElement, root: HTMLElement | null): boolean {
+  let cur: HTMLElement | null = el;
+  while (cur && cur !== root) {
+    if (
+      cur.style.position === "absolute" &&
+      cur.style.width === "1px" &&
+      cur.style.height === "1px"
+    ) {
+      return true;
+    }
+    cur = cur.parentElement;
+  }
+  return false;
+}
+
+function getVisibleFocusables(contentEl: HTMLDivElement | null): HTMLElement[] {
+  if (!contentEl) return [];
+  const all = contentEl.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+  const out: HTMLElement[] = [];
+  for (const el of all) {
+    if (isInsideVisuallyHidden(el, contentEl)) continue;
+    const cs = window.getComputedStyle(el);
+    if (cs.display === "none") continue;
+    out.push(el);
+  }
+  return out;
+}
+
+function getNextTabbableAfter(target: HTMLElement): HTMLElement | null {
+  const all = Array.from(document.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+    (el) => {
+      if (isInsideVisuallyHidden(el, document.body)) return false;
+      const cs = window.getComputedStyle(el);
+      return cs.display !== "none" && cs.visibility !== "hidden";
+    },
+  );
+  const idx = all.indexOf(target);
+  return idx >= 0 && idx + 1 < all.length ? all[idx + 1]! : null;
 }
 
 /**
@@ -41,6 +86,7 @@ export function Tooltip({
   delayDuration = 100,
   openOnClick = false,
   keepOpenOnClick = false,
+  closeSignal,
   describeByTooltip = true,
   children,
 }: TooltipProps) {
@@ -50,12 +96,35 @@ export function Tooltip({
   const keepOnClickRef = useRef(false);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const lastCloseSignalRef = useRef(closeSignal);
 
   const closeTooltip = useCallback(() => {
     pinnedRef.current = false;
     keepOnClickRef.current = false;
     setOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (closeSignal !== undefined && closeSignal !== lastCloseSignalRef.current) {
+      lastCloseSignalRef.current = closeSignal;
+      closeTooltip();
+    }
+  }, [closeSignal, closeTooltip]);
+
+  // Remove tab stops and duplicate ids from Radix's hidden visually-hidden clone.
+  useLayoutEffect(() => {
+    if (!open || !contentRef.current) return;
+    for (const el of contentRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)) {
+      if (isInsideVisuallyHidden(el, contentRef.current)) {
+        el.setAttribute("tabindex", "-1");
+      }
+    }
+    for (const el of contentRef.current.querySelectorAll<HTMLElement>("[id]")) {
+      if (isInsideVisuallyHidden(el, contentRef.current)) {
+        el.removeAttribute("id");
+      }
+    }
+  }, [open, content]);
 
   const handleOpenChange = useCallback(
     (next: boolean) => {
@@ -159,6 +228,15 @@ export function Tooltip({
               keepOnClickRef.current = false;
             }
           }}
+          onKeyDown={(event) => {
+            if (open && event.key === "Tab" && !event.shiftKey) {
+              const focusables = getVisibleFocusables(contentRef.current);
+              if (focusables.length > 0) {
+                event.preventDefault();
+                focusables[0]!.focus();
+              }
+            }
+          }}
           onBlur={(event) => {
             const nextFocus = event.relatedTarget as Node | null;
             if (
@@ -183,6 +261,23 @@ export function Tooltip({
             collisionPadding={8}
             className={styles.content}
             onEscapeKeyDown={closeTooltip}
+            onKeyDown={(event) => {
+              if (event.key !== "Tab") return;
+              const focusables = getVisibleFocusables(contentRef.current);
+              if (focusables.length === 0) return;
+              const active = document.activeElement as HTMLElement | null;
+              if (event.shiftKey && active === focusables[0]) {
+                event.preventDefault();
+                triggerRef.current?.focus();
+              } else if (!event.shiftKey && active === focusables[focusables.length - 1]) {
+                const next = triggerRef.current ? getNextTabbableAfter(triggerRef.current) : null;
+                closeTooltip();
+                if (next) {
+                  event.preventDefault();
+                  next.focus();
+                }
+              }
+            }}
             onBlur={(event) => {
               const nextFocus = event.relatedTarget as Node | null;
               if (

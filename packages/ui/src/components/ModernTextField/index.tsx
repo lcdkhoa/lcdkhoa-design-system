@@ -99,9 +99,6 @@ export function ModernTextField({
   const [showPassword, setShowPassword] = useState(false);
 
   const isControlled = value !== undefined;
-  const [uncontrolledHasValue, setUncontrolledHasValue] = useState(
-    () => defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0,
-  );
 
   const mergedRef = useMemo(() => mergeRefs(controlRef, ref), [ref]);
 
@@ -114,18 +111,35 @@ export function ModernTextField({
   const helperId = hasHelper ? `${fieldId}-helper-text` : undefined;
   const describedBy = [ariaDescribedBy, helperId].filter(Boolean).join(" ") || undefined;
   const resolvedInvalid = error ? true : ariaInvalid;
+  const isAutoGrow = kind === "textarea" && rows === undefined;
+  const effectiveMinRows = minRows ?? 1;
+  const padY = size === "small" ? 17 : 33;
+
+  const supportsFieldSizing =
+    typeof CSS !== "undefined" &&
+    typeof CSS.supports === "function" &&
+    CSS.supports("field-sizing", "content");
 
   const syncTextareaHeight = useCallback(() => {
-    if (kind !== "textarea" || rows !== undefined) return;
+    if (!isAutoGrow || supportsFieldSizing) return;
     const el = controlRef.current;
     if (!(el instanceof HTMLTextAreaElement)) return;
+
+    // Save scrollable ancestors' scrollTop so height="auto" never jumps the page/dialog.
+    const savedScroll: Array<{ node: Element; top: number }> = [];
+    let anc: Element | null = el.parentElement;
+    while (anc) {
+      if (anc.scrollTop !== 0) {
+        savedScroll.push({ node: anc, top: anc.scrollTop });
+      }
+      anc = anc.parentElement;
+    }
 
     const cs = window.getComputedStyle(el);
     const lineHeight = Number.parseFloat(cs.lineHeight) || 24.4375;
     const padTop = Number.parseFloat(cs.paddingTop) || 0;
     const padBottom = Number.parseFloat(cs.paddingBottom) || 0;
-    const minR = minRows ?? (maxRows !== undefined ? 1 : 3);
-    const minHeight = minR * lineHeight + padTop + padBottom;
+    const minHeight = effectiveMinRows * lineHeight + padTop + padBottom;
 
     el.style.height = "auto";
     let nextHeight = Math.max(el.scrollHeight, minHeight);
@@ -134,15 +148,23 @@ export function ModernTextField({
       nextHeight = Math.min(nextHeight, maxHeight);
     }
     el.style.height = `${nextHeight}px`;
-  }, [kind, rows, minRows, maxRows]);
 
+    for (const item of savedScroll) {
+      item.node.scrollTop = item.top;
+    }
+  }, [isAutoGrow, supportsFieldSizing, effectiveMinRows, maxRows]);
+
+  // Run JS fallback after every render when field-sizing: content is unavailable
+  // so external DOM writes (e.g. RHF setValue/reset) stay synced.
   useLayoutEffect(() => {
-    syncTextareaHeight();
-  }, [syncTextareaHeight, value]);
+    if (isAutoGrow && !supportsFieldSizing) {
+      syncTextareaHeight();
+    }
+  });
 
   // Recalculate textarea height on width change (incl. mounted hidden -> shown) without loops.
   useEffect(() => {
-    if (kind !== "textarea" || rows !== undefined) return;
+    if (!isAutoGrow || supportsFieldSizing) return;
     const el = controlRef.current;
     if (!(el instanceof HTMLTextAreaElement) || typeof ResizeObserver === "undefined") return;
 
@@ -160,48 +182,27 @@ export function ModernTextField({
     return () => {
       observer.disconnect();
     };
-  }, [kind, rows, syncTextareaHeight]);
+  }, [isAutoGrow, supportsFieldSizing, syncTextareaHeight]);
 
-  // Sync uncontrolled search clear button when a form library (e.g. react-hook-form) sets el.value via ref.
+  // Keep JS fallback textarea synced on native form reset.
   useEffect(() => {
-    if (kind !== "search" || isControlled) return;
-    const el = controlRef.current;
-    if (el && el.value.length > 0) {
-      setUncontrolledHasValue(true);
-    }
-  }, [kind, isControlled]);
-
-  // Keep uncontrolled search clear button and auto-growing textarea synced on native form reset.
-  useEffect(() => {
+    if (!isAutoGrow || supportsFieldSizing) return;
     const el = controlRef.current;
     const form = el?.form;
     if (!form) return;
-    if (!(kind === "search" && !isControlled) && !(kind === "textarea" && rows === undefined)) {
-      return;
-    }
 
     let timer: ReturnType<typeof setTimeout> | undefined;
     const handleReset = () => {
-      timer = setTimeout(() => {
-        if (kind === "search" && !isControlled) {
-          setUncontrolledHasValue(el.value.length > 0);
-        }
-        if (kind === "textarea" && rows === undefined) {
-          syncTextareaHeight();
-        }
-      }, 0);
+      timer = setTimeout(syncTextareaHeight, 0);
     };
     form.addEventListener("reset", handleReset);
     return () => {
       form.removeEventListener("reset", handleReset);
       if (timer !== undefined) clearTimeout(timer);
     };
-  }, [kind, isControlled, defaultValue, rows, syncTextareaHeight]);
+  }, [isAutoGrow, supportsFieldSizing, syncTextareaHeight]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    if (!isControlled && kind === "search") {
-      setUncontrolledHasValue(event.target.value.length > 0);
-    }
     syncTextareaHeight();
     onChange?.(event);
   };
@@ -212,17 +213,10 @@ export function ModernTextField({
       const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
       descriptor?.set?.call(el, "");
       el.dispatchEvent(new Event("input", { bubbles: true }));
-      setUncontrolledHasValue(false);
     }
     onClear?.();
     el?.focus();
   };
-
-  const hasSearchValue = isControlled
-    ? typeof value === "string"
-      ? value.length > 0
-      : String(value ?? "").length > 0
-    : uncontrolledHasValue;
 
   const resolvedStart = hasContent(startAdornment) ? (
     startAdornment
@@ -244,22 +238,24 @@ export function ModernTextField({
         {showPassword ? <EyeOffIcon size={20} /> : <EyeIcon size={20} />}
       </ModernIconButton>
     );
-  } else if (kind === "search" && onClear && hasSearchValue) {
+  } else if (kind === "search" && onClear && !rest.readOnly) {
     resolvedEnd = (
-      <ModernIconButton
-        label={messages.clearSearch}
-        size="small"
-        disabled={disabled}
-        className={styles.adornmentButton}
-        onClick={handleClearSearch}
-      >
-        <XIcon size={20} />
-      </ModernIconButton>
+      <span data-search-clear="true" className={styles.clearWrap}>
+        <ModernIconButton
+          label={messages.clearSearch}
+          size="small"
+          disabled={disabled}
+          className={styles.adornmentButton}
+          onClick={handleClearSearch}
+        >
+          <XIcon size={20} />
+        </ModernIconButton>
+      </span>
     );
   }
 
-  // Space placeholder lets pure-CSS :placeholder-shown detect empty floating inputs.
-  const inputPlaceholder = isFloating ? (placeholder ?? " ") : placeholder;
+  // Space placeholder lets pure-CSS :placeholder-shown detect empty floating & search inputs.
+  const inputPlaceholder = isFloating || kind === "search" ? (placeholder ?? " ") : placeholder;
   const resolvedType =
     kind === "password" ? (showPassword ? "text" : "password") : kind === "search" ? "text" : type;
   const alwaysFloated = resolvedType !== undefined && ALWAYS_FLOATED_TYPES.has(resolvedType);
@@ -333,12 +329,24 @@ export function ModernTextField({
             required={required}
             disabled={disabled}
             placeholder={inputPlaceholder}
-            rows={rows ?? minRows ?? 3}
+            rows={rows ?? effectiveMinRows}
             value={value}
             defaultValue={defaultValue}
             aria-invalid={resolvedInvalid}
             aria-describedby={describedBy}
-            style={{ resize }}
+            data-auto-grow={isAutoGrow ? "true" : undefined}
+            style={
+              isAutoGrow
+                ? ({
+                    resize,
+                    "--lcd-ta-min-rows": effectiveMinRows,
+                    "--lcd-ta-pad-y": `${padY}px`,
+                    ...(maxRows !== undefined
+                      ? { "--lcd-ta-max-height": `calc(${maxRows} * 1.4375em + ${padY}px)` }
+                      : null),
+                  } as React.CSSProperties)
+                : { resize }
+            }
             onChange={handleChange}
           />
         ) : (

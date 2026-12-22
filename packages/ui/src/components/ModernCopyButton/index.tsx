@@ -1,6 +1,6 @@
 "use client";
 
-import type { CSSProperties, MouseEvent, Ref } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
 import CheckIcon from "../../icons/CheckIcon";
 import CopyIcon from "../../icons/CopyIcon";
 import { writeClipboardText } from "../../internal/clipboard";
@@ -40,6 +40,15 @@ export function ModernCopyButton({
 }: ModernCopyButtonProps) {
   const { messages } = useModernUI();
   const [copied, markCopied] = useTemporaryFlag(2000);
+  const [closeSignal, setCloseSignal] = useState(0);
+  const wasCopiedRef = useRef(false);
+
+  useEffect(() => {
+    if (wasCopiedRef.current && !copied) {
+      setCloseSignal((s) => s + 1);
+    }
+    wasCopiedRef.current = copied;
+  }, [copied]);
 
   const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -96,6 +105,7 @@ export function ModernCopyButton({
       <Tooltip
         content={copied ? messages.copied : baseLabel}
         keepOpenOnClick
+        closeSignal={closeSignal}
         describeByTooltip={false}
       >
         <ModernIconButton

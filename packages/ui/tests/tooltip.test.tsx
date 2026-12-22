@@ -95,6 +95,49 @@ describe("ModernHelpTooltip", () => {
     fireEvent.blur(trigger, { relatedTarget: null });
     expect(screen.getByRole("tooltip").textContent).toContain("Pinned copy");
   });
+
+  it("moves Tab focus from trigger to link inside open tooltip, Shift+Tab back, and Tab past last closes", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <div>
+          <ModernHelpTooltip
+            ariaLabel="Link help"
+            title={
+              <span>
+                See <a href="#guide">guide</a> for details.
+              </span>
+            }
+          />
+          <button type="button">After</button>
+        </div>
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Link help" });
+    const after = screen.getByRole("button", { name: "After" });
+
+    await user.tab();
+    expect(document.activeElement).toBe(trigger);
+    await user.keyboard("{Enter}");
+    expect(await screen.findByRole("tooltip")).toBeTruthy();
+
+    await user.tab();
+    expect(document.activeElement?.tagName).toBe("A");
+    expect(document.activeElement?.getAttribute("href")).toBe("#guide");
+
+    await user.tab({ shift: true });
+    expect(document.activeElement).toBe(trigger);
+
+    await user.tab();
+    expect(document.activeElement?.tagName).toBe("A");
+
+    await user.tab();
+    expect(document.activeElement).toBe(after);
+    await waitFor(() => {
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+  });
 });
 
 describe("Copy and Share tooltips", () => {

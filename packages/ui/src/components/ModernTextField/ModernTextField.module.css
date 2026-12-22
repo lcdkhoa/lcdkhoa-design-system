@@ -67,3 +67,8 @@
 .adornmentButton {
   color: var(--lh-text-secondary);
 }
+
+.clearWrap {
+  display: inline-flex;
+  align-items: center;
+}

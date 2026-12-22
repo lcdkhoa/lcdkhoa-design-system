@@ -302,6 +302,15 @@ describe("ModernTextField", () => {
   });
 
   it("recalculates auto-growing textarea height after native form reset", async () => {
+    const origSupports = globalThis.CSS?.supports;
+    if (globalThis.CSS) {
+      vi.spyOn(globalThis.CSS, "supports").mockReturnValue(false);
+    } else {
+      Object.defineProperty(globalThis, "CSS", {
+        value: { supports: () => false },
+        configurable: true,
+      });
+    }
     vi.useFakeTimers();
     try {
       const { container } = render(
@@ -319,7 +328,27 @@ describe("ModernTextField", () => {
       expect(textarea.style.height).not.toBe("200px");
     } finally {
       vi.useRealTimers();
+      vi.restoreAllMocks();
+      if (!origSupports && globalThis.CSS) {
+        // leave spy restored cleanly
+      }
     }
+  });
+
+  it("renders search clear button always when onClear is set (hidden by CSS) and omits it when readOnly", () => {
+    const { rerender } = render(
+      <ModernUIProvider locale="en">
+        <ModernTextField kind="search" label="Find" onClear={() => {}} />
+      </ModernUIProvider>,
+    );
+    expect(screen.getByRole("button", { name: "Clear search" })).toBeTruthy();
+
+    rerender(
+      <ModernUIProvider locale="en">
+        <ModernTextField kind="search" label="Find" readOnly onClear={() => {}} />
+      </ModernUIProvider>,
+    );
+    expect(screen.queryByRole("button", { name: "Clear search" })).toBeNull();
   });
 });
 
