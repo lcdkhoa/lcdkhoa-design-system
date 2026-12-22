@@ -89,8 +89,8 @@ Sau khi mất ngữ cảnh hoặc đổi phiên, tin ledger và `git log` hơn t
 
 ## 5. Cổng cuối nhánh
 
-Repo chưa có code nên chưa có lệnh cổng. Plan nêu cổng cho từng bước; khi `package.json` có script thì
-liệt kê chúng ở đây. Chép dòng output thật và exit code vào ledger. Cổng không chạy được thì ghi
+Chạy theo thứ tự: `npm run check`, `npm run build`, `npm run check:package`, `npm run smoke`,
+`npm run build-storybook`, `npm audit --audit-level=high`. Chép dòng output thật và exit code vào ledger. Cổng không chạy được thì ghi
 `NOT RUN` và lý do.
 
 ## 6. Tự quyết hay dừng lại

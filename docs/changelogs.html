@@ -567,6 +567,24 @@
             "Owner decision. While components are being built: every story renders, plus a few behaviour tests where there is logic. The 90% coverage, axe on every story, keyboard tests for every control and visual snapshots in spec section 9 move to step 5. Kept in step 1 because they are cheap and guard data: the Little House value fixture and the contrast matrix.",
           tags: ["Process"],
         },
+        {
+          id: "D-11",
+          date: "2026-12-22",
+          decision:
+            "**Variables keep Little House's `--lh-*` names, and each tone gets five roles:** `fill`, `on`, `fill-hover`, `soft`, `text`.",
+          notes:
+            "Aliases declared at `:root` do not follow an override on a wrapper, so renaming would break Little House's per-course skins and shape settings. Splitting `fill` from `text` is what lets one colour be a good background and still have readable coloured text. Eight inherited pairs stay below 4.5:1 (warning hover in six skins, two in `tia-sang`) and are pinned in `KNOWN_LOW`; fixing them changes Little House's look, so it waits for the owner.",
+          tags: ["Tokens"],
+        },
+        {
+          id: "D-12",
+          date: "2026-12-22",
+          decision:
+            "**Dark ramps run the other way:** shade 50 is the darkest and 900 the lightest.",
+          notes:
+            "Shared formulas (gradients, tint backgrounds, tooltip from the neutral ramp) read shades by role, so one formula serves both schemes. MayGuy had no 50-900 ramps; these were built in OkLCH from its existing colours on 2026-12-22.",
+          tags: ["Tokens"],
+        },
       ];
 
       // <</DECISIONS>>

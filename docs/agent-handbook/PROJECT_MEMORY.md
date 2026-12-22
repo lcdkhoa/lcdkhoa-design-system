@@ -8,9 +8,9 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 ## 1. Trạng thái
 
-- Mới có tài liệu. Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
-- GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Đang làm bước 1 trên nhánh
-  `feat/step-1-tokens`, plan `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
+- Bước 1 (khung repo, gói token, Storybook, CI) đã làm xong trên nhánh `feat/step-1-tokens`. Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
+- GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Plan bước 1:
+  `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế
@@ -24,15 +24,17 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 ## 3. Bẫy đã biết
 
-| Bẫy                          | Triệu chứng                                                                         | Cách xử lý                                                    |
-| ---------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------- |
-| Popup MUI trong dialog Radix | Dialog Radix chặn chuột và giữ focus, menu MUI gắn vào `body` có thể không bấm được | Chuyển popup bên trong sang lib cùng lúc với dialog           |
-| Bí danh biến CSS ở `:root`   | Biến nối `--a: var(--b)` ở `:root` không theo giá trị `--b` ghi đè trong thẻ bọc    | Giữ tên `--lh-*`, không nối bí danh                           |
-| Lớp phủ đưa ra `body`        | Không nhận biến skin của thẻ bọc                                                    | `portalContainer`                                             |
-| Màu Ink & Mist               | `#1E88E5` với chữ trắng chỉ 3,68:1; vài cặp màu trên nền nhạt cũng dưới 4,5:1       | Tách vai nền, chữ và điểm nhấn; test tương phản theo cặp thật |
-| Test của LH soi class MUI    | `.MuiButton-endIcon`, `.MuiChip-root`, … không còn khi đổi sang lib                 | Viết lại theo hành vi                                         |
-| jsdom                        | Mọi phép đo bố cục trả 0                                                            | Đo bằng trình duyệt thật                                      |
-| Id skin `hoc-vui`            | `User.themePreset` của LH lưu chuỗi này                                             | Không đổi id skin                                             |
+| Bẫy                          | Triệu chứng                                                                                            | Cách xử lý                                                    |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
+| Popup MUI trong dialog Radix | Dialog Radix chặn chuột và giữ focus, menu MUI gắn vào `body` có thể không bấm được                    | Chuyển popup bên trong sang lib cùng lúc với dialog           |
+| Bí danh biến CSS ở `:root`   | Biến nối `--a: var(--b)` ở `:root` không theo giá trị `--b` ghi đè trong thẻ bọc                       | Giữ tên `--lh-*`, không nối bí danh                           |
+| Lớp phủ đưa ra `body`        | Không nhận biến skin của thẻ bọc                                                                       | `portalContainer`                                             |
+| Màu Ink & Mist               | `#1E88E5` với chữ trắng chỉ 3,68:1; vài cặp màu trên nền nhạt cũng dưới 4,5:1                          | Tách vai nền, chữ và điểm nhấn; test tương phản theo cặp thật |
+| Test của LH soi class MUI    | `.MuiButton-endIcon`, `.MuiChip-root`, … không còn khi đổi sang lib                                    | Viết lại theo hành vi                                         |
+| jsdom                        | Mọi phép đo bố cục trả 0                                                                               | Đo bằng trình duyệt thật                                      |
+| Font trong Storybook         | Thiếu một độ đậm thì trình duyệt tự làm đậm giả, nhìn sai mà không báo lỗi                             | Khai đủ độ đậm skin dùng trong `.storybook/fonts.css`         |
+| `var(--font-*)` của app      | Skin đọc biến font tại phần tử mang `data-lh-skin`; biến next/font đặt ở thẻ con thì không có tác dụng | Gắn class của next/font lên cùng thẻ hoặc thẻ cha             |
+| Id skin `hoc-vui`            | `User.themePreset` của LH lưu chuỗi này                                                                | Không đổi id skin                                             |
 
 ## 4. Nguồn để đọc
 
