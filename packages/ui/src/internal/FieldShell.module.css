@@ -119,10 +119,10 @@
   height: calc(1.4375em + 17px);
 }
 
-/* Match input default width (224px at 17px font) for fixed-rows and fallback textareas unless fullWidth or cols is set. */
-.root:not(.fullWidth) > textarea:not([cols]) {
-  width: 13.176em;
-  max-width: 100%;
+/* Match input default width (224px at 17px font) while still following parent width when sized by the app. */
+.root > textarea:not([cols]) {
+  contain: inline-size;
+  contain-intrinsic-inline-size: calc(13.176em - 28px);
 }
 
 /* Pure-CSS auto-growing textarea when supported */

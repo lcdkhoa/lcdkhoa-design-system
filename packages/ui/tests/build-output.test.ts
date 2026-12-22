@@ -212,5 +212,20 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(supportsBlock).toContain('data-auto-grow="true"');
     expect(supportsBlock).toContain("contain: inline-size");
     expect(css).toContain('data-search-clear="true"');
+
+    const taRuleMatch = /\.lcd-FieldShell-root\s*>\s*textarea:not\(\[cols\]\)\s*\{([^}]*)\}/.exec(
+      css,
+    );
+    expect(taRuleMatch, "missing .lcd-FieldShell-root > textarea:not([cols]) rule").not.toBeNull();
+    expect(taRuleMatch![1]).toContain("contain: inline-size");
+    expect(taRuleMatch![1]).toContain("contain-intrinsic-inline-size: calc(13.176em - 28px)");
+
+    // Ensure no textarea rule sets a fixed em width.
+    const ruleRegex = /([^{}]*textarea[^{]*)\{([^}]*)\}/gi;
+    for (const match of css.matchAll(ruleRegex)) {
+      expect(match[2], `textarea rule ${match[1]!.trim()} must not set fixed em width`).not.toMatch(
+        /\bwidth\s*:\s*[\d.]+em\b/,
+      );
+    }
   });
 });
