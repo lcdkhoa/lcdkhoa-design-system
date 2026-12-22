@@ -1,0 +1,39 @@
+@keyframes lcd-icon-flick {
+  0%,
+  100% {
+    transform: scale(1) rotate(-1deg);
+  }
+  50% {
+    transform: scale(1.12) rotate(1.5deg);
+  }
+}
+
+@keyframes lcd-icon-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.root {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+}
+
+.root [data-dot] {
+  fill: currentColor;
+  stroke: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root[data-animate="flicker"] {
+    transform-origin: center bottom;
+    animation: lcd-icon-flick 1.6s ease-in-out infinite;
+  }
+
+  .root[data-animate="draw"] [data-draw] {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+    animation: lcd-icon-draw 0.4s ease forwards;
+  }
+}

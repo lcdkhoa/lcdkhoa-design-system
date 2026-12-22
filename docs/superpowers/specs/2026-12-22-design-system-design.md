@@ -135,7 +135,7 @@ skin và cả hai chế độ.
 - **Dữ liệu:** Table, Pagination, Tabs, Filter, StatStrip
 - **Bố cục:** AppPage, PageContainer, PageHeader, Breadcrumb, Panel, GroupCard, MarginRow, StubCard, Text, LazyBoundary
 
-Kèm bộ icon của LH (một nguồn hình học duy nhất).
+Kèm bộ icon của LH (một nguồn hình học duy nhất). Logo Google, Facebook, Messenger và bảng icon môn học ở lại LH. **[Owner]**
 
 ### 5.2 Làm mới: 5 `Modern*` **[Đề xuất]**
 
@@ -225,6 +225,9 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
   Next 16 và một app Tailwind v4.
 - **Bảo mật:** không có script lúc cài; không `dangerouslySetInnerHTML`; lockfile và `npm audit` trong CI; phát hành từ
   GitHub Actions bằng OIDC, không lưu token npm.
+- **Nhánh phát hành:** `release/publish` là nhánh duy nhất được publish. Trước khi phát hành, owner merge `main` vào nhánh
+  này rồi gắn tag trên đó; tag kích hoạt workflow publish. **[Owner]** Tag của Git không thuộc nhánh nào, nên workflow phải
+  tự kiểm commit được gắn tag có nằm trong `origin/release/publish`, không có thì dừng.
 - **Phiên bản:** SemVer + changesets. `0.x` cho tới khi cả hai app chạy production, sau đó `1.0.0`.
 - **Nơi phát hành:** npm công khai, giấy phép MIT, ai cũng dùng được. **[Owner]** GitHub Packages bắt có token kể cả khi cài gói public, kéo theo việc
   giữ token ở Docker, CI và Vercel.
@@ -234,12 +237,13 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 ## 10. Thứ tự làm
 
 1. Dựng repo, CI, Storybook; gói token với 6 skin + `ink-mist`.
-2. Icon và component không có lớp phủ.
-3. Control form.
-4. Lớp phủ, rồi dữ liệu và bố cục. Trước bước này phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
+2. Icon và component không có lớp phủ: Button, IconButton, Chip, NumberBadge, Alert, EmptyState, SaveStatus, CopyButton,
+   ShareButton.
+3. HelpTooltip, vì Field và TextField cần nó, rồi control form.
+4. Snackbar, LoadingOverlay, Dialog, FormDrawer, rồi dữ liệu và bố cục. Trước bước 3 phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
    dựng bóng tooltip và menu từ `shadowStrength` trong theme MUI.
 5. Bổ sung test cho đủ mức ở mục 9, rồi phát hành `0.1.0`. Quy trình phát hành phải build trước
-   khi đóng gói.
+   khi đóng gói và theo luật nhánh `release/publish` ở mục 9.
 6. Đưa vào LH.
 7. Đưa vào MG. Hai app chạy ổn trên production thì phát hành `1.0.0`.
 

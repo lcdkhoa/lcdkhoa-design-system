@@ -1,0 +1,205 @@
+{
+  "name": "@lcdkhoa/ui",
+  "version": "0.0.0",
+  "description": "Shared React component library for the lcdkhoa ecosystem.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "ModernUIProvider": [
+        "./dist/provider/ModernUIProvider.d.ts"
+      ],
+      "icons": [
+        "./dist/icons/index.d.ts"
+      ],
+      "ModernButton": [
+        "./dist/components/ModernButton/index.d.ts"
+      ],
+      "ModernIconButton": [
+        "./dist/components/ModernIconButton/index.d.ts"
+      ],
+      "ModernChip": [
+        "./dist/components/ModernChip/index.d.ts"
+      ],
+      "ModernNumberBadge": [
+        "./dist/components/ModernNumberBadge/index.d.ts"
+      ],
+      "ModernAlert": [
+        "./dist/components/ModernAlert/index.d.ts"
+      ],
+      "ModernEmptyState": [
+        "./dist/components/ModernEmptyState/index.d.ts"
+      ],
+      "ModernSaveStatus": [
+        "./dist/components/ModernSaveStatus/index.d.ts"
+      ],
+      "ModernCopyButton": [
+        "./dist/components/ModernCopyButton/index.d.ts"
+      ],
+      "ModernShareButton": [
+        "./dist/components/ModernShareButton/index.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./ModernUIProvider": {
+      "import": {
+        "types": "./dist/provider/ModernUIProvider.d.ts",
+        "default": "./dist/provider/ModernUIProvider.js"
+      },
+      "require": {
+        "types": "./dist/provider/ModernUIProvider.d.cts",
+        "default": "./dist/provider/ModernUIProvider.cjs"
+      }
+    },
+    "./icons": {
+      "import": {
+        "types": "./dist/icons/index.d.ts",
+        "default": "./dist/icons/index.js"
+      },
+      "require": {
+        "types": "./dist/icons/index.d.cts",
+        "default": "./dist/icons/index.cjs"
+      }
+    },
+    "./ModernButton": {
+      "import": {
+        "types": "./dist/components/ModernButton/index.d.ts",
+        "default": "./dist/components/ModernButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernButton/index.d.cts",
+        "default": "./dist/components/ModernButton/index.cjs"
+      }
+    },
+    "./ModernIconButton": {
+      "import": {
+        "types": "./dist/components/ModernIconButton/index.d.ts",
+        "default": "./dist/components/ModernIconButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernIconButton/index.d.cts",
+        "default": "./dist/components/ModernIconButton/index.cjs"
+      }
+    },
+    "./ModernChip": {
+      "import": {
+        "types": "./dist/components/ModernChip/index.d.ts",
+        "default": "./dist/components/ModernChip/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernChip/index.d.cts",
+        "default": "./dist/components/ModernChip/index.cjs"
+      }
+    },
+    "./ModernNumberBadge": {
+      "import": {
+        "types": "./dist/components/ModernNumberBadge/index.d.ts",
+        "default": "./dist/components/ModernNumberBadge/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernNumberBadge/index.d.cts",
+        "default": "./dist/components/ModernNumberBadge/index.cjs"
+      }
+    },
+    "./ModernAlert": {
+      "import": {
+        "types": "./dist/components/ModernAlert/index.d.ts",
+        "default": "./dist/components/ModernAlert/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAlert/index.d.cts",
+        "default": "./dist/components/ModernAlert/index.cjs"
+      }
+    },
+    "./ModernEmptyState": {
+      "import": {
+        "types": "./dist/components/ModernEmptyState/index.d.ts",
+        "default": "./dist/components/ModernEmptyState/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernEmptyState/index.d.cts",
+        "default": "./dist/components/ModernEmptyState/index.cjs"
+      }
+    },
+    "./ModernSaveStatus": {
+      "import": {
+        "types": "./dist/components/ModernSaveStatus/index.d.ts",
+        "default": "./dist/components/ModernSaveStatus/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSaveStatus/index.d.cts",
+        "default": "./dist/components/ModernSaveStatus/index.cjs"
+      }
+    },
+    "./ModernCopyButton": {
+      "import": {
+        "types": "./dist/components/ModernCopyButton/index.d.ts",
+        "default": "./dist/components/ModernCopyButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernCopyButton/index.d.cts",
+        "default": "./dist/components/ModernCopyButton/index.cjs"
+      }
+    },
+    "./ModernShareButton": {
+      "import": {
+        "types": "./dist/components/ModernShareButton/index.d.ts",
+        "default": "./dist/components/ModernShareButton/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernShareButton/index.d.cts",
+        "default": "./dist/components/ModernShareButton/index.cjs"
+      }
+    },
+    "./styles.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/styles.css"
+    },
+    "./styles.layer.css": {
+      "types": "./dist/css.d.ts",
+      "default": "./dist/styles.layer.css"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lcdkhoa/lcdkhoa-design-system.git",
+    "directory": "packages/ui"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@lcdkhoa/design-tokens": "^0.0.0",
+    "@radix-ui/react-slot": "^1.2.4"
+  },
+  "peerDependencies": {
+    "react": "^19",
+    "react-dom": "^19"
+  },
+  "scripts": {
+    "build": "tsx scripts/build-css.ts && vite build && tsc -p tsconfig.build.json && tsx scripts/postbuild-dts.ts"
+  }
+}

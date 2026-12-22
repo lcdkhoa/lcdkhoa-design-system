@@ -1,0 +1,106 @@
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { gzipSync } from "node:zlib";
+import { build } from "vite";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const repoRoot = resolve(here, "..");
+const uiDir = resolve(repoRoot, "packages/ui");
+const distDir = resolve(uiDir, "dist");
+const budgetPath = resolve(uiDir, "size-budget.json");
+
+const ENTRIES = [
+  { name: "ModernUIProvider", file: resolve(distDir, "provider/ModernUIProvider.js") },
+  { name: "ModernButton", file: resolve(distDir, "components/ModernButton/index.js") },
+  { name: "ModernIconButton", file: resolve(distDir, "components/ModernIconButton/index.js") },
+  { name: "ModernChip", file: resolve(distDir, "components/ModernChip/index.js") },
+  { name: "ModernNumberBadge", file: resolve(distDir, "components/ModernNumberBadge/index.js") },
+  { name: "ModernAlert", file: resolve(distDir, "components/ModernAlert/index.js") },
+  { name: "ModernEmptyState", file: resolve(distDir, "components/ModernEmptyState/index.js") },
+  { name: "ModernSaveStatus", file: resolve(distDir, "components/ModernSaveStatus/index.js") },
+  { name: "ModernCopyButton", file: resolve(distDir, "components/ModernCopyButton/index.js") },
+  { name: "ModernShareButton", file: resolve(distDir, "components/ModernShareButton/index.js") },
+  { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
+  { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
+];
+
+async function measureGzip(entryFile) {
+  const result = await build({
+    logLevel: "silent",
+    build: {
+      write: false,
+      minify: "oxc",
+      lib: {
+        entry: entryFile,
+        formats: ["es"],
+        fileName: "bundle",
+      },
+      rolldownOptions: {
+        external: (id) =>
+          id === "react" ||
+          id.startsWith("react/") ||
+          id === "react-dom" ||
+          id.startsWith("react-dom/"),
+      },
+    },
+  });
+
+  const outputs = Array.isArray(result) ? result : [result];
+  let total = 0;
+  for (const out of outputs) {
+    if ("output" in out) {
+      for (const chunk of out.output) {
+        if (chunk.type === "chunk") {
+          total += gzipSync(chunk.code).length;
+        }
+      }
+    }
+  }
+  return total;
+}
+
+const measured = {};
+for (const entry of ENTRIES) {
+  if (!existsSync(entry.file)) {
+    throw new Error(`Missing built file for size check: ${entry.file}. Run npm run build first.`);
+  }
+  measured[entry.name] = await measureGzip(entry.file);
+}
+
+// Guard: importing one icon must never pull the full icon set.
+const singleIconSize = measured["SingleIcon(ArrowIcon)"];
+const allIconsSize = measured["AllIcons"];
+if (singleIconSize > allIconsSize * 0.2) {
+  throw new Error(
+    `SingleIcon(ArrowIcon) (${singleIconSize} B) is unexpectedly large vs AllIcons (${allIconsSize} B) — tree-shaking may be broken.`,
+  );
+}
+
+const shouldWrite = process.argv.includes("--write") || !existsSync(budgetPath);
+if (shouldWrite) {
+  const budget = {};
+  for (const [name, bytes] of Object.entries(measured)) {
+    budget[name] = Math.ceil(bytes * 1.1);
+  }
+  writeFileSync(budgetPath, JSON.stringify(budget, null, 2) + "\n", "utf8");
+  console.log("Wrote packages/ui/size-budget.json (measured + 10%).");
+}
+
+const budget = JSON.parse(readFileSync(budgetPath, "utf8"));
+let failed = false;
+
+console.log("Component / Entry        | Measured (gzip) | Budget (+10%) | Status");
+console.log("-------------------------|-----------------|---------------|-------");
+for (const [name, bytes] of Object.entries(measured)) {
+  const limit = budget[name];
+  const ok = typeof limit === "number" && bytes <= limit;
+  if (!ok) failed = true;
+  console.log(
+    `${name.padEnd(24)} | ${`${bytes} B`.padStart(15)} | ${`${limit ?? "MISSING"} B`.padStart(13)} | ${ok ? "OK" : "OVER"}`,
+  );
+}
+
+if (failed) {
+  process.exitCode = 1;
+}

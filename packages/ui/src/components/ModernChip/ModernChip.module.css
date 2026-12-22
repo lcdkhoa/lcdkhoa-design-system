@@ -1,0 +1,192 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  min-width: 0;
+  height: 24px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lh-radius-chip);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-weight: 600;
+  line-height: 1.5;
+  vertical-align: middle;
+  white-space: nowrap;
+  appearance: none;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.medium {
+  height: 32px;
+}
+
+.interactive {
+  cursor: pointer;
+}
+
+.interactive:focus-visible,
+.mainButton:focus-visible,
+.deleteButton:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-left: 4px;
+  margin-right: -4px;
+  color: inherit;
+}
+
+.label {
+  display: inline-block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+  padding: 0 8px;
+}
+
+.medium .label {
+  padding: 0 12px;
+}
+
+.mainButton {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.mainButton:disabled {
+  cursor: not-allowed;
+}
+
+.staticContent {
+  display: inline-flex;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+}
+
+.withDelete .label {
+  padding-right: 4px;
+}
+
+.deleteButton {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 4px 0 0;
+  padding: 2px;
+  border: 0;
+  border-radius: var(--lh-radius-pill);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  appearance: none;
+  transition: background-color 0.15s ease;
+}
+
+.deleteButton::before {
+  content: "";
+  position: absolute;
+  inset: -3px;
+}
+
+.deleteButton:hover:not(:disabled) {
+  background-color: var(--lh-state-hover);
+}
+
+.deleteButton:disabled {
+  cursor: not-allowed;
+}
+
+/* Tones */
+.neutral {
+  background-color: var(--lh-state-hover);
+  color: var(--lh-text-secondary);
+}
+
+.success {
+  background-color: var(--lh-tone-success-soft);
+  color: var(--lh-tone-success-text);
+}
+
+.warning {
+  background-color: var(--lh-tone-warning-soft);
+  color: var(--lh-tone-warning-text);
+}
+
+.error {
+  background-color: var(--lh-tone-error-soft);
+  color: var(--lh-tone-error-text);
+}
+
+.info {
+  background-color: var(--lh-tone-info-soft);
+  color: var(--lh-tone-info-text);
+}
+
+.son {
+  background-color: var(--lh-tone-accent-soft);
+  color: var(--lh-tone-accent-text);
+}
+
+.brand {
+  background-color: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-on);
+}
+
+.ultra {
+  background-color: var(--lh-tone-warning-fill);
+  color: var(--lh-tone-warning-on);
+}
+
+/* Selected state */
+.selected {
+  background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 9%, transparent);
+  border: 1px solid var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-text);
+  font-weight: 700;
+}
+
+.selected.interactive:hover:not(:disabled),
+.selected.withDelete:hover:not([data-disabled="true"]) {
+  background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 12%, transparent);
+}
+
+@media (hover: hover) {
+  .interactive:not(.selected):hover:not(:disabled),
+  .root:not(.selected) .mainButton:hover:not(:disabled) {
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 40%, transparent);
+  }
+}
+
+/* Disabled state */
+.disabled,
+.root:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -1,0 +1,184 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const pkgRoot = resolve(here, "..");
+const distDir = resolve(pkgRoot, "dist");
+const hasDist = existsSync(resolve(distDir, "index.js"));
+
+function walk(dir: string): string[] {
+  if (!existsSync(dir)) return [];
+  const results: string[] = [];
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) {
+      results.push(...walk(full));
+    } else if (entry.isFile()) {
+      results.push(full);
+    }
+  }
+  return results;
+}
+
+const MUST_BE_SERVER = [
+  "index.js",
+  "index.cjs",
+  "icons/index.js",
+  "icons/index.cjs",
+  "icons/IconBase.js",
+  "icons/IconBase.cjs",
+  "components/ModernNumberBadge/index.js",
+  "components/ModernNumberBadge/index.cjs",
+  "components/ModernEmptyState/index.js",
+  "components/ModernEmptyState/index.cjs",
+];
+
+const MUST_BE_CLIENT = [
+  "provider/ModernUIProvider.js",
+  "provider/ModernUIProvider.cjs",
+  "internal/ActionElement.js",
+  "internal/ActionElement.cjs",
+  "components/ModernButton/index.js",
+  "components/ModernButton/index.cjs",
+  "components/ModernIconButton/index.js",
+  "components/ModernIconButton/index.cjs",
+  "components/ModernChip/index.js",
+  "components/ModernChip/index.cjs",
+  "components/ModernAlert/index.js",
+  "components/ModernAlert/index.cjs",
+  "components/ModernSaveStatus/index.js",
+  "components/ModernSaveStatus/index.cjs",
+  "components/ModernCopyButton/index.js",
+  "components/ModernCopyButton/index.cjs",
+  "components/ModernShareButton/index.js",
+  "components/ModernShareButton/index.cjs",
+];
+
+describe.skipIf(!hasDist)("ui build output", () => {
+  it("preserves 'use client' strictly on client modules and keeps server modules clean", () => {
+    for (const rel of MUST_BE_SERVER) {
+      const full = resolve(distDir, rel);
+      expect(existsSync(full), `${rel} is missing from dist`).toBe(true);
+      const content = readFileSync(full, "utf8");
+      expect(
+        content.trimStart().startsWith('"use client"'),
+        `${rel} must NOT start with "use client"`,
+      ).toBe(false);
+    }
+
+    for (const rel of MUST_BE_CLIENT) {
+      const full = resolve(distDir, rel);
+      expect(existsSync(full), `${rel} is missing from dist`).toBe(true);
+      const content = readFileSync(full, "utf8");
+      expect(content.startsWith('"use client";'), `${rel} MUST start with "use client";`).toBe(
+        true,
+      );
+    }
+
+    // Individual icons must never carry "use client"
+    const iconsDir = resolve(distDir, "icons");
+    if (existsSync(iconsDir)) {
+      for (const file of walk(iconsDir)) {
+        if (!file.endsWith(".js") && !file.endsWith(".cjs")) continue;
+        const content = readFileSync(file, "utf8");
+        const rel = relative(distDir, file).replaceAll("\\", "/");
+        expect(
+          content.trimStart().startsWith('"use client"'),
+          `${rel} must NOT start with "use client"`,
+        ).toBe(false);
+      }
+    }
+  });
+
+  it("emits identical CSS content in styles.css and styles.layer.css", () => {
+    const plain = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const layered = readFileSync(resolve(distDir, "styles.layer.css"), "utf8");
+
+    if (!plain.trim()) {
+      expect(layered.trim()).toBe("@layer lcdkhoa {}");
+      return;
+    }
+
+    expect(layered.startsWith("@layer lcdkhoa {\n")).toBe(true);
+    expect(layered.endsWith("\n}\n")).toBe(true);
+    const unwrapped =
+      layered
+        .slice("@layer lcdkhoa {\n".length, -"\n}\n".length)
+        .split("\n")
+        .map((line) => (line.startsWith("  ") ? line.slice(2) : line))
+        .join("\n") + "\n";
+    expect(unwrapped).toBe(plain);
+  });
+
+  it("defines every lcd-* class referenced by built JS inside styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const jsFiles = walk(distDir).filter((f) => f.endsWith(".js") || f.endsWith(".cjs"));
+    const classRegex = /["'](lcd-[A-Za-z0-9_-]+)["']/g;
+    const referenced = new Set<string>();
+
+    for (const file of jsFiles) {
+      const content = readFileSync(file, "utf8");
+      // JS must never import CSS files directly.
+      expect(content).not.toMatch(/\.module\.css/);
+      for (const match of content.matchAll(classRegex)) {
+        referenced.add(match[1]!);
+      }
+    }
+
+    for (const cls of referenced) {
+      expect(css, `Class .${cls} referenced in JS is missing from dist/styles.css`).toContain(
+        `.${cls}`,
+      );
+    }
+  });
+
+  it("orders each component's CSS after every component it imports in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const componentsDir = resolve(pkgRoot, "src/components");
+    const components = readdirSync(componentsDir, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+
+    const checkedPairs: Array<[string, string]> = [];
+
+    for (const comp of components) {
+      const entryFile = resolve(componentsDir, comp, "index.tsx");
+      const compCss = resolve(componentsDir, comp, `${comp}.module.css`);
+      if (!existsSync(entryFile) || !existsSync(compCss)) continue;
+
+      const source = readFileSync(entryFile, "utf8");
+      const importRegex = /from\s+["']\.\.\/(Modern[A-Za-z0-9]+)(?:\/[^"']*)?["']/g;
+      for (const match of source.matchAll(importRegex)) {
+        const dep = match[1]!;
+        if (dep === comp) continue;
+        const depCss = resolve(componentsDir, dep, `${dep}.module.css`);
+        if (!existsSync(depCss)) continue;
+
+        const compIdx = css.indexOf(`.lcd-${comp}-`);
+        const depIdx = css.indexOf(`.lcd-${dep}-`);
+        expect(depIdx, `First rule for ${dep} missing in styles.css`).toBeGreaterThanOrEqual(0);
+        expect(compIdx, `First rule for ${comp} missing in styles.css`).toBeGreaterThanOrEqual(0);
+        expect(
+          compIdx,
+          `${comp} imports ${dep}, so .lcd-${comp}- must come after .lcd-${dep}- in styles.css`,
+        ).toBeGreaterThan(depIdx);
+        checkedPairs.push([comp, dep]);
+      }
+    }
+
+    expect(checkedPairs.length).toBeGreaterThan(0);
+  });
+
+  it("never leaks @radix-ui into public .d.ts or .d.cts files", () => {
+    const dtsFiles = walk(distDir).filter((f) => f.endsWith(".d.ts") || f.endsWith(".d.cts"));
+    expect(dtsFiles.length).toBeGreaterThan(0);
+    for (const file of dtsFiles) {
+      const content = readFileSync(file, "utf8");
+      const rel = relative(distDir, file).replaceAll("\\", "/");
+      expect(content, `${rel} leaks @radix-ui`).not.toContain("@radix-ui");
+    }
+  });
+});

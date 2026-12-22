@@ -14,6 +14,13 @@ function rgbaFromHex(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
+/** Matches Little House's `buildShadows(shadowStrength)` level 1 formula. */
+function buildElevation1(strength: number, rgb: string): string {
+  const a1 = ((0.04 + 0.012) * strength).toFixed(3);
+  const a2 = ((0.03 + 0.006) * strength).toFixed(3);
+  return `0px 1px 2.2px rgba(${rgb},${a1}), 0px 1px 1px rgba(${rgb},${a2})`;
+}
+
 /** Projects a skin (with optional scheme and shape overrides) into CSS custom properties. */
 export function skinCssVars(
   skin: Skin,
@@ -71,6 +78,7 @@ export function skinCssVars(
     "--lh-tooltip-text": neutral[900],
     "--lh-tooltip-border": neutral[200],
     "--lh-shadow-rgb": shadowRgb,
+    "--lh-elevation-1": buildElevation1(skin.shape.shadowStrength, shadowRgb),
     "--lh-overlay-faint": isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.01)",
     "--lh-overlay-soft": isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
     "--lh-track": isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.05)",

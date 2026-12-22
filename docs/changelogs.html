@@ -594,6 +594,42 @@
             "Found in the step 1 review. `[data-lh-skin]` and `:root` have equal specificity, so with two sources the later one wins. `SKIN_IDS` lists every skin of the package, including MayGuy's. Exception to D-12: `--lh-auth-gradient` carries white text, so in dark it uses the dark end of the ramp (200 to 400). Still open: shadow variables for floating layers, to settle before step 4.",
           tags: ["Tokens", "Process"],
         },
+        {
+          id: "D-14",
+          date: "2026-12-22",
+          decision:
+            "**Step 2 ships nine components without overlays, and `ModernIconButton` is new.** `ModernSnackbar` and `ModernLoadingOverlay` move to step 4; `ModernHelpTooltip` comes first in step 3.",
+          notes:
+            "Approved by the owner on 2026-12-22. `ModernField` and `ModernTextField` need the tooltip, so the shadow variables for floating layers must be settled before step 3. Little House uses MUI's `IconButton` in 134 places and MayGuy in 30. Google, Facebook and Messenger logos and the subject icon map stay in Little House: third-party marks and business data.",
+          tags: ["Components"],
+        },
+        {
+          id: "D-15",
+          date: "2026-12-22",
+          decision:
+            "**Components report results through callbacks and never show a toast themselves.** `ModernCopyButton` has `onCopied` and `onCopyError`; `ModernShareButton` has `onShared` and `onShareError`.",
+          notes:
+            "Approved by the owner on 2026-12-22. The app owns its toast. Both buttons still announce success to screen readers through a visually hidden status region.",
+          tags: ["Components"],
+        },
+        {
+          id: "D-16",
+          date: "2026-12-22",
+          decision:
+            "**`styles.css` is ordered by dependency: a component's CSS comes after the CSS of every component it imports.** Ties are alphabetical, and a circular import fails the build.",
+          notes:
+            "Alphabetical order put `ModernIconButton` after `ModernAlert` and `ModernCopyButton`, so their overrides lost: the alert's close button had no negative margin and the copied icon never turned green. Storybook hid it because it loads CSS in import order. `build-output.test.ts` checks the order. Raising specificity in each component was the alternative; it would have to be remembered every time.",
+          tags: ["Architecture", "Components"],
+        },
+        {
+          id: "D-17",
+          date: "2026-12-22",
+          decision:
+            "**Packages are published only from the `release/publish` branch, started by a tag.** `main` is merged into it before each release, and the tag goes on a commit of that branch.",
+          notes:
+            "Owner's decision. The branch was created from `main` at `ad2b6ab`. A Git tag belongs to no branch and GitHub cannot filter a tag trigger by branch, so the publish workflow must check that the tagged commit is on `origin/release/publish` and stop otherwise. That workflow is not written yet; it is part of step 5, before `0.1.0`. The tag format is still open.",
+          tags: ["Release"],
+        },
       ];
 
       // <</DECISIONS>>

@@ -1,0 +1,31 @@
+.root {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-caption-size);
+  font-weight: 600;
+  line-height: var(--lh-type-caption-leading);
+  letter-spacing: var(--lh-type-caption-tracking);
+}
+
+.dot {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: var(--lh-radius-pill);
+  background-color: var(--lh-tone-warning-fill);
+}
+
+.dirtyText {
+  color: var(--lh-tone-warning-text);
+}
+
+.savedIcon {
+  flex-shrink: 0;
+  color: var(--lh-tone-success-fill);
+}
+
+.savedText {
+  color: var(--lh-tone-success-fill);
+}
