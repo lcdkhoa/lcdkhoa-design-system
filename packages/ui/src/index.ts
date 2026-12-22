@@ -44,3 +44,5 @@ export {
   type ModernRadioOption,
 } from "./components/ModernRadioGroup";
 export { ModernToggle, type ModernToggleProps } from "./components/ModernToggle";
+export { ModernSearchBar, type ModernSearchBarProps } from "./components/ModernSearchBar";
+export { ModernDropzone, type ModernDropzoneProps } from "./components/ModernDropzone";

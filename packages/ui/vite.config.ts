@@ -28,6 +28,8 @@ const ENTRIES: Record<string, string> = {
   "components/ModernRadio/index": resolve(srcDir, "components/ModernRadio/index.tsx"),
   "components/ModernRadioGroup/index": resolve(srcDir, "components/ModernRadioGroup/index.tsx"),
   "components/ModernToggle/index": resolve(srcDir, "components/ModernToggle/index.tsx"),
+  "components/ModernSearchBar/index": resolve(srcDir, "components/ModernSearchBar/index.tsx"),
+  "components/ModernDropzone/index": resolve(srcDir, "components/ModernDropzone/index.tsx"),
 };
 
 /**

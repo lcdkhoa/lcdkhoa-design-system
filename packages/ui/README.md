@@ -111,6 +111,8 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernRadio` — `@lcdkhoa/ui/ModernRadio`
 - `ModernRadioGroup` — `@lcdkhoa/ui/ModernRadioGroup`
 - `ModernToggle` — `@lcdkhoa/ui/ModernToggle`
+- `ModernSearchBar` — `@lcdkhoa/ui/ModernSearchBar`
+- `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

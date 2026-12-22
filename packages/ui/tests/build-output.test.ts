@@ -72,6 +72,10 @@ const MUST_BE_CLIENT = [
   "components/ModernRadioGroup/index.cjs",
   "components/ModernToggle/index.js",
   "components/ModernToggle/index.cjs",
+  "components/ModernSearchBar/index.js",
+  "components/ModernSearchBar/index.cjs",
+  "components/ModernDropzone/index.js",
+  "components/ModernDropzone/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

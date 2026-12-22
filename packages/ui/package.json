@@ -62,6 +62,12 @@
       ],
       "ModernToggle": [
         "./dist/components/ModernToggle/index.d.ts"
+      ],
+      "ModernSearchBar": [
+        "./dist/components/ModernSearchBar/index.d.ts"
+      ],
+      "ModernDropzone": [
+        "./dist/components/ModernDropzone/index.d.ts"
       ]
     }
   },
@@ -254,6 +260,26 @@
       "require": {
         "types": "./dist/components/ModernToggle/index.d.cts",
         "default": "./dist/components/ModernToggle/index.cjs"
+      }
+    },
+    "./ModernSearchBar": {
+      "import": {
+        "types": "./dist/components/ModernSearchBar/index.d.ts",
+        "default": "./dist/components/ModernSearchBar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSearchBar/index.d.cts",
+        "default": "./dist/components/ModernSearchBar/index.cjs"
+      }
+    },
+    "./ModernDropzone": {
+      "import": {
+        "types": "./dist/components/ModernDropzone/index.d.ts",
+        "default": "./dist/components/ModernDropzone/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernDropzone/index.d.cts",
+        "default": "./dist/components/ModernDropzone/index.cjs"
       }
     },
     "./styles.css": {
