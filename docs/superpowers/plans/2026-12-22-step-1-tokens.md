@@ -8,7 +8,7 @@
 
 **Architecture:** Gói token là TypeScript thuần, không phụ thuộc React hay MUI. Skin là dữ liệu; một hàm đổi skin thành bộ biến CSS; bước build ghi các bộ đó ra file CSS. Giá trị hiện tại của LH đã chốt trong một fixture, nên lệch là test đỏ.
 
-**Tech Stack:** Node 24, npm workspaces, TypeScript `^5.9.3`, tsup `^9.0.0`, Vitest `^5.1.2`, ESLint `^9`, Prettier `^3.10`, Storybook `^11` (`@storybook/react-vite`), Tailwind `^4.3` (chỉ để test), changesets `^3.2`, publint, `@arethetypeswrong/cli`.
+**Tech Stack:** Node 24, npm workspaces, TypeScript `^5.9.3`, tsup `^9.0.0`, Vitest `^5.1.2`, ESLint `^9`, Prettier `^3.10`, Storybook `^11` (`@storybook/react-vite`), changesets `^3.2`, publint, `@arethetypeswrong/cli`.
 
 **Spec:** `docs/superpowers/specs/2026-12-22-design-system-design.md` (mục 3, 4, 9, 10.1).
 
@@ -20,6 +20,7 @@
 - Id skin giữ nguyên: `nha-nho`, `hoc-vui`, `hop-mau`, `muc-tim`, `bang-xanh`, `tia-sang`; thêm `ink-mist`.
 - Không sửa file nào trong LH hoặc MG.
 - Comment trong code viết bằng tiếng Anh. Khi chuyển file, bỏ các mã `D-###` của LH vì trùng số với Decision Log của repo này.
+- Chỉ viết test plan nêu, không đặt ngưỡng coverage (D-10).
 - Không script `preinstall`, `install`, `postinstall`. Không phát hành gói.
 
 ## Review Focus
@@ -65,9 +66,9 @@ packages/design-tokens/
 - Nguồn: LH `src/styles/oklch.ts`, `src/styles/oklch.test.ts`
 - Test: `packages/design-tokens/tests/oklch.test.ts`
 
-**Interfaces — Produces:** `hexToRgb(hex): Rgb`, `rgbToHex(rgb): string`, `srgbToOklch(hex)`, `oklchToHex(L, C, h)`, `maxChroma(L, h)`, `contrast(a, b): number`, `blend(fg, bg, alpha): string`. Script gốc: `build`, `test`, `test:coverage`, `lint`, `typecheck`, `format:check`, `check` (chạy tuần tự typecheck, lint, format:check, test).
+**Interfaces — Produces:** `hexToRgb(hex): Rgb`, `rgbToHex(rgb): string`, `srgbToOklch(hex)`, `oklchToHex(L, C, h)`, `maxChroma(L, h)`, `contrast(a, b): number`, `blend(fg, bg, alpha): string`. Script gốc: `build`, `test`, `lint`, `typecheck`, `format:check`, `check` (chạy tuần tự typecheck, lint, format:check, test).
 
-- [ ] **Step 1:** Tạo khung. Gốc: `private: true`, `type: module`, `engines.node >=24`, `workspaces: ["packages/*"]`. TypeScript `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`. Vitest môi trường `node`, coverage ngưỡng 90 cho cả bốn chỉ số, đo `packages/*/src/**`.
+- [ ] **Step 1:** Tạo khung. Gốc: `private: true`, `type: module`, `engines.node >=24`, `workspaces: ["packages/*"]`. TypeScript `strict`, `noUncheckedIndexedAccess`, `module: ESNext`, `moduleResolution: bundler`. Vitest môi trường `node`.
 - [ ] **Step 2:** Chuyển test `oklch.test.ts`, đổi import sang đường dẫn tương đối, thêm:
 
 ```ts
@@ -170,7 +171,7 @@ it("emits the page frame", () => {
 });
 it("emits four properties for each text role", () => {
   const v = typeCssVars();
-  expect(Object.keys(v)).toHaveLength(48);
+  expect(Object.keys(v)).toHaveLength(56);
   expect(v["--lh-type-body1-size"]).toBe("1.0625rem");
   expect(v["--lh-type-button-weight"]).toBe("700");
   expect(v["--lh-type-caption3-tracking"]).toBe("0.06em");
@@ -181,7 +182,7 @@ it("emits four properties for each text role", () => {
 `sample` là một `Skin` tối giản dựng trong `tests/helpers/sample-skin.ts` từ màu của `nha-nho`.
 
 - [ ] **Step 2:** `npm test`. Expected: FAIL vì thiếu module.
-- [ ] **Step 3:** Viết code. Tên biến chữ: `--lh-type-<vai>-{size,weight,leading,tracking}` cho 12 vai `h5 h6 body1 body2 body3 subtitle1 subtitle2 button caption caption1 caption2 caption3`; không khai `letterSpacing` thì `normal`. h1 đến h4 đã có biến riêng trong `shapeCssVars`.
+- [ ] **Step 3:** Viết code. Tên biến chữ: `--lh-type-<vai>-{size,weight,leading,tracking}` cho 12 vai `h5 h6 body1 body2 body3 subtitle1 subtitle2 button caption caption1 caption2 caption3`; không khai `letterSpacing` thì `normal`. h1 đến h4 lấy cỡ và độ đậm từ `shapeCssVars`; `typeCssVars` phát thêm `-leading` và `-tracking` cho chúng (sửa sau review vòng 1).
 - [ ] **Step 4:** `npm run check`. Expected: exit 0.
 - [ ] **Step 5:** Commit `feat(tokens): add skin types, shape, pattern and frame variables`.
 
@@ -262,7 +263,7 @@ secondary `#6AB7FF` / `#1565C0`, warning `#FFD54F` / `#5F4303`; các vai còn l�
 | header / footer            | `rgba(250,251,255,0.80)` / `#E8EEFF`          | `rgba(13,17,23,0.80)` / `#161B22`             |
 | chữ chính/phụ/tắt          | `#0B1529` / `#3D5A8A` / `#8BA3C7`             | `#E6EDF3` / `#8B949E` / `#6E7681`             |
 | divider                    | `#DDE4F5`                                     | `#30363D`                                     |
-| hover/selected/focus       | `rgba(21,101,192,α)`, α = 0.06/0.10/0.18      | `rgba(88,166,255,α)`, α = 0.08/0.14/0.24      |
+| hover/selected/focus       | `rgba(21,101,192,α)`, α = 0.06/0.10/0.18      | `rgba(88,166,255,α)`, α = 0.08/0.12/0.24      |
 | bảng: nền đầu/chữ đầu/dòng | `#E8EEFF` / `#0B1529` / `#F0F4FF`             | `#21262D` / `#E6EDF3` / `#161B22`             |
 | focusRing                  | `#1E88E5`                                     | `#58A6FF`                                     |
 | bóng (rgb)                 | `30,136,229`                                  | `0,0,0`                                       |
@@ -376,12 +377,11 @@ const KNOWN_LOW = {
 Test đòi tập cặp dưới ngưỡng **bằng đúng** `KNOWN_LOW` và mỗi giá trị khớp tới 2 chữ số. Nhờ vậy ngoại lệ thừa cũng làm test đỏ.
 
 - [ ] **Step 2:** Chạy `npm test`. Expected: PASS. Nếu có cặp mới dưới ngưỡng thì dừng và báo, không thêm vào danh sách.
-- [ ] **Step 3:** Chứng minh test đỏ được: tạm đổi `ink-mist` `warning.text` sáng thành `#EAA800`, chạy lại, thấy FAIL, hoàn tác.
-- [ ] **Step 4:** Commit `test(tokens): gate contrast for the pairs components use`.
+- [ ] **Step 3:** Commit `test(tokens): gate contrast for the pairs components use`.
 
 ### Task 7: File CSS và preset Tailwind
 
-**Files:** Create `src/css-file.ts`, `src/tailwind.css`, `scripts/build-css.ts`; Test `tests/{css-file,tailwind}.test.ts`.
+**Files:** Create `src/css-file.ts`, `src/tailwind.css`, `scripts/build-css.ts`; Test `tests/css-file.test.ts`.
 
 **Interfaces — Produces:** `skinCss(skin: Skin): string`; `dist/css/<id>.css`, `dist/css/all.css`, `dist/tailwind.css`.
 
@@ -419,17 +419,6 @@ it("writes a dark block only for skins that have one", () => {
     '[data-lh-skin="ink-mist"][data-lh-scheme="dark"]',
   );
 });
-it("generates Tailwind utilities that follow the skin", async () => {
-  const theme = readFileSync(new URL("../src/tailwind.css", import.meta.url), "utf8");
-  const css = (await compile(`${theme}\n@tailwind utilities;`)).build([
-    "bg-lh-card",
-    "rounded-lh-md",
-    "text-lh-error-text",
-  ]);
-  expect(css).toContain("var(--lh-surface-card)");
-  expect(css).toContain("var(--lh-radius-md)");
-  expect(css).toContain("var(--lh-tone-error-text)");
-});
 it("points only at variables that exist", () => {
   const theme = readFileSync(new URL("../src/tailwind.css", import.meta.url), "utf8");
   const known = new Set(Object.keys(skinCssVars(getSkin("nha-nho"))));
@@ -437,8 +426,6 @@ it("points only at variables that exist", () => {
     expect(known, name).toContain(name);
 });
 ```
-
-`compile` import từ `tailwindcss`.
 
 - [ ] **Step 2:** `npm test`. Expected: FAIL.
 - [ ] **Step 3:** Viết code; `scripts/build-css.ts` chạy sau tsup trong `npm run build`.
@@ -449,7 +436,7 @@ it("points only at variables that exist", () => {
 
 **Files:** Modify `packages/design-tokens/package.json`; Create `README.md` và `LICENSE` của gói, `.changeset/config.json`, `.changeset/first-tokens.md`, `scripts/smoke-pack.mjs`.
 
-**Interfaces — Produces:** export `"."` (ESM, CJS, kiểu), `"./css/*.css"`, `"./tailwind.css"`, `"./package.json"`; `files: ["dist"]`; `sideEffects: ["*.css"]`; `publishConfig: { access: "public", provenance: true }`; script gốc `check:package` (publint, attw bỏ qua các entry CSS) và `smoke`.
+**Interfaces — Produces:** export `"."` (ESM, CJS, kiểu), `"./css/*.css"`, `"./tailwind.css"`, `"./package.json"`; `files: ["dist"]`; `sideEffects: ["*.css"]`; `publishConfig: { access: "public", provenance: true }`; `repository: { type: "git", url: "git+https://github.com/lcdkhoa/lcdkhoa-design-system.git", directory: "packages/design-tokens" }`; script gốc `check:package` (publint, attw bỏ qua các entry CSS) và `smoke`.
 
 - [ ] **Step 1:** Viết `scripts/smoke-pack.mjs`: `npm pack` gói, cài file `.tgz` vào một thư mục tạm của hệ điều hành với `--ignore-scripts`, rồi kiểm: `import` và `require` đều cho `getSkin("ink-mist").id === "ink-mist"`; `@lcdkhoa/design-tokens/css/ink-mist.css` phân giải được; gói không chứa `src/`, `tests/`, `.env*`; `dependencies` rỗng. Xoá thư mục tạm khi xong, kể cả khi lỗi.
 - [ ] **Step 2:** `npm run smoke`. Expected: FAIL vì chưa khai `exports`.
@@ -472,13 +459,13 @@ it("points only at variables that exist", () => {
 
 **Files:** Create `.github/workflows/ci.yml`; Modify `CLAUDE.md` (sinh lại `AGENTS.md`), `README.md`, `docs/agent-handbook/{ANTIGRAVITY,PROJECT_MEMORY}.md`, `docs/changelogs.html`.
 
-- [ ] **Step 1 (implementer):** Workflow chạy khi có pull request và khi push `main`: `permissions: contents: read`, Ubuntu, Node theo `.nvmrc`, `npm ci --ignore-scripts`, `npm run check`, `test:coverage`, `build`, `check:package`, `smoke`, `build-storybook`, `npm audit --audit-level=high`. Dùng cùng phiên bản action với LH `.github/workflows/ci.yml`. Không khai secret.
+- [ ] **Step 1 (implementer):** Workflow chạy khi có pull request và khi push `main`: `permissions: contents: read`, Ubuntu, Node theo `.nvmrc`, `npm ci --ignore-scripts`, `npm run check`, `build`, `check:package`, `smoke`, `build-storybook`, `npm audit --audit-level=high`. Dùng cùng phiên bản action với LH `.github/workflows/ci.yml`. Không khai secret.
 - [ ] **Step 2 (implementer):** Chạy đủ các lệnh trên ở máy. Expected: exit 0. Commit `ci: run the full gate on pull requests`.
 - [ ] **Step 3 (controller):** Thêm mục Commands vào `CLAUDE.md`, bỏ dòng "documentation only", sinh lại `AGENTS.md`; điền cổng vào mục 5 của `ANTIGRAVITY.md`; cập nhật `PROJECT_MEMORY.md`; thêm entry Decision Log cho: tên biến `--lh-*`, vai `fill/on/hover/soft/text`, ramp tối đảo chiều. Commit `docs: record step 1`.
 
 ## Xong khi
 
-- Mọi cổng ở Task 10 xanh trên máy, và trên CI khi đã có repo GitHub.
+- Mọi cổng ở Task 10 xanh trên máy và trên CI.
 - 6 skin của LH khớp fixture tuyệt đối.
 - Reviewer độc lập duyệt (tối đa 3 vòng), owner xem Storybook và merge.
 

@@ -1,0 +1,108 @@
+import { hexToRgb } from "./oklch";
+import { buildPagePattern } from "./page-pattern";
+import { shapeCssVars, type ShapePatch } from "./shape";
+import { resolveScheme } from "./skins/index";
+import { typeCssVars } from "./type-scale";
+import type { Scheme, SemanticColor, Skin } from "./types";
+
+export const TONES = ["primary", "accent", "success", "warning", "error", "info"] as const;
+
+export type Tone = (typeof TONES)[number];
+
+function rgbaFromHex(hex: string, alpha: number): string {
+  const [r, g, b] = hexToRgb(hex).map((c) => Math.round(c * 255));
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
+/** Projects a skin (with optional scheme and shape overrides) into CSS custom properties. */
+export function skinCssVars(
+  skin: Skin,
+  options?: { scheme?: Scheme | null; shapePatch?: ShapePatch | null },
+): Record<string, string> {
+  const activeScheme = resolveScheme(skin, options?.scheme);
+  const isDark = activeScheme === "dark";
+  const active = isDark && skin.dark ? skin.dark : null;
+
+  const s = active ? active.semantic : skin.semantic;
+  const ramps = active ? active.ramps : skin.ramps;
+  const shadowRgb = active ? active.shadowRgb : skin.shadowRgbLight;
+  const { neutral } = ramps;
+  const pattern = buildPagePattern(s.background.pattern, ramps);
+
+  const toneColors: Record<Tone, SemanticColor> = {
+    primary: s.primary,
+    accent: s.secondary,
+    success: s.success,
+    warning: s.warning,
+    error: s.error,
+    info: s.info,
+  };
+
+  const toneVars: Record<string, string> = {};
+  for (const tone of TONES) {
+    const c = toneColors[tone];
+    const alpha = isDark || tone === "accent" || tone === "warning" ? 0.16 : 0.14;
+    toneVars[`--lh-tone-${tone}-fill`] = c.main;
+    toneVars[`--lh-tone-${tone}-on`] = c.contrastText;
+    toneVars[`--lh-tone-${tone}-fill-hover`] = c.hover ?? c.dark;
+    toneVars[`--lh-tone-${tone}-text`] = c.text ?? c.dark;
+    toneVars[`--lh-tone-${tone}-soft`] = rgbaFromHex(c.main, alpha);
+  }
+
+  return {
+    "--lh-surface-page": s.background.default,
+    "--lh-surface-card": s.background.paper,
+    "--lh-surface-raised": s.background.body,
+    "--lh-text-primary": s.text.primary,
+    "--lh-text-secondary": s.text.secondary,
+    "--lh-text-disabled": s.text.disabled,
+    "--lh-border-subtle": s.divider,
+    "--lh-action-primary": s.primary.main,
+    "--lh-action-primary-strong": s.primary.dark,
+    "--lh-action-on-primary": s.primary.contrastText,
+    "--lh-accent": s.secondary.main,
+    "--lh-feedback-success": s.success.main,
+    "--lh-feedback-warning": s.warning.main,
+    "--lh-feedback-error": s.error.main,
+    "--lh-feedback-info": s.info.main,
+    "--lh-course-accent": s.primary.main,
+    "--lh-selection-bg": ramps.primary[100],
+    "--lh-tooltip-bg": neutral[0],
+    "--lh-tooltip-text": neutral[900],
+    "--lh-tooltip-border": neutral[200],
+    "--lh-shadow-rgb": shadowRgb,
+    "--lh-overlay-faint": isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.01)",
+    "--lh-overlay-soft": isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
+    "--lh-track": isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.05)",
+    "--lh-hairline": isDark ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.05)",
+    "--lh-hero-gradient": `linear-gradient(135deg, ${ramps.primary[50]} 0%, ${ramps.accent[50]} 100%)`,
+    "--lh-media-gradient": `linear-gradient(135deg, ${ramps.primary[50]} 0%, ${ramps.primary[100]} 100%)`,
+    "--lh-auth-gradient": isDark
+      ? `linear-gradient(155deg, ${ramps.primary[200]} 0%, ${ramps.primary[300]} 45%, ${ramps.primary[400]} 100%)`
+      : `linear-gradient(155deg, ${ramps.primary[700]} 0%, ${ramps.primary[600]} 45%, ${ramps.primary[500]} 100%)`,
+    "--lh-card-glass": neutral[0],
+    "--lh-page-pattern": pattern.image,
+    "--lh-page-pattern-size": pattern.size,
+    ...shapeCssVars(skin, options?.shapePatch, activeScheme),
+    "--lh-text-2xs": skin.shape.text["2xs"],
+    "--lh-text-xs": skin.shape.text.xs,
+    "--lh-text-sm": skin.shape.text.sm,
+    "--lh-text-md": skin.shape.text.md,
+    "--lh-text-base": skin.shape.text.base,
+    "--lh-text-lg": skin.shape.text.lg,
+    "--lh-text-xl": skin.shape.text.xl,
+    "--font-display": skin.fonts.display,
+    "--font-body": skin.fonts.body,
+    "--font-mono": skin.fonts.mono,
+    ...typeCssVars(),
+    ...toneVars,
+    "--lh-state-hover": s.action.hover,
+    "--lh-state-selected": s.action.selected,
+    "--lh-state-focus": s.action.focus,
+    "--lh-table-header-bg": s.table.headerBg,
+    "--lh-table-header-text": s.table.headerText,
+    "--lh-table-row-bg": s.table.rowBg,
+    "--lh-focus-ring": s.focusRing ?? s.primary.main,
+    "--lh-scrim": isDark ? "rgba(0,0,0,0.7)" : "rgba(0,0,0,0.5)",
+  };
+}

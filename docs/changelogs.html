@@ -549,6 +549,51 @@
             "Owner decision. GitHub Packages was rejected because it needs a token even to install a public package, which would put a token in Docker, CI and Vercel. Whether the npm scope is free is not checked yet; the owner creates it.",
           tags: ["Release"],
         },
+        {
+          id: "D-09",
+          date: "2026-12-22",
+          decision:
+            "**A component is done only when its story ships with it**, in the same commit, covering its variants and states.",
+          notes:
+            "Owner decision. Storybook is how the owner and both apps see and choose components, so a component without a story is unfinished and does not merge. The check that fails on a missing story arrives with the first component package (step 2).",
+          tags: ["Components", "Process"],
+        },
+        {
+          id: "D-10",
+          date: "2026-12-22",
+          decision:
+            "**Tests stay light until the component set is complete; coverage is raised afterwards**, before `0.1.0`.",
+          notes:
+            "Owner decision. While components are being built: every story renders, plus a few behaviour tests where there is logic. The 90% coverage, axe on every story, keyboard tests for every control and visual snapshots in spec section 9 move to step 5. Kept in step 1 because they are cheap and guard data: the Little House value fixture and the contrast matrix.",
+          tags: ["Process"],
+        },
+        {
+          id: "D-11",
+          date: "2026-12-22",
+          decision:
+            "**Variables keep Little House's `--lh-*` names, and each tone gets five roles:** `fill`, `on`, `fill-hover`, `soft`, `text`.",
+          notes:
+            "Aliases declared at `:root` do not follow an override on a wrapper, so renaming would break Little House's per-course skins and shape settings. Splitting `fill` from `text` is what lets one colour be a good background and still have readable coloured text. Eight inherited pairs stay below 4.5:1 (warning hover in six skins, two in `tia-sang`) and are pinned in `KNOWN_LOW`; fixing them changes Little House's look, so it waits for the owner.",
+          tags: ["Tokens"],
+        },
+        {
+          id: "D-12",
+          date: "2026-12-22",
+          decision:
+            "**Dark ramps run the other way:** shade 50 is the darkest and 900 the lightest.",
+          notes:
+            "Shared formulas (gradients, tint backgrounds, tooltip from the neutral ramp) read shades by role, so one formula serves both schemes. MayGuy had no 50-900 ramps; these were built in OkLCH from its existing colours on 2026-12-22.",
+          tags: ["Tokens"],
+        },
+        {
+          id: "D-13",
+          date: "2026-12-22",
+          decision:
+            "**An app sets `--lh-*` from one source and keeps its own list of allowed skins.** Little House uses either the package's CSS file or `skinCssVars()` in its theme, never both, and does not offer `ink-mist`.",
+          notes:
+            "Found in the step 1 review. `[data-lh-skin]` and `:root` have equal specificity, so with two sources the later one wins. `SKIN_IDS` lists every skin of the package, including MayGuy's. Exception to D-12: `--lh-auth-gradient` carries white text, so in dark it uses the dark end of the ramp (200 to 400). Still open: shadow variables for floating layers, to settle before step 4.",
+          tags: ["Tokens", "Process"],
+        },
       ];
 
       // <</DECISIONS>>

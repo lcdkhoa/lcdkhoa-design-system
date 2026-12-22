@@ -4,7 +4,30 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse-project` (LH, "Nhà Nhỏ" look, light only) and `mayguy_onethreefive_nextgen_nextjs` (MG, "Ink & Mist" look, light and dark). Components are named `Modern*`.
 
-> **Status: documentation only.** No package, build or test exists yet. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code lands, add the Commands section and correct whatever this file got wrong, in the same change.
+> **Status:** `packages/design-tokens` exists (skins, CSS variables, Tailwind preset); `packages/ui` does not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
+
+## Commands
+
+```bash
+npm ci --ignore-scripts   # install; no workspace package has an install script
+npm run check             # typecheck, lint, format:check, test
+npm run build             # dist/ of every package, including dist/css
+npm run check:package     # publint + attw (needs build)
+npm run smoke             # packs the tarball and installs it in a temp folder (needs build)
+npm run storybook         # port 6006 (needs build: it loads dist/css/all.css)
+npm run build-storybook
+npx vitest run packages/design-tokens/tests/skins.test.ts   # one test file
+```
+
+CI runs every gate above (all but the Storybook dev server) on every pull request and on push to `main`.
+
+## Tokens
+
+- A skin is data in `packages/design-tokens/src/skins/<id>.ts`. `skinCssVars()` turns it into `--lh-*` variables and the build writes `dist/css/<id>.css`. Every skin and scheme emits the same variable names, so nested skins never leak.
+- Apps switch with `data-lh-skin` and `data-lh-scheme` on the same element. A skin without `dark` stays light.
+- Colour roles per tone (`--lh-tone-<tone>-*`): `fill` background, `on` text on it, `fill-hover`, `soft` tint, `text` coloured text on a surface or on `soft`. Never use `fill` as a text colour.
+- `tests/fixtures/littlehouse-css-vars.json` holds Little House's values. If a change makes it fail, the change is wrong unless the owner asked for a new look.
+- `KNOWN_LOW` in `contrast-matrix.test.ts` lists low-contrast pairs inherited from Little House. Do not add to it.
 
 ## Agent files
 
@@ -40,7 +63,13 @@ If neither implementer is available, stop and tell the owner. Claude writes prod
 8. **Business components stay in the app.** Something only one product needs is not a library component.
 9. **Everything here is public under MIT.** Do not copy code from `360f-design-system` (a company repo marked `UNLICENSED`; only its process is a reference), and commit no secret, customer data or private URL. Third-party code or icon shapes need a compatible licence and a line in the package's notices.
 
-A new shared component or prop needs the owner's yes, a story covering its states, and tests.
+A new shared component or prop needs the owner's yes.
+
+## Done means a story; tests stay light for now
+
+- **A component is done only when `<Name>.stories.tsx` sits beside it**, in the same commit, covering its variants and states. A new prop or state updates the story. Stories call no network and hold no literal colour or size. A component without a story is unfinished work and does not merge.
+- **Until the component set is complete, keep tests at the level that catches real breakage:** every story renders, plus a few behaviour tests for components with logic (keyboard, callbacks, submitting in a form). Presentational components need only their story. No coverage threshold, no snapshot suites, no tests written to raise a number.
+- **Coverage comes afterwards**, as its own piece of work once every component exists and before `0.1.0`.
 
 ## Two changelogs
 

@@ -87,7 +87,7 @@ trong `color.ts`, 6 skin (`nha-nho`, `hoc-vui`, `hop-mau`, `muc-tim`, `bang-xanh
 `Modern*` đang lấy một số giá trị từ `theme.palette`, chưa có biến `--lh-*` tương ứng. Gói token phải phát thêm:
 
 - cặp nền/chữ/hover cho sáu màu (primary, accent, success, warning, error, info);
-- màu chữ trạng thái đọc được trên nền thẻ (`--lh-feedback-*-text`), tách khỏi màu nền;
+- màu chữ trạng thái đọc được trên nền thẻ (`--lh-tone-<tông>-text`), tách khỏi màu nền;
 - hover, selected, focus; màu bảng; màn che sau dialog;
 - cỡ chữ, độ đậm và chiều cao dòng của thang typography.
 
@@ -186,6 +186,9 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 - **Mức giống bản cũ:** ảnh tĩnh so bằng `playwright.visual.config.ts` có sẵn của LH. Mỗi điểm khác phải được owner chấp
   nhận trước khi cập nhật ảnh chuẩn. Chuyển động không cần giống hệt: bỏ gợn sóng khi bấm của MUI, hiệu ứng mở/đóng làm
   lại bằng CSS. **[Đề xuất]**
+- **Một nguồn biến `--lh-*`:** `[data-lh-skin]` và `:root` cùng độ đặc hiệu, nên cái nào nạp sau thì thắng. LH đang phát
+  `--lh-*` ở `:root` qua theme, vì vậy chỉ dùng một trong hai: file CSS của gói, hoặc `skinCssVars()` trong theme.
+- **Danh sách skin:** `SKIN_IDS` của gói có cả `ink-mist`. LH giữ danh sách cho phép riêng 6 skin.
 - **Thứ tự CSS:** Emotion của LH không nằm trong layer, nên `sx` luôn thắng `styles.layer.css`.
 - **Popup MUI trong dialog Radix:** dialog Radix chặn chuột và giữ focus, nên menu MUI mở ra ngoài `body` sẽ không bấm
   được. Quét thấy 4 file vừa có dialog `Modern*` vừa có popup MUI: `CourseFileHub.tsx`, `QuizEditor.tsx`,
@@ -212,8 +215,12 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 
 ## 9. Chất lượng, bảo mật, phát hành
 
-- **Test:** Vitest + Testing Library; axe cho mọi story; thao tác bàn phím cho mọi control; so ảnh trên Linux với
-  `nha-nho` sáng, `ink-mist` sáng và tối. Coverage từ 90%.
+- **Story:** mỗi component xong phải có story đi kèm trong cùng commit, đủ biến thể và trạng thái; thiếu story là chưa
+  xong. **[Owner]**
+- **Test khi đang làm component:** vừa đủ để bắt lỗi thật: mọi story render được, thêm vài test hành vi cho component có
+  logic (bàn phím, callback, gửi form). Không đặt ngưỡng coverage. **[Owner]**
+- **Test khi đã đủ component (bước 5):** axe cho mọi story; thao tác bàn phím cho mọi control; so ảnh trên Linux với
+  `nha-nho` sáng, `ink-mist` sáng và tối; coverage từ 90%.
 - **CI:** typecheck, lint, test, build, kiểm gói (`publint`, `attw`), dung lượng từng component, cài thử vào một app
   Next 16 và một app Tailwind v4.
 - **Bảo mật:** không có script lúc cài; không `dangerouslySetInnerHTML`; lockfile và `npm audit` trong CI; phát hành từ
@@ -229,8 +236,10 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 1. Dựng repo, CI, Storybook; gói token với 6 skin + `ink-mist`.
 2. Icon và component không có lớp phủ.
 3. Control form.
-4. Lớp phủ, rồi dữ liệu và bố cục.
-5. Phát hành `0.1.0`.
+4. Lớp phủ, rồi dữ liệu và bố cục. Trước bước này phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
+   dựng bóng tooltip và menu từ `shadowStrength` trong theme MUI.
+5. Bổ sung test cho đủ mức ở mục 9, rồi phát hành `0.1.0`. Quy trình phát hành phải build trước
+   khi đóng gói.
 6. Đưa vào LH.
 7. Đưa vào MG. Hai app chạy ổn trên production thì phát hành `1.0.0`.
 
@@ -242,7 +251,7 @@ OrcaRouter hoặc agy viết code; một reviewer độc lập.
 Cần trước bước 1, vì tên gói nằm trong mọi câu import và cấu hình CI:
 
 - Tạo tài khoản hoặc tổ chức npm giữ scope `@lcdkhoa`. Chưa kiểm tra scope còn trống. Nếu đã có người lấy thì đổi tên.
-- Tạo repo GitHub công khai `lcdkhoa-design-system`.
+- ~~Tạo repo GitHub công khai~~: xong, `https://github.com/lcdkhoa/lcdkhoa-design-system`.
 
 Cần trước bước 5: bật quyền phát hành OIDC trên npm.
 

@@ -52,7 +52,7 @@ Digest của implementer không phải bằng chứng.
 
 1. Với agy: `agy-trace --audit <conversationId>`. Tìm lệnh vi phạm giới hạn ở mục 3.
 2. `git status` và `git diff FIX_BASE`: đúng phạm vi, không có file lạ.
-3. Tự chạy lại các cổng trong plan. Đột biến code để chắc rằng test mới có thể đỏ.
+3. Tự chạy lại các cổng trong plan. Component nào thiếu story thì trả lại, chưa tính là xong.
 4. Mở Storybook và nhìn: `nha-nho` sáng, `ink-mist` sáng và tối, bề rộng điện thoại, chỉ dùng bàn phím.
    So cạnh nhau với component gốc trong LH. jsdom không đo được bố cục, nên test xanh chưa đủ.
 5. Đọc file kiểu đã build: không lộ kiểu của Radix.
@@ -69,6 +69,8 @@ Gọi một subagent Opus độc lập sau khi nhánh qua cổng, đưa `git dif
 - **PM**: đúng phạm vi đã chốt, ảnh hưởng tới hai app, phiên bản SemVer đúng mức.
 - **BA**: hành vi đúng spec và đúng component gốc, chữ vi và en.
 - **QA**: bàn phím, trình đọc màn hình, sáng/tối, chữ dài, giá trị rỗng, lớp phủ lồng nhau.
+
+Khi chưa đủ bộ component, thiếu coverage không phải là finding; thiếu story thì có (D-09, D-10).
 
 Mỗi finding có mức độ, `file:line` và kịch bản lỗi. Tối đa 3 vòng; từ vòng 2 chỉ review phần sửa. Hết
 vòng 3 chưa sạch thì dừng và báo owner. Owner là người merge.

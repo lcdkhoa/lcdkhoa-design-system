@@ -59,7 +59,7 @@ Ghi rủi ro thấy được vào ledger, kể cả khi không sửa.
 
 **Đi theo cặp**
 
-- [ ] Component: code, story, test, dòng export.
+- [ ] Component: code, **story đủ biến thể và trạng thái (bắt buộc)**, dòng export; test hành vi nếu component có logic.
 - [ ] Chữ hiển thị: `vi` và `en`.
 - [ ] Thay đổi trong gói phát hành: một changeset.
 
@@ -78,8 +78,9 @@ Ruling: <quyết định> — <vì sao> — <hậu quả nếu sai>
 ```
 
 1. Đọc mục task trong plan và phần spec nó trỏ tới.
-2. Viết test trước, chạy và thấy nó đỏ.
-3. Viết code tối thiểu để test xanh.
+2. Viết test mà plan nêu, chạy và thấy nó đỏ. Không thêm test ngoài plan để tăng coverage; phần đó là việc
+   riêng sau khi đủ component.
+3. Viết code để test xanh. Với component, viết story trong cùng commit.
 4. Tự soát theo mục 3.
 5. `npx prettier --write <đúng các file đã sửa>`.
 6. Kiểm lại nhánh, stage **danh sách file tường minh**, commit, rồi ghi ledger.
@@ -88,8 +89,8 @@ Sau khi mất ngữ cảnh hoặc đổi phiên, tin ledger và `git log` hơn t
 
 ## 5. Cổng cuối nhánh
 
-Repo chưa có code nên chưa có lệnh cổng. Plan nêu cổng cho từng bước; khi `package.json` có script thì
-liệt kê chúng ở đây. Chép dòng output thật và exit code vào ledger. Cổng không chạy được thì ghi
+Chạy theo thứ tự: `npm run check`, `npm run build`, `npm run check:package`, `npm run smoke`,
+`npm run build-storybook`, `npm audit --audit-level=high`. Chép dòng output thật và exit code vào ledger. Cổng không chạy được thì ghi
 `NOT RUN` và lý do.
 
 ## 6. Tự quyết hay dừng lại

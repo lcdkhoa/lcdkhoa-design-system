@@ -1,0 +1,65 @@
+@theme inline {
+  --color-lh-page: var(--lh-surface-page);
+  --color-lh-card: var(--lh-surface-card);
+  --color-lh-raised: var(--lh-surface-raised);
+
+  --color-lh-ink: var(--lh-text-primary);
+  --color-lh-muted: var(--lh-text-secondary);
+  --color-lh-faint: var(--lh-text-disabled);
+  --color-lh-line: var(--lh-border-subtle);
+
+  --color-lh-primary: var(--lh-tone-primary-fill);
+  --color-lh-primary-on: var(--lh-tone-primary-on);
+  --color-lh-primary-hover: var(--lh-tone-primary-fill-hover);
+  --color-lh-primary-soft: var(--lh-tone-primary-soft);
+  --color-lh-primary-text: var(--lh-tone-primary-text);
+
+  --color-lh-accent: var(--lh-tone-accent-fill);
+  --color-lh-accent-on: var(--lh-tone-accent-on);
+  --color-lh-accent-hover: var(--lh-tone-accent-fill-hover);
+  --color-lh-accent-soft: var(--lh-tone-accent-soft);
+  --color-lh-accent-text: var(--lh-tone-accent-text);
+
+  --color-lh-success: var(--lh-tone-success-fill);
+  --color-lh-success-on: var(--lh-tone-success-on);
+  --color-lh-success-hover: var(--lh-tone-success-fill-hover);
+  --color-lh-success-soft: var(--lh-tone-success-soft);
+  --color-lh-success-text: var(--lh-tone-success-text);
+
+  --color-lh-warning: var(--lh-tone-warning-fill);
+  --color-lh-warning-on: var(--lh-tone-warning-on);
+  --color-lh-warning-hover: var(--lh-tone-warning-fill-hover);
+  --color-lh-warning-soft: var(--lh-tone-warning-soft);
+  --color-lh-warning-text: var(--lh-tone-warning-text);
+
+  --color-lh-error: var(--lh-tone-error-fill);
+  --color-lh-error-on: var(--lh-tone-error-on);
+  --color-lh-error-hover: var(--lh-tone-error-fill-hover);
+  --color-lh-error-soft: var(--lh-tone-error-soft);
+  --color-lh-error-text: var(--lh-tone-error-text);
+
+  --color-lh-info: var(--lh-tone-info-fill);
+  --color-lh-info-on: var(--lh-tone-info-on);
+  --color-lh-info-hover: var(--lh-tone-info-fill-hover);
+  --color-lh-info-soft: var(--lh-tone-info-soft);
+  --color-lh-info-text: var(--lh-tone-info-text);
+
+  --radius-lh-xs: var(--lh-radius-xs);
+  --radius-lh-sm: var(--lh-radius-sm);
+  --radius-lh-md: var(--lh-radius-md);
+  --radius-lh-lg: var(--lh-radius-lg);
+  --radius-lh-xl: var(--lh-radius-xl);
+  --radius-lh-pill: var(--lh-radius-pill);
+
+  --text-lh-2xs: var(--lh-text-2xs);
+  --text-lh-xs: var(--lh-text-xs);
+  --text-lh-sm: var(--lh-text-sm);
+  --text-lh-md: var(--lh-text-md);
+  --text-lh-base: var(--lh-text-base);
+  --text-lh-lg: var(--lh-text-lg);
+  --text-lh-xl: var(--lh-text-xl);
+
+  --font-lh-display: var(--font-display);
+  --font-lh-body: var(--font-body);
+  --font-lh-mono: var(--font-mono);
+}

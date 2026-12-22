@@ -1,0 +1,4 @@
+{
+  "files": [],
+  "references": [{ "path": "packages/design-tokens" }, { "path": "tsconfig.storybook.json" }]
+}
