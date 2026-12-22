@@ -232,6 +232,8 @@ interface ModernDropzoneProps extends Omit<
 
 ### Task 7: `ModernSelect` (PR 3b)
 
+- [ ] Làm trước, từ review PR 3a: Escape khi focus đang ở link trong tooltip phải trả focus về nút trợ giúp mà không mở lại khung. Thêm test cho chốt chặn portal của `FieldShell` (bấm trong khung nổi không focus ô) và cho Share đóng tooltip sau `navigator.share`. Commit `fix(ui): tooltip escape focus`.
+
 ```ts
 interface ModernSelectOption {
   value: string;

@@ -48,6 +48,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 | Skin `muc-tim`                  | `--lh-input-bw` là `0 0 1px 0`                                                                                                           | Dùng `border-width`, không viết gộp `border: var(...) solid`                                |
 | Escape trong dialog Radix       | Radix nghe Escape ở `document`, pha capture; `stopPropagation` của ô bên trong không chặn được, một lần Escape vừa xoá ô vừa đóng dialog | Bước 4: dialog bỏ qua Escape khi `ModernSearchBar` còn chữ hoặc popup con đang mở           |
 | Đo chiều cao textarea           | Đặt `height: auto` trên ô thật làm khung cuộn nhảy                                                                                       | Dùng `field-sizing: content`; đường dự phòng phải giữ `scrollTop` của khung cha             |
+| Bề rộng textarea                | `field-sizing: content` kéo cả bề rộng theo chữ; đặt `width` theo `em` lại khoá vùng gõ khi app tự đặt bề rộng                           | `contain: inline-size` với `contain-intrinsic-inline-size`, đo cả lúc app đặt `style.width` |
+| Lỗi bố cục và focus             | jsdom không tính bố cục, không chạy Tab qua portal như trình duyệt; test xanh vẫn lọt lỗi                                                | Đo bằng trình duyệt trước khi báo xong; test giữ lại selector trong `dist/styles.css`       |
 
 ## 4. Nguồn để đọc
 
