@@ -162,6 +162,15 @@ export function ModernTextField({
     };
   }, [kind, rows, syncTextareaHeight]);
 
+  // Sync uncontrolled search clear button when a form library (e.g. react-hook-form) sets el.value via ref.
+  useEffect(() => {
+    if (kind !== "search" || isControlled) return;
+    const el = controlRef.current;
+    if (el && el.value.length > 0) {
+      setUncontrolledHasValue(true);
+    }
+  }, [kind, isControlled]);
+
   // Keep uncontrolled search clear button and auto-growing textarea synced on native form reset.
   useEffect(() => {
     const el = controlRef.current;

@@ -116,6 +116,44 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
+## Form controls
+
+On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
+
+### Native `<form>` and `react-hook-form`
+
+All controls work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`:
+
+```tsx
+import { Controller, useForm } from "react-hook-form";
+import { ModernCheckbox, ModernRadioGroup, ModernTextField, ModernToggle } from "@lcdkhoa/ui";
+
+const { register, control, handleSubmit } = useForm({
+  defaultValues: { title: "", visibility: "public", notify: false, agree: false },
+});
+
+<form onSubmit={handleSubmit(onSubmit)}>
+  <ModernTextField label="Title" {...register("title", { required: true })} />
+  <Controller
+    name="visibility"
+    control={control}
+    render={({ field }) => (
+      <ModernRadioGroup
+        name={field.name}
+        value={field.value}
+        onChange={field.onChange}
+        options={[
+          { value: "public", label: "Public" },
+          { value: "private", label: "Private" },
+        ]}
+      />
+    )}
+  />
+  <ModernToggle label="Notify" {...register("notify")} />
+  <ModernCheckbox label="Agree" {...register("agree")} />
+</form>;
+```
+
 ## `asChild`
 
 `ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:

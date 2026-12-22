@@ -127,6 +127,25 @@ describe("contrast matrix", () => {
             4.5,
           );
           check(`${prefix}/component/error-fill@${surfaceName}`, errorFill, bg, 4.5);
+          check(
+            `${prefix}/component/form-error-text@${surfaceName}`,
+            v["--lh-tone-error-text"]!,
+            bg,
+            4.5,
+          );
+          check(
+            `${prefix}/component/form-helper-label-placeholder@${surfaceName}`,
+            textSecondary,
+            bg,
+            4.5,
+          );
+          // Toggle off track uses color-mix(in srgb, --lh-text-secondary 80%, transparent)
+          check(
+            `${prefix}/component/toggle-off-track@${surfaceName}`,
+            blend(textSecondary, bg, 0.8),
+            bg,
+            3,
+          );
 
           for (const alertTone of ["success", "error", "warning", "info"] as const) {
             const alertFill = v[`--lh-tone-${alertTone}-fill`]!;
