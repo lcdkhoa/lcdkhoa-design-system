@@ -137,10 +137,11 @@ skin và cả hai chế độ.
 
 Kèm bộ icon của LH (một nguồn hình học duy nhất). Logo Google, Facebook, Messenger và bảng icon môn học ở lại LH. **[Owner]**
 
-### 5.2 Làm mới: 5 `Modern*` **[Đề xuất]**
+### 5.2 Làm mới: 6 `Modern*` **[Owner]**
 
 Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng thì lib chưa phủ được form:
-`ModernSelect`, `ModernCheckbox`, `ModernRadioGroup`, `ModernMenu`, `ModernIconButton`.
+`ModernSelect`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernMenu`, `ModernIconButton`. `ModernRadio` đứng riêng dành cho
+chỗ mỗi lựa chọn có bố cục của app.
 
 `ModernSelect` nhận `options`, thay cho `ModernTextField select` + `MenuItem` (31 chỗ ở LH).
 
@@ -161,7 +162,7 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 1. **Giữ tên và nghĩa của prop đang dùng** (`buttonVariant`, `tone`, `kind`, `labelPlacement`, `severity`, …). Giữ cả
    nhãn nổi (mặc định) lẫn nhãn phía trên của `ModernTextField`.
 2. **Bỏ `sx`, `slotProps`, `component`.** Thay bằng `className`, `style`, và prop có tên rõ: `startAdornment`,
-   `endAdornment`, `inputProps`. Nhãn đóng vai nút dùng `asChild`. `ModernMarginRow` và `ModernPanel` có prop `as` để đổi
+   `endAdornment`. Ở control form, `className` và `style` vào thẻ ngoài cùng, mọi thuộc tính gốc còn lại và `ref` vào chính control. Nhãn đóng vai nút dùng `asChild`. `ModernMarginRow` và `ModernPanel` có prop `as` để đổi
    thẻ gốc (ví dụ `li`).
 3. **Link:** component có `href` thì render `LinkComponent` do app cung cấp, mặc định là `<a>`.
 4. **Control form** nhận `name`, `value`, `defaultValue`, `onChange`, `onBlur`, `ref`, `disabled`, `required`, `id`,
@@ -239,8 +240,8 @@ Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng 
 1. Dựng repo, CI, Storybook; gói token với 6 skin + `ink-mist`.
 2. Icon và component không có lớp phủ: Button, IconButton, Chip, NumberBadge, Alert, EmptyState, SaveStatus, CopyButton,
    ShareButton.
-3. HelpTooltip, vì Field và TextField cần nó, rồi control form.
-4. Snackbar, LoadingOverlay, Dialog, FormDrawer, rồi dữ liệu và bố cục. Trước bước 3 phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
+3. HelpTooltip, vì Field và TextField cần nó, rồi control form. Hai PR: ô nhập trước, Select và DateTimePicker sau.
+4. Menu, ImportButton, Snackbar, LoadingOverlay, Dialog, FormDrawer, rồi dữ liệu và bố cục. Trước bước 3 phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
    dựng bóng tooltip và menu từ `shadowStrength` trong theme MUI.
 5. Bổ sung test cho đủ mức ở mục 9, rồi phát hành `0.1.0`. Quy trình phát hành phải build trước
    khi đóng gói và theo luật nhánh `release/publish` ở mục 9.

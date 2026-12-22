@@ -11,8 +11,9 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Bước 1 (khung repo, gói token, Storybook, CI) đã vào `main` (PR #1). Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
 - GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Plan bước 1:
   `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
-- Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) làm trên nhánh `feat/step-2-ui-base`, plan
-  `docs/superpowers/plans/2026-12-22-step-2-ui-base.md`. Tiếp theo là bước 3: chốt biến bóng của lớp nổi, `ModernHelpTooltip`, rồi ô nhập liệu.
+- Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) đã vào `main` (PR #2).
+- Đang làm bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a trên nhánh
+  `feat/step-3-form-controls`, 3b (Select, DateTimePicker) sau khi 3a merge.
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
@@ -43,6 +44,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 | `next/link` đưa vào provider    | Đặt `LinkComponent={Link}` ngay trong Server Component thì Next 16 báo "Functions cannot be passed directly to Client Components" | Gọi `ModernUIProvider` trong một file `"use client"` của app, mẫu ở `packages/ui/README.md` |
 | Thứ tự CSS                      | Storybook nạp CSS theo thứ tự import, `dist/styles.css` theo script build; ghi đè đúng ở Storybook vẫn có thể sai ở app           | Kiểm chỗ ghi đè trên `dist/styles.css`; `build-output.test.ts` canh thứ tự                  |
 | `asChild` với `Link` bị khoá    | `next/link` ném lỗi khi thiếu `href`                                                                                              | Giữ `href` của component con, chặn click và chuột; chỉ bỏ `href` ở thẻ HTML                 |
+| Lịch của LH trên điện thoại     | Ở 390px khung lịch bị cắt, mất cột phút và AM/PM                                                                                  | Bản của lib xếp dọc dưới 600px; đừng chép bố cục gốc                                        |
+| Skin `muc-tim`                  | `--lh-input-bw` là `0 0 1px 0`                                                                                                    | Dùng `border-width`, không viết gộp `border: var(...) solid`                                |
 
 ## 4. Nguồn để đọc
 

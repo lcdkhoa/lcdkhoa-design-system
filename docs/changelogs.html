@@ -630,6 +630,33 @@
             "Owner's decision. The branch was created from `main` at `ad2b6ab`. A Git tag belongs to no branch and GitHub cannot filter a tag trigger by branch, so the publish workflow must check that the tagged commit is on `origin/release/publish` and stop otherwise. That workflow is not written yet; it is part of step 5, before `0.1.0`. The tag format is still open.",
           tags: ["Release"],
         },
+        {
+          id: "D-18",
+          date: "2026-12-23",
+          decision:
+            "**Step 3 adds four runtime dependencies: Radix tooltip, select and popover, and `date-fns` 4.** `react-hook-form` is a dev dependency, for tests only.",
+          notes:
+            "Approved by the owner on 2026-12-23. All are MIT. Both apps already use `date-fns` 4. Radix does not open a tooltip on touch and rejects an empty select value; the library handles both inside its own components.",
+          tags: ["Dependencies"],
+        },
+        {
+          id: "D-19",
+          date: "2026-12-23",
+          decision:
+            "**On a form control, `className` and `style` go to the outer element; `ref`, `id` and every other native attribute go to the control itself.** There is no `inputRef` or `inputProps`.",
+          notes:
+            "Approved by the owner on 2026-12-23. It makes `register()` of `react-hook-form` and plain HTML attributes work without mapping. Little House's `inputRef` and `slotProps.htmlInput` are mapped in its own transition files. Differs from step 2 components, whose only element is the control.",
+          tags: ["Components", "Architecture"],
+        },
+        {
+          id: "D-20",
+          date: "2026-12-23",
+          decision:
+            "**`ModernRadio` is added, `ModernImportButton` moves to step 4, and the date picker drops `format`, `minuteStep`, `weekStartsOn` and `numberOfMonths`.**",
+          notes:
+            "Approved by the owner on 2026-12-23. A standalone radio serves options laid out by the app. The import button is a trigger for `ModernMenu`. No call site in Little House passes the four dropped props; the week starts on Monday. The date picker also takes the text field's height and border, and stacks below 600px, where Little House's cuts off the minute and AM/PM columns.",
+          tags: ["Components"],
+        },
       ];
 
       // <</DECISIONS>>
