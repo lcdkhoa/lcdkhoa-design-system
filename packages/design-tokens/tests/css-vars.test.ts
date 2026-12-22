@@ -48,4 +48,22 @@ describe("skinCssVars", () => {
       expect(contrast("#FFFFFF", stop)).toBeGreaterThanOrEqual(4.5);
     }
   });
+
+  it("emits floating layer elevation, z-index, and input border tokens", () => {
+    const nha = skinCssVars(getSkin("nha-nho"));
+    expect(nha["--lh-elevation-3"]).toBe(
+      "0px 3px 6.6px rgba(28,36,28,0.076), 0px 2px 3px rgba(28,36,28,0.048)",
+    );
+    expect(nha["--lh-elevation-8"]).toBe(
+      "0px 8px 17.6px rgba(28,36,28,0.136), 0px 4px 8px rgba(28,36,28,0.078)",
+    );
+    expect(nha["--lh-z-popup"]).toBe("1300");
+    expect(nha["--lh-z-tooltip"]).toBe("1500");
+    expect(nha["--lh-input-border"]).toBe("rgba(0,0,0,0.23)");
+
+    const dark = skinCssVars(getSkin("ink-mist"), { scheme: "dark" });
+    expect(dark["--lh-input-border"]).toBe("rgba(255,255,255,0.23)");
+    expect(dark["--lh-z-popup"]).toBe("1300");
+    expect(dark["--lh-z-tooltip"]).toBe("1500");
+  });
 });

@@ -14,11 +14,13 @@ function rgbaFromHex(hex: string, alpha: number): string {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-/** Matches Little House's `buildShadows(shadowStrength)` level 1 formula. */
-function buildElevation1(strength: number, rgb: string): string {
-  const a1 = ((0.04 + 0.012) * strength).toFixed(3);
-  const a2 = ((0.03 + 0.006) * strength).toFixed(3);
-  return `0px 1px 2.2px rgba(${rgb},${a1}), 0px 1px 1px rgba(${rgb},${a2})`;
+/** Matches Little House's `buildShadows(shadowStrength)` formula. */
+function buildElevation(level: number, strength: number, rgb: string): string {
+  const blur1 = Number((level * 2.2).toFixed(1));
+  const y2 = Math.round(level / 2);
+  const a1 = ((0.04 + level * 0.012) * strength).toFixed(3);
+  const a2 = ((0.03 + level * 0.006) * strength).toFixed(3);
+  return `0px ${level}px ${blur1}px rgba(${rgb},${a1}), 0px ${y2}px ${level}px rgba(${rgb},${a2})`;
 }
 
 /** Projects a skin (with optional scheme and shape overrides) into CSS custom properties. */
@@ -78,7 +80,12 @@ export function skinCssVars(
     "--lh-tooltip-text": neutral[900],
     "--lh-tooltip-border": neutral[200],
     "--lh-shadow-rgb": shadowRgb,
-    "--lh-elevation-1": buildElevation1(skin.shape.shadowStrength, shadowRgb),
+    "--lh-elevation-1": buildElevation(1, skin.shape.shadowStrength, shadowRgb),
+    "--lh-elevation-3": buildElevation(3, skin.shape.shadowStrength, shadowRgb),
+    "--lh-elevation-8": buildElevation(8, skin.shape.shadowStrength, shadowRgb),
+    "--lh-z-popup": "1300",
+    "--lh-z-tooltip": "1500",
+    "--lh-input-border": isDark ? "rgba(255,255,255,0.23)" : "rgba(0,0,0,0.23)",
     "--lh-overlay-faint": isDark ? "rgba(255,255,255,0.02)" : "rgba(0,0,0,0.01)",
     "--lh-overlay-soft": isDark ? "rgba(255,255,255,0.04)" : "rgba(0,0,0,0.02)",
     "--lh-track": isDark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.05)",
