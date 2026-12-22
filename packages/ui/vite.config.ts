@@ -24,6 +24,10 @@ const ENTRIES: Record<string, string> = {
   "components/ModernHelpTooltip/index": resolve(srcDir, "components/ModernHelpTooltip/index.tsx"),
   "components/ModernField/index": resolve(srcDir, "components/ModernField/index.tsx"),
   "components/ModernTextField/index": resolve(srcDir, "components/ModernTextField/index.tsx"),
+  "components/ModernCheckbox/index": resolve(srcDir, "components/ModernCheckbox/index.tsx"),
+  "components/ModernRadio/index": resolve(srcDir, "components/ModernRadio/index.tsx"),
+  "components/ModernRadioGroup/index": resolve(srcDir, "components/ModernRadioGroup/index.tsx"),
+  "components/ModernToggle/index": resolve(srcDir, "components/ModernToggle/index.tsx"),
 };
 
 /**

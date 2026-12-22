@@ -50,6 +50,18 @@
       ],
       "ModernTextField": [
         "./dist/components/ModernTextField/index.d.ts"
+      ],
+      "ModernCheckbox": [
+        "./dist/components/ModernCheckbox/index.d.ts"
+      ],
+      "ModernRadio": [
+        "./dist/components/ModernRadio/index.d.ts"
+      ],
+      "ModernRadioGroup": [
+        "./dist/components/ModernRadioGroup/index.d.ts"
+      ],
+      "ModernToggle": [
+        "./dist/components/ModernToggle/index.d.ts"
       ]
     }
   },
@@ -202,6 +214,46 @@
       "require": {
         "types": "./dist/components/ModernTextField/index.d.cts",
         "default": "./dist/components/ModernTextField/index.cjs"
+      }
+    },
+    "./ModernCheckbox": {
+      "import": {
+        "types": "./dist/components/ModernCheckbox/index.d.ts",
+        "default": "./dist/components/ModernCheckbox/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernCheckbox/index.d.cts",
+        "default": "./dist/components/ModernCheckbox/index.cjs"
+      }
+    },
+    "./ModernRadio": {
+      "import": {
+        "types": "./dist/components/ModernRadio/index.d.ts",
+        "default": "./dist/components/ModernRadio/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernRadio/index.d.cts",
+        "default": "./dist/components/ModernRadio/index.cjs"
+      }
+    },
+    "./ModernRadioGroup": {
+      "import": {
+        "types": "./dist/components/ModernRadioGroup/index.d.ts",
+        "default": "./dist/components/ModernRadioGroup/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernRadioGroup/index.d.cts",
+        "default": "./dist/components/ModernRadioGroup/index.cjs"
+      }
+    },
+    "./ModernToggle": {
+      "import": {
+        "types": "./dist/components/ModernToggle/index.d.ts",
+        "default": "./dist/components/ModernToggle/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernToggle/index.d.cts",
+        "default": "./dist/components/ModernToggle/index.cjs"
       }
     },
     "./styles.css": {

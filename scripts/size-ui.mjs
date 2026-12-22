@@ -24,6 +24,10 @@ const ENTRIES = [
   { name: "ModernHelpTooltip", file: resolve(distDir, "components/ModernHelpTooltip/index.js") },
   { name: "ModernField", file: resolve(distDir, "components/ModernField/index.js") },
   { name: "ModernTextField", file: resolve(distDir, "components/ModernTextField/index.js") },
+  { name: "ModernCheckbox", file: resolve(distDir, "components/ModernCheckbox/index.js") },
+  { name: "ModernRadio", file: resolve(distDir, "components/ModernRadio/index.js") },
+  { name: "ModernRadioGroup", file: resolve(distDir, "components/ModernRadioGroup/index.js") },
+  { name: "ModernToggle", file: resolve(distDir, "components/ModernToggle/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

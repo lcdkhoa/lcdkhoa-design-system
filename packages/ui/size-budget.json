@@ -12,6 +12,10 @@
   "ModernHelpTooltip": 28093,
   "ModernField": 28682,
   "ModernTextField": 32002,
+  "ModernCheckbox": 1212,
+  "ModernRadio": 644,
+  "ModernRadioGroup": 1503,
+  "ModernToggle": 750,
   "SingleIcon(ArrowIcon)": 590,
   "AllIcons": 8333
 }

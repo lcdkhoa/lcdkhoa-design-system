@@ -1,0 +1,112 @@
+.row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  cursor: pointer;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-type-body1-size);
+  line-height: var(--lh-type-body1-leading);
+}
+
+.smallRow {
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-body2-leading);
+}
+
+.disabledRow {
+  color: var(--lh-text-disabled);
+  cursor: not-allowed;
+}
+
+.controlWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-width: 24px;
+  min-height: 24px;
+}
+
+.input {
+  position: relative;
+  box-sizing: border-box;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 2px solid var(--lh-text-secondary);
+  border-radius: 50%;
+  background-color: transparent;
+  cursor: pointer;
+  appearance: none;
+  flex-shrink: 0;
+  transition:
+    background-color 0.14s ease,
+    border-color 0.14s ease;
+}
+
+.small {
+  width: 16px;
+  height: 16px;
+}
+
+.input::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+.input:checked {
+  border-color: var(--lh-tone-primary-fill);
+  background-color: var(--lh-tone-primary-fill);
+}
+
+.input:checked::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: var(--lh-tone-primary-on);
+  transform: translate(-50%, -50%);
+}
+
+.small:checked::after {
+  width: 5px;
+  height: 5px;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.input:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .input {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .input:checked {
+    border-color: Highlight;
+    background-color: Highlight;
+    forced-color-adjust: none;
+  }
+  .input:checked::after {
+    background-color: HighlightText;
+  }
+}

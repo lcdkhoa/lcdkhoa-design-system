@@ -1,0 +1,66 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-subtitle2-size);
+  font-weight: var(--lh-type-subtitle2-weight);
+  line-height: var(--lh-type-subtitle2-leading);
+  color: var(--lh-text-primary);
+}
+
+.labelError {
+  color: var(--lh-tone-error-text);
+}
+
+.asterisk {
+  margin-left: 2px;
+  color: var(--lh-tone-error-text);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.row {
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.description {
+  margin: 0 0 0 32px;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-caption-size);
+  font-weight: 400;
+  line-height: var(--lh-type-caption-leading);
+  color: var(--lh-text-secondary);
+}
+
+.errorInput {
+  border-color: var(--lh-tone-error-fill);
+}
+
+.helperText {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-caption-size);
+  font-weight: var(--lh-type-caption-weight);
+  line-height: var(--lh-type-caption-leading);
+  color: var(--lh-text-secondary);
+}
+
+.helperError {
+  color: var(--lh-tone-error-text);
+}

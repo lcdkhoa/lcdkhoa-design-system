@@ -1,9 +1,12 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { createRef } from "react";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernCheckbox } from "../src/components/ModernCheckbox";
 import { ModernField } from "../src/components/ModernField";
+import { ModernRadioGroup } from "../src/components/ModernRadioGroup";
 import { ModernTextField } from "../src/components/ModernTextField";
+import { ModernToggle } from "../src/components/ModernToggle";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 afterEach(() => {
@@ -257,5 +260,129 @@ describe("ModernTextField", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("ModernCheckbox, ModernRadioGroup and ModernToggle", () => {
+  it("sets indeterminate DOM property and keeps helperText outside <label>", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernCheckbox label="Select all" indeterminate helperText="Some items selected" error />,
+    );
+
+    const checkbox = screen.getByRole("checkbox", { name: "Select all" }) as HTMLInputElement;
+    expect(checkbox.indeterminate).toBe(true);
+    expect(checkbox.getAttribute("aria-invalid")).toBe("true");
+    const helper = screen.getByText("Some items selected");
+    expect(helper.closest("label")).toBeNull();
+    expect(checkbox.getAttribute("aria-describedby")).toBe(helper.id);
+
+    await user.click(checkbox);
+    expect(checkbox.indeterminate).toBe(true);
+  });
+
+  it("supports uncontrolled ModernRadioGroup submit and native form reset", async () => {
+    const user = userEvent.setup();
+    let submitted: string | null = null;
+    render(
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submitted = new FormData(e.currentTarget).get("plan") as string | null;
+        }}
+      >
+        <ModernRadioGroup
+          name="plan"
+          label="Plan"
+          defaultValue="free"
+          required
+          options={[
+            { value: "free", label: "Free" },
+            { value: "pro", label: "Pro" },
+          ]}
+        />
+        <button type="submit">Submit</button>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+
+    const free = screen.getByRole("radio", { name: "Free" }) as HTMLInputElement;
+    const pro = screen.getByRole("radio", { name: "Pro" }) as HTMLInputElement;
+    expect(free.checked).toBe(true);
+    expect(free.required).toBe(true);
+
+    await user.click(pro);
+    await user.click(screen.getByRole("button", { name: "Submit" }));
+    expect(submitted).toBe("pro");
+
+    await user.click(screen.getByRole("button", { name: "Reset" }));
+    expect(free.checked).toBe(true);
+    expect(pro.checked).toBe(false);
+  });
+
+  it("supports controlled ModernRadioGroup and disabled group", async () => {
+    const user = userEvent.setup();
+    function Controlled() {
+      const [val, setVal] = useState("a");
+      return (
+        <ModernRadioGroup
+          label="Choice"
+          value={val}
+          onChange={setVal}
+          options={[
+            { value: "a", label: "Option A" },
+            { value: "b", label: "Option B" },
+          ]}
+        />
+      );
+    }
+    const { rerender } = render(<Controlled />);
+    await user.click(screen.getByRole("radio", { name: "Option B" }));
+    expect((screen.getByRole("radio", { name: "Option B" }) as HTMLInputElement).checked).toBe(
+      true,
+    );
+
+    rerender(
+      <ModernRadioGroup
+        label="Disabled choice"
+        disabled
+        options={[
+          { value: "a", label: "A" },
+          { value: "b", label: "B" },
+        ]}
+      />,
+    );
+    expect((screen.getByRole("radio", { name: "A" }) as HTMLInputElement).disabled).toBe(true);
+    expect((screen.getByRole("radio", { name: "B" }) as HTMLInputElement).disabled).toBe(true);
+  });
+
+  it("ModernToggle exposes switch role, respects disabled, and submits in a native form", async () => {
+    const user = userEvent.setup();
+    let submitted: string | null = null;
+    render(
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submitted = new FormData(e.currentTarget).get("notify") as string | null;
+        }}
+      >
+        <ModernToggle name="notify" label="Email alerts" />
+        <ModernToggle label="Locked" disabled defaultChecked />
+        <button type="submit">Save</button>
+      </form>,
+    );
+
+    const notify = screen.getByRole("switch", { name: "Email alerts" }) as HTMLInputElement;
+    const locked = screen.getByRole("switch", { name: "Locked" }) as HTMLInputElement;
+    expect(notify.checked).toBe(false);
+    expect(locked.checked).toBe(true);
+
+    await user.click(notify);
+    await user.click(locked);
+    expect(notify.checked).toBe(true);
+    expect(locked.checked).toBe(true);
+
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(submitted).toBe("on");
   });
 });
