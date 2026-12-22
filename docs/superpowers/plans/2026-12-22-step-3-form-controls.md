@@ -68,7 +68,7 @@ interface ModernHelpTooltipProps {
 // nội bộ: src/internal/Tooltip.tsx, không export
 ```
 
-- [ ] Nút tròn 24px (`medium` 32px), icon 16 (20); `bare` icon 14, đệm 2px, nền trong suốt. Màu `fill` của tông, nền `fill` 10%, rê chuột 18%; `help` dùng tông info. Con trỏ `default`. Vùng bấm của `bare` tối thiểu 24px bằng phần tử giả.
+- [ ] Nút tròn 24px (`medium` 32px), icon 16 (20); `bare` icon 14, đệm 2px, nền trong suốt. Màu `fill` của tông, nền `fill` 10%, rê chuột 18%; `help` dùng tông info; icon `warning` dùng `text` vì `fill` chỉ đạt 2,0 đến 3,0:1 ở nền sáng. Link trong `title` phải tới được bằng Tab khi khung đang giữ mở. Con trỏ `default`. Vùng bấm của `bare` tối thiểu 24px bằng phần tử giả.
 - [ ] Khung: nền, viền, chữ từ `--lh-tooltip-*`; bo `--lh-radius-sm`; đệm 7px 10px; rộng tối đa 300px; chữ `--lh-text-xs` 500, cao dòng 1.5; bóng `--lh-elevation-3`; có mũi tên. Link trong khung màu `--lh-tone-info-text`, gạch chân.
 - [ ] Mở khi rê chuột (trễ 100ms) và khi focus bằng bàn phím. Bấm hoặc chạm thì mở và giữ mở; chạm ra ngoài hoặc Escape thì đóng. Rê được vào khung để bấm link. Radix mặc định không mở khi chạm, nên phải tự điều khiển `open`.
 - [ ] Không có prop `html`: lib không dùng `dangerouslySetInnerHTML`, `title` nhận node React.
@@ -119,7 +119,7 @@ interface ModernTextFieldProps extends Omit<
 - [ ] Nhãn nổi bằng CSS, không cần JS: đứng trong ô ở (14px, 16px), `small` (14px, 9px); lên (14px, -9px) cỡ 75% khi focus, có chữ, tự điền, hoặc có `startAdornment`. Viền hở đúng chỗ nhãn, nền phía sau vẫn trong suốt. `placeholder` chỉ hiện khi nhãn đã lên. `type` ngày giờ thì nhãn luôn ở trên.
 - [ ] Nhãn `above`: `<label htmlFor>` kiểu `subtitle2`, cách ô 6px; `compact` kiểu `caption` 500 màu phụ. Dấu `*` màu error.
 - [ ] `helperText` kiểu `caption`, lề 3px 14px 0.
-- [ ] `textarea`: cao theo nội dung từ `minRows` tới `maxRows`; có `rows` thì cố định; kéo giãn theo `resize`. Giá trị đổi từ ngoài cũng tính lại chiều cao.
+- [ ] `textarea`: cao theo nội dung từ `minRows` (mặc định 1, như LH) tới `maxRows`; gõ chữ không làm trang hay dialog nhảy; có `rows` thì cố định; kéo giãn theo `resize`. Giá trị đổi từ ngoài cũng tính lại chiều cao.
 - [ ] `password`: nút mắt `ModernIconButton` tên `togglePassword`, có `aria-pressed`. `search`: icon kính lúp; nút xoá khi có chữ và có `onClear`; bấm xoá thì trả focus về ô.
 - [ ] Test: nhãn nối đúng ô ở cả hai kiểu; `aria-describedby` có cả giá trị người gọi; `ref` là thẻ `input`; ẩn hiện mật khẩu giữ nguyên chữ; gửi và reset form gốc.
 - [ ] Commit `feat(ui): ModernField and ModernTextField`.
@@ -163,7 +163,7 @@ interface ModernRadioGroupProps extends Omit<
   disabled?: boolean;
   error?: boolean;
   helperText?: ReactNode;
-  ref?: Ref<HTMLInputElement>; // lựa chọn đang chọn, chưa chọn thì lựa chọn đầu tiên còn bật
+  ref?: Ref<HTMLInputElement>; // lựa chọn theo value/defaultValue nếu còn bật, không thì lựa chọn đầu tiên còn bật
 }
 interface ModernToggleProps extends NativeCheck {
   label?: ReactNode;
@@ -199,7 +199,10 @@ interface ModernSearchBarProps extends Omit<
   expandedWidth?: number; // 240, 320
   ref?: Ref<HTMLInputElement>;
 }
-interface ModernDropzoneProps {
+interface ModernDropzoneProps extends Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "type" | "children"
+> {
   onFiles: (files: File[]) => void;
   onReject?: (files: File[]) => void;
   accept?: string;
@@ -207,13 +210,7 @@ interface ModernDropzoneProps {
   label?: ReactNode;
   hint?: ReactNode;
   busy?: boolean;
-  disabled?: boolean;
-  id?: string;
-  className?: string;
-  style?: CSSProperties;
-  "aria-describedby"?: string;
   ref?: Ref<HTMLButtonElement>;
-  "aria-label"?: string; // khi không có label
 }
 ```
 
@@ -351,6 +348,7 @@ type ModernDateTimePickerProps =
 ## Khác LH có chủ ý
 
 - Công tắc lúc tắt đậm hơn; icon và placeholder của thanh tìm kiếm đậm hơn.
+- Icon trợ giúp `warning` đậm hơn.
 - Ô chọn ngày cùng chiều cao, viền, bo góc với ô nhập chữ; dùng trọn vẹn trên điện thoại.
 - Dropzone lọc file thả vào theo `accept`, `multiple`; trả `File[]` thay cho `FileList`.
 - `ref` của ô nhập là thẻ `input`, thay cho `inputRef`; `select` thành `ModernSelect`; tooltip bỏ `html`.
