@@ -52,6 +52,33 @@ describe("ModernHelpTooltip", () => {
       expect(screen.queryByRole("tooltip")).toBeNull();
     });
   });
+
+  it("closes a pinned tooltip when focus moves to another control with Tab", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <div>
+          <ModernHelpTooltip ariaLabel="First help" title="First tip" />
+          <ModernHelpTooltip ariaLabel="Second help" title="Second tip" />
+        </div>
+      </ModernUIProvider>,
+    );
+
+    const first = screen.getByRole("button", { name: "First help" });
+    const second = screen.getByRole("button", { name: "Second help" });
+
+    await user.tab();
+    expect(document.activeElement).toBe(first);
+    await user.keyboard("{Enter}");
+    expect((await screen.findByRole("tooltip")).textContent).toContain("First tip");
+
+    await user.tab();
+    expect(document.activeElement).toBe(second);
+    await waitFor(() => {
+      const tips = screen.queryAllByRole("tooltip");
+      expect(tips.some((el) => el.textContent?.includes("First tip"))).toBe(false);
+    });
+  });
 });
 
 describe("Copy and Share tooltips", () => {

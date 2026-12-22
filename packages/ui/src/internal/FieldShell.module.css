@@ -98,6 +98,7 @@
   margin: 0;
   padding: 16.5px 14px;
   border: 0;
+  border-radius: var(--lh-input-radius);
   outline: 0;
   background: transparent;
   color: inherit;
@@ -105,19 +106,31 @@
   line-height: 1.4375;
 }
 
+.root input {
+  height: calc(1.4375em + 33px);
+}
+
 .small input,
 .small textarea {
   padding: 8.5px 14px;
 }
 
+.small input {
+  height: calc(1.4375em + 17px);
+}
+
 .hasStart input,
 .hasStart textarea {
   padding-left: 0;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
 }
 
 .hasEnd input,
 .hasEnd textarea {
   padding-right: 0;
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
 }
 
 .startAdornment {

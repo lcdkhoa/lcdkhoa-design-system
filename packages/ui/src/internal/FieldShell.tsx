@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { hasContent } from "./hasContent";
 import styles from "./FieldShell.module.css";
 
 export interface FieldShellProps {
@@ -41,9 +42,9 @@ export function FieldShell({
   endAdornment,
   children,
 }: FieldShellProps) {
-  const showFloatingLabel = labelFloating && label != null && label !== "";
-  const hasStart = startAdornment != null;
-  const hasEnd = endAdornment != null;
+  const showFloatingLabel = labelFloating && hasContent(label);
+  const hasStart = hasContent(startAdornment);
+  const hasEnd = hasContent(endAdornment);
 
   const classes = [
     styles.root,

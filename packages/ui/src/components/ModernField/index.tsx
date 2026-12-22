@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, type HTMLAttributes, type ReactNode } from "react";
+import { hasContent } from "../../internal/hasContent";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernHelpTooltip } from "../ModernHelpTooltip";
 import styles from "./ModernField.module.css";
@@ -25,17 +26,21 @@ export function ModernField({
   children,
   className,
   style,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
   ...rest
 }: ModernFieldProps) {
   const { messages } = useModernUI();
   const generatedId = useId();
   const groupId = id ?? generatedId;
-  const hasLabel = label != null && label !== "";
-  const hasHelper = helperText != null && helperText !== "";
+  const hasLabel = hasContent(label);
+  const hasHint = hasContent(hint);
+  const hasHelper = hasContent(helperText);
   const labelId = hasLabel ? `${groupId}-label` : undefined;
   const helperId = hasHelper ? `${groupId}-helper-text` : undefined;
 
+  const groupLabelledBy = ariaLabelledBy ?? labelId;
   const describedBy = [ariaDescribedBy, helperId].filter(Boolean).join(" ") || undefined;
 
   const rootClasses = [styles.root, className ?? ""].filter(Boolean).join(" ");
@@ -56,7 +61,7 @@ export function ModernField({
               </span>
             ) : null}
           </span>
-          {hint ? (
+          {hasHint ? (
             <ModernHelpTooltip
               title={hint}
               variant="info"
@@ -70,7 +75,13 @@ export function ModernField({
           ) : null}
         </div>
       ) : null}
-      <div id={groupId} role="group" aria-labelledby={labelId} aria-describedby={describedBy}>
+      <div
+        id={groupId}
+        role="group"
+        aria-label={ariaLabel}
+        aria-labelledby={groupLabelledBy}
+        aria-describedby={describedBy}
+      >
         {children}
       </div>
       {hasHelper ? (

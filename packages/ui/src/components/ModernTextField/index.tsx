@@ -5,6 +5,7 @@ import {
   useEffect,
   useId,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type ChangeEvent,
@@ -19,6 +20,8 @@ import EyeOffIcon from "../../icons/EyeOffIcon";
 import SearchIcon from "../../icons/SearchIcon";
 import XIcon from "../../icons/XIcon";
 import { FieldShell } from "../../internal/FieldShell";
+import { hasContent } from "../../internal/hasContent";
+import { mergeRefs } from "../../internal/mergeRefs";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernHelpTooltip } from "../ModernHelpTooltip";
 import { ModernIconButton } from "../ModernIconButton";
@@ -54,14 +57,6 @@ export interface ModernTextFieldProps extends Omit<
 }
 
 const ALWAYS_FLOATED_TYPES = new Set(["date", "time", "datetime-local", "month", "week"]);
-
-function assignRef<T>(ref: Ref<T> | undefined, node: T | null) {
-  if (typeof ref === "function") {
-    ref(node);
-  } else if (ref && "current" in ref) {
-    (ref as { current: T | null }).current = node;
-  }
-}
 
 export function ModernTextField({
   kind = "text",
@@ -108,18 +103,14 @@ export function ModernTextField({
     () => defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0,
   );
 
-  const setMergedRef = useCallback(
-    (node: HTMLInputElement | HTMLTextAreaElement | null) => {
-      controlRef.current = node;
-      assignRef(ref, node);
-    },
-    [ref],
-  );
+  const mergedRef = useMemo(() => mergeRefs(controlRef, ref), [ref]);
 
-  const hasLabel = label != null && label !== "";
+  const hasLabel = hasContent(label);
+  const hasHint = hasContent(hint);
+  const hasHeaderAction = hasContent(headerAction);
   const isAbove = hasLabel && labelPlacement === "above";
   const isFloating = hasLabel && labelPlacement === "floating";
-  const hasHelper = helperText != null && helperText !== "";
+  const hasHelper = hasContent(helperText);
   const helperId = hasHelper ? `${fieldId}-helper-text` : undefined;
   const describedBy = [ariaDescribedBy, helperId].filter(Boolean).join(" ") || undefined;
   const resolvedInvalid = error ? true : ariaInvalid;
@@ -149,22 +140,54 @@ export function ModernTextField({
     syncTextareaHeight();
   }, [syncTextareaHeight, value]);
 
-  // Keep uncontrolled search clear button synced on native form reset.
+  // Recalculate textarea height on width change (incl. mounted hidden -> shown) without loops.
   useEffect(() => {
-    if (kind !== "search" || isControlled) return;
+    if (kind !== "textarea" || rows !== undefined) return;
+    const el = controlRef.current;
+    if (!(el instanceof HTMLTextAreaElement) || typeof ResizeObserver === "undefined") return;
+
+    let lastWidth = el.getBoundingClientRect().width;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[0];
+      if (!entry) return;
+      const nextWidth = entry.contentRect.width;
+      if (nextWidth !== lastWidth) {
+        lastWidth = nextWidth;
+        syncTextareaHeight();
+      }
+    });
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+    };
+  }, [kind, rows, syncTextareaHeight]);
+
+  // Keep uncontrolled search clear button and auto-growing textarea synced on native form reset.
+  useEffect(() => {
     const el = controlRef.current;
     const form = el?.form;
     if (!form) return;
+    if (!(kind === "search" && !isControlled) && !(kind === "textarea" && rows === undefined)) {
+      return;
+    }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
     const handleReset = () => {
-      setUncontrolledHasValue(
-        defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0,
-      );
+      if (kind === "search" && !isControlled) {
+        setUncontrolledHasValue(
+          defaultValue !== undefined && defaultValue !== null && String(defaultValue).length > 0,
+        );
+      }
+      if (kind === "textarea" && rows === undefined) {
+        timer = setTimeout(syncTextareaHeight, 0);
+      }
     };
     form.addEventListener("reset", handleReset);
     return () => {
       form.removeEventListener("reset", handleReset);
+      if (timer !== undefined) clearTimeout(timer);
     };
-  }, [kind, isControlled, defaultValue]);
+  }, [kind, isControlled, defaultValue, rows, syncTextareaHeight]);
 
   const handleChange = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (!isControlled && kind === "search") {
@@ -177,7 +200,9 @@ export function ModernTextField({
   const handleClearSearch = () => {
     const el = controlRef.current;
     if (!isControlled && el instanceof HTMLInputElement) {
-      el.value = "";
+      const descriptor = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value");
+      descriptor?.set?.call(el, "");
+      el.dispatchEvent(new Event("input", { bubbles: true }));
       setUncontrolledHasValue(false);
     }
     onClear?.();
@@ -190,10 +215,13 @@ export function ModernTextField({
       : String(value ?? "").length > 0
     : uncontrolledHasValue;
 
-  const resolvedStart =
-    startAdornment ?? (kind === "search" ? <SearchIcon size={20} /> : undefined);
+  const resolvedStart = hasContent(startAdornment) ? (
+    startAdornment
+  ) : kind === "search" ? (
+    <SearchIcon size={20} />
+  ) : undefined;
 
-  let resolvedEnd: ReactNode = endAdornment;
+  let resolvedEnd: ReactNode = hasContent(endAdornment) ? endAdornment : undefined;
   if (kind === "password") {
     resolvedEnd = (
       <ModernIconButton
@@ -230,7 +258,7 @@ export function ModernTextField({
   const rootClasses = [styles.root, fullWidth ? styles.fullWidth : "", className ?? ""]
     .filter(Boolean)
     .join(" ");
-  const aboveRowClasses = [styles.aboveRow, headerAction ? styles.aboveRowWithAction : ""]
+  const aboveRowClasses = [styles.aboveRow, hasHeaderAction ? styles.aboveRowWithAction : ""]
     .filter(Boolean)
     .join(" ");
   const aboveLabelClasses = [
@@ -257,7 +285,7 @@ export function ModernTextField({
                 </span>
               ) : null}
             </label>
-            {hint ? (
+            {hasHint ? (
               <ModernHelpTooltip
                 title={hint}
                 variant="info"
@@ -270,7 +298,7 @@ export function ModernTextField({
               />
             ) : null}
           </div>
-          {headerAction}
+          {hasHeaderAction ? headerAction : null}
         </div>
       ) : null}
 
@@ -291,7 +319,7 @@ export function ModernTextField({
         {kind === "textarea" ? (
           <textarea
             {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
-            ref={setMergedRef}
+            ref={mergedRef}
             id={fieldId}
             required={required}
             disabled={disabled}
@@ -307,7 +335,7 @@ export function ModernTextField({
         ) : (
           <input
             {...rest}
-            ref={setMergedRef}
+            ref={mergedRef}
             id={fieldId}
             type={resolvedType}
             required={required}

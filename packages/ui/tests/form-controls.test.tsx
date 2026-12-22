@@ -36,6 +36,30 @@ describe("ModernField", () => {
     const hintBtn = screen.getByRole("button", { name: "More information about Topics" });
     expect(hintBtn.closest("label")).toBeNull();
   });
+
+  it("forwards caller aria-label and aria-labelledby onto the group element", () => {
+    const { container } = render(
+      <ModernUIProvider locale="en">
+        <div>
+          <span id="ext-label">External</span>
+          <ModernField id="by-label" aria-label="Custom group" helperText={false}>
+            <span>Child</span>
+          </ModernField>
+          <ModernField id="by-ref" aria-labelledby="ext-label" helperText={true}>
+            <span>Child</span>
+          </ModernField>
+        </div>
+      </ModernUIProvider>,
+    );
+
+    const g1 = screen.getByRole("group", { name: "Custom group" });
+    expect(g1.id).toBe("by-label");
+    expect(g1.getAttribute("aria-describedby")).toBeNull();
+    const g2 = screen.getByRole("group", { name: "External" });
+    expect(g2.id).toBe("by-ref");
+    expect(g2.getAttribute("aria-describedby")).toBeNull();
+    expect(container.querySelectorAll("p").length).toBe(0);
+  });
 });
 
 describe("ModernTextField", () => {
@@ -150,5 +174,88 @@ describe("ModernTextField", () => {
 
     await user.click(screen.getByRole("button", { name: "Reset" }));
     expect(input.value).toBe("Initial");
+  });
+
+  it("ignores boolean ReactNode props for helperText and startAdornment", () => {
+    const { container } = render(
+      <ModernUIProvider locale="en">
+        <div>
+          <ModernTextField
+            id="bool-false"
+            label="False test"
+            helperText={false}
+            startAdornment={false}
+          />
+          <ModernTextField
+            id="bool-true"
+            label="True test"
+            helperText={true}
+            startAdornment={true}
+          />
+        </div>
+      </ModernUIProvider>,
+    );
+
+    const falseInput = screen.getByLabelText("False test");
+    const trueInput = screen.getByLabelText("True test");
+    expect(falseInput.getAttribute("aria-describedby")).toBeNull();
+    expect(trueInput.getAttribute("aria-describedby")).toBeNull();
+    expect(container.querySelectorAll("p").length).toBe(0);
+    expect(container.querySelectorAll('[data-has-start="true"]').length).toBe(0);
+  });
+
+  it("uncontrolled search clear dispatches bubbling input event so onChange fires", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const onClear = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernTextField
+          kind="search"
+          label="Filter"
+          defaultValue="physics"
+          onChange={onChange}
+          onClear={onClear}
+        />
+      </ModernUIProvider>,
+    );
+
+    const input = screen.getByLabelText("Filter") as HTMLInputElement;
+    await user.click(screen.getByRole("button", { name: "Clear search" }));
+
+    expect(input.value).toBe("");
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(input);
+  });
+
+  it("invokes React 19 callback ref cleanup on unmount", () => {
+    const cleanupFn = vi.fn();
+    const refCb = vi.fn(() => cleanupFn);
+    const { unmount } = render(<ModernTextField ref={refCb} label="Cleanup ref" />);
+    expect(refCb).toHaveBeenCalledWith(expect.any(HTMLInputElement));
+    unmount();
+    expect(cleanupFn).toHaveBeenCalledTimes(1);
+  });
+
+  it("recalculates auto-growing textarea height after native form reset", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(
+        <form>
+          <ModernTextField kind="textarea" label="Notes" defaultValue="line 1" minRows={2} />
+          <button type="reset">Reset</button>
+        </form>,
+      );
+
+      const textarea = screen.getByLabelText("Notes") as HTMLTextAreaElement;
+      textarea.style.height = "200px";
+      const form = container.querySelector("form")!;
+      form.reset();
+      await vi.runAllTimersAsync();
+      expect(textarea.style.height).not.toBe("200px");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -159,11 +159,15 @@ export function Tooltip({
               keepOnClickRef.current = false;
             }
           }}
-          onBlur={() => {
-            if (!pinnedRef.current) {
-              keepOnClickRef.current = false;
-              setOpen(false);
+          onBlur={(event) => {
+            const nextFocus = event.relatedTarget as Node | null;
+            if (
+              nextFocus &&
+              (contentRef.current?.contains(nextFocus) || triggerRef.current?.contains(nextFocus))
+            ) {
+              return;
             }
+            closeTooltip();
           }}
         >
           {children}
@@ -176,6 +180,16 @@ export function Tooltip({
             collisionPadding={8}
             className={styles.content}
             onEscapeKeyDown={closeTooltip}
+            onBlur={(event) => {
+              const nextFocus = event.relatedTarget as Node | null;
+              if (
+                nextFocus &&
+                (contentRef.current?.contains(nextFocus) || triggerRef.current?.contains(nextFocus))
+              ) {
+                return;
+              }
+              closeTooltip();
+            }}
             onPointerDownOutside={(event) => {
               if (pinnedRef.current) {
                 const target = event.target as Node | null;
