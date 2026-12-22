@@ -12,6 +12,7 @@
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
     "packages/*/stories/**/*.tsx",
-    "packages/*/src/**/*.ts"
+    "packages/*/src/**/*.ts",
+    "packages/*/src/**/*.tsx"
   ]
 }

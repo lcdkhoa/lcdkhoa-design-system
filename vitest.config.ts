@@ -2,7 +2,21 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   test: {
-    environment: "node",
-    include: ["packages/*/tests/**/*.test.ts"],
+    projects: [
+      {
+        test: {
+          name: "design-tokens",
+          environment: "node",
+          include: ["packages/design-tokens/tests/**/*.test.ts"],
+        },
+      },
+      {
+        test: {
+          name: "ui",
+          environment: "jsdom",
+          include: ["packages/ui/tests/**/*.test.{ts,tsx}"],
+        },
+      },
+    ],
   },
 });

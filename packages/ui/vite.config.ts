@@ -1,0 +1,109 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
+import { transformCssModule } from "./scripts/css-modules";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const srcDir = resolve(here, "src");
+
+// Add a single line here when adding a new component or subpath entry.
+const ENTRIES: Record<string, string> = {
+  index: resolve(srcDir, "index.ts"),
+};
+
+/**
+ * Replaces `*.module.css` imports with deterministic `lcd-<Component>-<class>`
+ * maps so built JS never imports CSS files and class names match `styles.css`.
+ */
+function deterministicCssModulesPlugin(): Plugin {
+  const prefix = "\0lcd-css-module:";
+  return {
+    name: "lcd-deterministic-css-modules",
+    enforce: "pre",
+    resolveId(source, importer) {
+      if (source.endsWith(".module.css") && importer) {
+        return prefix + resolve(dirname(importer), source);
+      }
+      return null;
+    },
+    load(id) {
+      if (!id.startsWith(prefix)) return null;
+      const realPath = id.slice(prefix.length);
+      const raw = readFileSync(realPath, "utf8");
+      const { classes } = transformCssModule(raw, realPath);
+      return `export default ${JSON.stringify(classes)};\n`;
+    },
+  };
+}
+
+/**
+ * Preserves top-level `"use client"` directive strictly on the exact output
+ * modules whose source file began with `"use client"`.
+ */
+function preserveUseClientPlugin(): Plugin {
+  const clientFiles = new Set<string>();
+  return {
+    name: "lcd-preserve-use-client",
+    enforce: "pre",
+    transform(code, id) {
+      if (/^\s*["']use client["'];?/.test(code)) {
+        clientFiles.add(id);
+      }
+      return null;
+    },
+    generateBundle(_options, bundle) {
+      for (const chunk of Object.values(bundle)) {
+        if (chunk.type !== "chunk") continue;
+        const facade = chunk.facadeModuleId;
+        if (facade && clientFiles.has(facade)) {
+          if (!/^\s*["']use client["'];?/.test(chunk.code)) {
+            chunk.code = `"use client";\n${chunk.code}`;
+          }
+        }
+      }
+    },
+  };
+}
+
+const activeEntries = Object.fromEntries(
+  Object.entries(ENTRIES).filter(([, file]) => existsSync(file)),
+);
+
+export default defineConfig({
+  plugins: [deterministicCssModulesPlugin(), preserveUseClientPlugin()],
+  build: {
+    outDir: "dist",
+    emptyOutDir: false,
+    minify: false,
+    sourcemap: false,
+    lib: {
+      entry: activeEntries,
+    },
+    rolldownOptions: {
+      external: (id) => {
+        if (id === "react" || id.startsWith("react/")) return true;
+        if (id === "react-dom" || id.startsWith("react-dom/")) return true;
+        if (id === "@lcdkhoa/design-tokens" || id.startsWith("@lcdkhoa/design-tokens/")) {
+          return true;
+        }
+        if (id.startsWith("@radix-ui/")) return true;
+        return false;
+      },
+      output: [
+        {
+          format: "es",
+          preserveModules: true,
+          preserveModulesRoot: "src",
+          entryFileNames: "[name].js",
+        },
+        {
+          format: "cjs",
+          preserveModules: true,
+          preserveModulesRoot: "src",
+          entryFileNames: "[name].cjs",
+        },
+      ],
+    },
+  },
+});
