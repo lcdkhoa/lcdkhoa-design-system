@@ -7,6 +7,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "ModernUIProvider": [
+        "./dist/provider/ModernUIProvider.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -16,6 +23,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./ModernUIProvider": {
+      "import": {
+        "types": "./dist/provider/ModernUIProvider.d.ts",
+        "default": "./dist/provider/ModernUIProvider.js"
+      },
+      "require": {
+        "types": "./dist/provider/ModernUIProvider.d.cts",
+        "default": "./dist/provider/ModernUIProvider.cjs"
       }
     },
     "./styles.css": {

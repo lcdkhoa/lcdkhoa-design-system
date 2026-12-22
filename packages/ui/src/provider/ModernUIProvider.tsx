@@ -1,0 +1,78 @@
+"use client";
+
+import {
+  createContext,
+  useContext,
+  useMemo,
+  type AnchorHTMLAttributes,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+} from "react";
+import {
+  DEFAULT_MESSAGES,
+  resolveLocale,
+  type ModernLocale,
+  type ModernMessages,
+} from "./messages";
+
+export type { ModernLocale, ModernMessages };
+
+export type ModernLinkComponent = ComponentType<
+  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; ref?: Ref<HTMLAnchorElement> }
+>;
+
+export interface ModernUIProviderProps {
+  locale?: ModernLocale;
+  messages?: Partial<ModernMessages>;
+  LinkComponent?: ModernLinkComponent;
+  children: ReactNode;
+}
+
+interface ModernUIContextValue {
+  locale: ModernLocale;
+  messages: ModernMessages;
+  LinkComponent: ModernLinkComponent | "a";
+}
+
+const DEFAULT_CONTEXT: ModernUIContextValue = {
+  locale: "vi",
+  messages: DEFAULT_MESSAGES.vi,
+  LinkComponent: "a",
+};
+
+const ModernUIContext = createContext<ModernUIContextValue>(DEFAULT_CONTEXT);
+
+export function ModernUIProvider({
+  locale,
+  messages,
+  LinkComponent,
+  children,
+}: ModernUIProviderProps) {
+  const parent = useContext(ModernUIContext);
+
+  const value = useMemo<ModernUIContextValue>(() => {
+    const resolvedLocale = locale !== undefined ? resolveLocale(locale) : parent.locale;
+    const baseMessages =
+      locale !== undefined && resolvedLocale !== parent.locale
+        ? DEFAULT_MESSAGES[resolvedLocale]
+        : parent.messages;
+
+    const mergedMessages = messages ? { ...baseMessages, ...messages } : baseMessages;
+
+    return {
+      locale: resolvedLocale,
+      messages: mergedMessages,
+      LinkComponent: LinkComponent ?? parent.LinkComponent,
+    };
+  }, [locale, messages, LinkComponent, parent]);
+
+  return <ModernUIContext.Provider value={value}>{children}</ModernUIContext.Provider>;
+}
+
+/**
+ * Internal hook for `@lcdkhoa/ui` components. Not exported from the package.
+ */
+export function useModernUI(): ModernUIContextValue {
+  return useContext(ModernUIContext);
+}

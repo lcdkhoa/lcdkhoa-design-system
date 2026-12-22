@@ -10,6 +10,7 @@ const srcDir = resolve(here, "src");
 // Add a single line here when adding a new component or subpath entry.
 const ENTRIES: Record<string, string> = {
   index: resolve(srcDir, "index.ts"),
+  "provider/ModernUIProvider": resolve(srcDir, "provider/ModernUIProvider.tsx"),
 };
 
 /**

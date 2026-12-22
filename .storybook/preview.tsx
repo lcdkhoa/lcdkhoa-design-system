@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import type { Preview } from "@storybook/react-vite";
 import { SKIN_IDS } from "../packages/design-tokens/src/skins/index";
+import { ModernUIProvider } from "../packages/ui/src/provider/ModernUIProvider";
 import "../packages/design-tokens/dist/css/all.css";
 import "./fonts.css";
 
@@ -55,7 +56,7 @@ const preview: Preview = {
     (Story, context) => {
       const skin = String(context.globals.skin ?? "nha-nho");
       const scheme = String(context.globals.scheme ?? "light");
-      const locale = String(context.globals.locale ?? "vi");
+      const locale = (context.globals.locale === "en" ? "en" : "vi") as "vi" | "en";
 
       useEffect(() => {
         const root = document.documentElement;
@@ -65,17 +66,19 @@ const preview: Preview = {
       }, [skin, scheme, locale]);
 
       return (
-        <main
-          style={{
-            minHeight: "100vh",
-            padding: "var(--lh-page-pad)",
-            background: "var(--lh-surface-page)",
-            color: "var(--lh-text-primary)",
-            fontFamily: "var(--font-body)",
-          }}
-        >
-          <Story />
-        </main>
+        <ModernUIProvider locale={locale}>
+          <main
+            style={{
+              minHeight: "100vh",
+              padding: "var(--lh-page-pad)",
+              background: "var(--lh-surface-page)",
+              color: "var(--lh-text-primary)",
+              fontFamily: "var(--font-body)",
+            }}
+          >
+            <Story />
+          </main>
+        </ModernUIProvider>
       );
     },
   ],
