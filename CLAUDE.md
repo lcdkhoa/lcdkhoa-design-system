@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse-project` (LH, "Nhà Nhỏ" look, light only) and `mayguy_onethreefive_nextgen_nextjs` (MG, "Ink & Mist" look, light and dark). Components are named `Modern*`.
 
-> **Status:** `packages/design-tokens` exists (skins, CSS variables, Tailwind preset); `packages/ui` does not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
+> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, chip, badge, alert, empty state, save status, copy, share) exist. Form controls, overlays and data components do not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
 
 ## Commands
 
@@ -13,7 +13,8 @@ npm ci --ignore-scripts   # install; no workspace package has an install script
 npm run check             # typecheck, lint, format:check, test
 npm run build             # dist/ of every package, including dist/css
 npm run check:package     # publint + attw (needs build)
-npm run smoke             # packs the tarball and installs it in a temp folder (needs build)
+npm run smoke             # installs the packed tarballs in temp apps, one of them Next.js (needs build)
+npm run size              # gzip size of each component against packages/ui/size-budget.json (needs build)
 npm run storybook         # port 6006 (needs build: it loads dist/css/all.css)
 npm run build-storybook
 npx vitest run packages/design-tokens/tests/skins.test.ts   # one test file
@@ -28,6 +29,14 @@ CI runs every gate above (all but the Storybook dev server) on every pull reques
 - Colour roles per tone (`--lh-tone-<tone>-*`): `fill` background, `on` text on it, `fill-hover`, `soft` tint, `text` coloured text on a surface or on `soft`. Never use `fill` as a text colour.
 - `tests/fixtures/littlehouse-css-vars.json` holds Little House's values. If a change makes it fail, the change is wrong unless the owner asked for a new look.
 - `KNOWN_LOW` in `contrast-matrix.test.ts` lists low-contrast pairs inherited from Little House. Do not add to it.
+
+## Components (`packages/ui`)
+
+- One folder per component: `src/components/Modern<Name>/{index.tsx, Modern<Name>.module.css, Modern<Name>.stories.tsx}`. A new one also needs an export in `src/index.ts`, a subpath in `package.json`, an entry in the root `check:package` script and a size budget.
+- Anything clickable renders through `src/internal/ActionElement.tsx`, which handles button, link, `asChild`, disabled and loading. Do not write that logic again.
+- `dist/styles.css` puts a component after the ones it imports, so its overrides win. Storybook uses import order instead, so check overrides on the built file.
+- Class names are fixed (`lcd-<Component>-<class>`) but are not public API; apps style through `className` and tokens.
+- Default strings live in `src/provider` in `vi` and `en`.
 
 ## Agent files
 
