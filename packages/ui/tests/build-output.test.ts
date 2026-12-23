@@ -120,6 +120,8 @@ const MUST_BE_CLIENT = [
   "components/ModernBreadcrumb/index.cjs",
   "components/ModernLazyBoundary/index.js",
   "components/ModernLazyBoundary/index.cjs",
+  "components/ModernTabs/index.js",
+  "components/ModernTabs/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

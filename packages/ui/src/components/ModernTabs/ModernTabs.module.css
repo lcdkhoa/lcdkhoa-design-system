@@ -1,0 +1,148 @@
+.root {
+  display: block;
+}
+
+.barOnly {
+  display: contents;
+}
+
+.list {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 4px;
+  border: 1px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-sm);
+  background-color: var(--lh-state-hover);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.list::-webkit-scrollbar {
+  display: none;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.tab {
+  appearance: none;
+  margin: 0;
+  border: 0;
+  border-radius: var(--lh-radius-xs);
+  background-color: transparent;
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  text-align: center;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.fullWidth .tab {
+  flex: 1 0 0;
+  min-width: max-content;
+}
+
+.small {
+  font-size: var(--lh-text-md);
+  padding: 8px 16px;
+  min-height: 34px;
+}
+
+.medium {
+  font-size: var(--lh-text-base);
+  padding: 10px 20px;
+  min-height: 40px;
+}
+
+@media (max-width: 599.95px) {
+  .small {
+    font-size: var(--lh-text-sm);
+    padding: 6px 10px;
+    min-height: 29px;
+  }
+
+  .medium {
+    font-size: var(--lh-text-md);
+    padding: 8px 14px;
+    min-height: 34px;
+  }
+}
+
+.tab:hover:not([data-state="active"]):not(:disabled) {
+  background-color: var(--lh-state-selected);
+}
+
+.tab[data-state="active"] {
+  color: var(--lh-tone-primary-text);
+  background-color: var(--lh-surface-card);
+  box-shadow: var(--lh-elevation-1);
+}
+
+.tab:disabled {
+  color: var(--lh-text-disabled);
+  cursor: default;
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: -2px;
+}
+
+.inner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  margin-right: 6px;
+}
+
+.icon svg {
+  display: block;
+  font-size: var(--lh-text-xl);
+}
+
+.label {
+  display: inline-block;
+}
+
+.panel {
+  display: block;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tab {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .tab[data-state="active"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    border: 1px solid Highlight;
+  }
+}
