@@ -4,9 +4,9 @@ import { Fragment, useMemo, useState, type CSSProperties } from "react";
 import CheckIcon from "../../icons/CheckIcon";
 import FilterIcon from "../../icons/FilterIcon";
 import RestoreIcon from "../../icons/RestoreIcon";
+import { PopoverShell } from "../../internal/PopoverShell";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernButton } from "../ModernButton";
-import { ModernPopover } from "../ModernPopover";
 import { FilterChipGroup } from "./FilterChipGroup";
 import { FilterDateGroup } from "./FilterDateGroup";
 import {
@@ -128,9 +128,11 @@ export function ModernFilter({ config, value, onApply, className, style }: Moder
   const triggerAriaLabel = activeCount > 0 ? `${msg.button} ${activeCount}` : msg.button;
 
   return (
-    <ModernPopover
+    <PopoverShell
       open={open}
       onOpenChange={setOpen}
+      modal
+      focusPanel
       aria-label={msg.button}
       className={styles.popover}
       trigger={
@@ -155,6 +157,6 @@ export function ModernFilter({ config, value, onApply, className, style }: Moder
         onApply={onApply}
         onClose={() => setOpen(false)}
       />
-    </ModernPopover>
+    </PopoverShell>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import * as TabsPrimitive from "@radix-ui/react-tabs";
-import { useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, type CSSProperties, type ReactNode } from "react";
 import { hasContent } from "../../internal/hasContent";
 import styles from "./ModernTabs.module.css";
 
@@ -42,14 +42,6 @@ export function ModernTabs<T extends string | number>({
   const baseId = useId();
   const listRef = useRef<HTMLDivElement | null>(null);
   const hasPanel = hasContent(children);
-
-  const valueMap = useMemo(() => {
-    const map = new Map<string, T>();
-    for (const item of items) {
-      map.set(encodeTabValue(item.value), item.value);
-    }
-    return map;
-  }, [items]);
 
   const encodedSelected = encodeTabValue(value);
   const selectedIndex = items.findIndex((item) => encodeTabValue(item.value) === encodedSelected);
@@ -99,6 +91,14 @@ export function ModernTabs<T extends string | number>({
             id={tabId}
             aria-controls={hasPanel && isSelected ? panelId : undefined}
             className={`${styles.tab} ${triggerSizeClass}`}
+            onClick={() => {
+              // Select on native click (mouse, touch, Enter, Space) rather than
+              // Radix's onMouseDown/onKeyDown so dialogs opened by onChange do
+              // not receive the trailing click and element.click() works.
+              if (!item.disabled && item.value !== value) {
+                onChange(item.value);
+              }
+            }}
           >
             {item.icon ? (
               <span className={styles.inner}>
@@ -120,11 +120,8 @@ export function ModernTabs<T extends string | number>({
     <TabsPrimitive.Root
       value={hasMatch ? encodedSelected : ""}
       activationMode="manual"
-      onValueChange={(nextEncoded) => {
-        const nextValue = valueMap.get(nextEncoded);
-        if (nextValue !== undefined && nextValue !== value) {
-          onChange(nextValue);
-        }
+      onValueChange={() => {
+        // Selection is driven exclusively by the trigger's native onClick above.
       }}
       className={hasPanel ? styles.root : styles.barOnly}
     >

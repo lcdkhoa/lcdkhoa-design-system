@@ -127,7 +127,8 @@ export function ModernTable<T>({
 
   useScrollableTabStop(frameRef, { axis: maxHeight !== undefined ? "both" : "x" });
 
-  const resolvedTotal = total ?? data.length;
+  const rows = data ?? [];
+  const resolvedTotal = total ?? rows.length;
   const showPager = paginated && basePath != null && resolvedTotal > 0;
   const colSpan = Math.max(1, columns.length);
 
@@ -191,15 +192,15 @@ export function ModernTable<T>({
                   </tr>
                 );
               })
-            ) : data.length === 0 ? (
+            ) : rows.length === 0 ? (
               <tr>
                 <td colSpan={colSpan} className={`${styles.td} ${styles.lastTd}`}>
                   <div className={styles.empty}>{emptyMessage ?? messages.noData}</div>
                 </td>
               </tr>
             ) : (
-              data.map((row, rowIdx) => {
-                const isLast = rowIdx === data.length - 1;
+              rows.map((row, rowIdx) => {
+                const isLast = rowIdx === rows.length - 1;
                 return (
                   <tr
                     key={getRowKey(row, rowKey)}

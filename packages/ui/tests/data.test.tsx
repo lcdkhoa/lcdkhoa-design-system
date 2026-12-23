@@ -81,6 +81,29 @@ describe("ModernTabs", () => {
     await user.keyboard("{Enter}");
     expect(onChange).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith(3);
+
+    await user.keyboard(" ");
+    expect(onChange).toHaveBeenCalledTimes(2);
+    expect(onChange).toHaveBeenLastCalledWith(3);
+  });
+
+  it("calls onChange once when element.click() is called on an inactive tab", () => {
+    const onChange = vi.fn();
+    render(
+      <ModernTabs
+        aria-label="Mục"
+        value="a"
+        onChange={onChange}
+        items={[
+          { value: "a", label: "A" },
+          { value: "b", label: "B" },
+        ]}
+      />,
+    );
+
+    screen.getByRole("tab", { name: "B" }).click();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("b");
   });
 
   it("omits aria-controls without children and links only the selected tab with children", () => {
@@ -194,6 +217,13 @@ describe("ModernPagination", () => {
 
     const page3 = screen.getByRole("link", { name: "Tới trang 3" });
     expect(page3.getAttribute("href")).toBe("/students?q=an&page=3&pageSize=20");
+  });
+
+  it("uses href='?' for page 1 when basePath and params are empty", () => {
+    render(<ModernPagination page={2} pageSize={10} total={30} />);
+
+    const page1 = screen.getByRole("link", { name: "Tới trang 1" });
+    expect(page1.getAttribute("href")).toBe("?");
   });
 
   it("omits pageSize when it equals defaultPageSize and shows unknown pageSize", () => {
@@ -409,5 +439,29 @@ describe("ModernFilter", () => {
 
     expect(algebraChip.getAttribute("aria-pressed")).toBe("false");
     expect(document.activeElement).toBe(algebraChip);
+  });
+
+  it("focuses the popup dialog itself on open", async () => {
+    const user = userEvent.setup();
+    render(<ModernFilter config={config} value={{}} onApply={() => {}} />);
+
+    await user.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    const dialog = screen.getByRole("dialog", { name: "Bộ lọc" });
+    expect(document.activeElement).toBe(dialog);
+  });
+
+  it("lets '7 ngày qua' be chosen from the first field when value is ['yesterday']", async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    render(<ModernFilter config={config} value={{ updatedAt: ["yesterday"] }} onApply={onApply} />);
+
+    await user.click(screen.getByRole("button", { name: "Bộ lọc 1" }));
+    await user.click(screen.getByRole("button", { name: /Từ ngày/ }));
+    const preset7 = screen.getByRole("button", { name: "7 ngày qua" });
+    expect(preset7.hasAttribute("disabled")).toBe(false);
+    await user.click(preset7);
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+
+    expect(onApply).toHaveBeenCalledWith({ updatedAt: ["7days"] });
   });
 });

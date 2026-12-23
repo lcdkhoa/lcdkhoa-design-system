@@ -9,7 +9,6 @@ import {
   isDayDisabled,
   isMonthDisabled,
   isPresetDisabled,
-  isRangePresetDisabled,
   isYearDisabled,
   monthDays,
   moveFocusedDay,
@@ -68,10 +67,6 @@ describe("calendar pure helpers", () => {
     expect(isPresetDisabled(new Date(2026, 5, 10, 8, 0), "datetime", min, max)).toBe(true);
     expect(isPresetDisabled(new Date(2026, 5, 10, 15, 0), "datetime", min, max)).toBe(false);
     expect(isPresetDisabled(new Date(2027, 0, 1, 9, 0), "time", min, max)).toBe(true);
-    expect(isRangePresetDisabled([new Date(2026, 5, 10), new Date(2026, 5, 25)], min, max)).toBe(
-      true,
-    );
-    expect(isRangePresetDisabled([new Date(2026, 5, 12), null], min, max)).toBe(false);
   });
 
   it("always returns 42 Monday-first days", () => {

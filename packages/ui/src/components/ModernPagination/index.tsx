@@ -102,6 +102,7 @@ export function ModernPagination({
 
     const qs = sp.toString();
     const path = basePath ?? "";
+    if (!path && !qs) return "?";
     return qs ? `${path}?${qs}` : path;
   };
 
