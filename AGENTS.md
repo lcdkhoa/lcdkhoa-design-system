@@ -36,6 +36,7 @@ CI runs every gate above (all but the Storybook dev server) on every pull reques
 - A control that can be a link, take `asChild` or show `loading` renders through `src/internal/ActionElement.tsx`. Do not write that logic again. A plain `<button>` is fine for anything simpler.
 - Layers go through `src/internal`: dialogs and drawers through `ModalShell`, event blocking through `overlayEvents.ts` (never `stopPropagation()` on a layer: Radix needs the native event).
 - `dist/styles.css` puts a component after the ones it imports, so its overrides win. Storybook uses import order instead, so check overrides on the built file.
+- On a foil (`ModernStubCard`), a control without a fill reads `--lcd-on-foil`, and a component with its own card background joins the reset list in `ModernStubCard.module.css` (D-25).
 - Class names are fixed (`lcd-<Component>-<class>`) but are not public API; apps style through `className` and tokens.
 - Default strings live in `src/provider` in `vi` and `en`.
 
