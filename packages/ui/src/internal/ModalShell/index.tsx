@@ -389,7 +389,8 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
           className={overlayClassName}
           {...overlayEventBlockers}
           onPointerDownCapture={(event) => {
-            overlayPressMayCloseRef.current = event.button === 0 && !hasLayerAbove();
+            overlayPressMayCloseRef.current =
+              event.button === 0 && !event.ctrlKey && !hasLayerAbove();
           }}
           onClick={(event) => {
             overlayEventBlockers.onClick(event);

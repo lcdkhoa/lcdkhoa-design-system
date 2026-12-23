@@ -10,12 +10,10 @@
   outline: 0;
 }
 
-.dialog {
-  z-index: var(--lh-z-popup);
-}
-
+/* Share --lh-z-popup so a drawer and a dialog stack in the order they were opened. */
+.dialog,
 .drawer {
-  z-index: var(--lh-z-drawer);
+  z-index: var(--lh-z-popup);
 }
 
 .scrollRegion:focus-visible {

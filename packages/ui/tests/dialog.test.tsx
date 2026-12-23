@@ -540,6 +540,23 @@ describe("ModernDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(0);
   });
 
+  it("does not call onClose on Ctrl + primary press on the overlay", () => {
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernDialog open onClose={onClose} title="Ctrl click">
+        <p>Body</p>
+      </ModernDialog>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+    fireEvent.pointerDown(overlay as Element, { button: 0, ctrlKey: true });
+    fireEvent.pointerUp(overlay as Element, { button: 0, ctrlKey: true });
+    fireEvent.click(overlay as Element, { button: 0, ctrlKey: true });
+    expect(onClose).toHaveBeenCalledTimes(0);
+  });
+
   it("moves focus from the start sentinel to the first control after the frame, and to the last control otherwise", () => {
     renderWithProvider(
       <ModernDialog open onClose={() => {}} title="Sentinel direction">

@@ -95,7 +95,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 
 ### `portalContainer` (native modal `<dialog>`)
 
-Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element via a **state callback ref** (not a `useRef` object, which is `null` on the first render and never triggers a re-render) and open it with `showModal()`:
+Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element via a **state callback ref** (not a `useRef` object, which is `null` on the first render and never triggers a re-render) and open it with `showModal()`.
+
+The container must not create a containing block for `position: fixed` elements (no `transform`, `filter`, `perspective`, `backdrop-filter`, `contain`, or `will-change` on it or its ancestors); otherwise the overlay covers only the container and a click outside it will not close the dialog.
 
 ```tsx
 "use client";
