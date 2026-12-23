@@ -38,6 +38,11 @@ const ENTRIES = [
   { name: "ModernMenu", file: resolve(distDir, "components/ModernMenu/index.js") },
   { name: "ModernImportButton", file: resolve(distDir, "components/ModernImportButton/index.js") },
   { name: "ModernPopover", file: resolve(distDir, "components/ModernPopover/index.js") },
+  { name: "ModernSnackbar", file: resolve(distDir, "components/ModernSnackbar/index.js") },
+  {
+    name: "ModernLoadingOverlay",
+    file: resolve(distDir, "components/ModernLoadingOverlay/index.js"),
+  },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

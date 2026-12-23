@@ -1,0 +1,97 @@
+.layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--lh-z-overlay);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: color-mix(in srgb, var(--lh-surface-page) 55%, transparent);
+  backdrop-filter: blur(2px);
+  pointer-events: auto;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  padding: 20px 24px;
+  border-radius: var(--lh-radius-md);
+  background-color: var(--lh-surface-card);
+  box-shadow: var(--lh-elevation-6);
+  max-width: 100%;
+  outline: 0;
+}
+
+.spinner {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 4px solid var(--lh-track);
+  border-top-color: var(--lh-tone-primary-fill);
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-body2-leading);
+  font-weight: 500;
+  color: var(--lh-text-secondary);
+  text-align: center;
+}
+
+@keyframes lcdOverlayFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lcdOverlaySpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lcdOverlayPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .layer {
+    animation: lcdOverlayFadeIn 0.2s ease-out;
+  }
+
+  .spinner {
+    animation: lcdOverlaySpin 1s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: lcdOverlayPulse 1.6s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .card {
+    border: 1px solid CanvasText;
+  }
+
+  .spinner {
+    border-color: CanvasText;
+    border-top-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

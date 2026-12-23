@@ -83,6 +83,12 @@
       ],
       "ModernPopover": [
         "./dist/components/ModernPopover/index.d.ts"
+      ],
+      "ModernSnackbar": [
+        "./dist/components/ModernSnackbar/index.d.ts"
+      ],
+      "ModernLoadingOverlay": [
+        "./dist/components/ModernLoadingOverlay/index.d.ts"
       ]
     }
   },
@@ -345,6 +351,26 @@
       "require": {
         "types": "./dist/components/ModernPopover/index.d.cts",
         "default": "./dist/components/ModernPopover/index.cjs"
+      }
+    },
+    "./ModernSnackbar": {
+      "import": {
+        "types": "./dist/components/ModernSnackbar/index.d.ts",
+        "default": "./dist/components/ModernSnackbar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSnackbar/index.d.cts",
+        "default": "./dist/components/ModernSnackbar/index.cjs"
+      }
+    },
+    "./ModernLoadingOverlay": {
+      "import": {
+        "types": "./dist/components/ModernLoadingOverlay/index.d.ts",
+        "default": "./dist/components/ModernLoadingOverlay/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernLoadingOverlay/index.d.cts",
+        "default": "./dist/components/ModernLoadingOverlay/index.cjs"
       }
     },
     "./styles.css": {

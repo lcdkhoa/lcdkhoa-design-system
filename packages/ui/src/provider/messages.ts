@@ -18,6 +18,7 @@ export interface ModernMessages {
   togglePassword: string;
   clearSearch: string;
   locked: string;
+  notifications: string;
   dateTimePicker?: Partial<ModernDateTimePickerMessages>;
 }
 
@@ -38,6 +39,7 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     togglePassword: "Hiện hoặc ẩn mật khẩu",
     clearSearch: "Xoá nội dung tìm kiếm",
     locked: "Đã khoá",
+    notifications: "Thông báo",
   },
   en: {
     close: "Close",
@@ -55,6 +57,7 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     togglePassword: "Show or hide password",
     clearSearch: "Clear search",
     locked: "Locked",
+    notifications: "Notifications",
   },
 };
 

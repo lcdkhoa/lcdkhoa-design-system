@@ -147,6 +147,8 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernMenu` — `@lcdkhoa/ui/ModernMenu`
 - `ModernImportButton` — `@lcdkhoa/ui/ModernImportButton`
 - `ModernPopover` — `@lcdkhoa/ui/ModernPopover`
+- `ModernSnackbar` — `@lcdkhoa/ui/ModernSnackbar`
+- `ModernLoadingOverlay` — `@lcdkhoa/ui/ModernLoadingOverlay`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

@@ -1,7 +1,7 @@
 {
   "ModernUIProvider": 1053,
   "ModernButton": 4154,
-  "ModernIconButton": 3583,
+  "ModernIconButton": 3944,
   "ModernChip": 1885,
   "ModernNumberBadge": 419,
   "ModernAlert": 4594,
@@ -23,6 +23,8 @@
   "ModernMenu": 42511,
   "ModernImportButton": 44770,
   "ModernPopover": 33578,
+  "ModernSnackbar": 22059,
+  "ModernLoadingOverlay": 2231,
   "SingleIcon(ArrowIcon)": 590,
   "AllIcons": 8333
 }
