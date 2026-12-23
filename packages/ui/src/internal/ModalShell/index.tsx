@@ -4,11 +4,13 @@ import * as Dialog from "@radix-ui/react-dialog";
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { overlayEventBlockers } from "../overlayEvents";
@@ -26,8 +28,47 @@ import styles from "./ModalShell.module.css";
 
 const NestedModalContext = createContext(false);
 
-const TAB_STOP_SELECTOR =
-  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+const TAB_STOP_SELECTOR = [
+  "a[href]",
+  "button:not([disabled])",
+  "input:not([disabled])",
+  "select:not([disabled])",
+  "textarea:not([disabled])",
+  "summary",
+  '[contenteditable]:not([contenteditable="false"])',
+  "iframe",
+  "audio[controls]",
+  "video[controls]",
+  '[tabindex]:not([tabindex="-1"])',
+].join(", ");
+
+const TEXT_INPUT_TYPES = new Set(["text", "search", "url", "tel", "password", "email", "number"]);
+
+function isFirstSummaryOfDetails(el: HTMLElement): boolean {
+  if (el.tagName !== "SUMMARY") return false;
+  const parent = el.parentElement;
+  if (!parent || parent.tagName !== "DETAILS") return false;
+  for (const child of parent.children) {
+    if (child.tagName === "SUMMARY") return child === el;
+  }
+  return false;
+}
+
+function isInsideClosedDetails(el: HTMLElement): boolean {
+  let details = el.parentElement?.closest("details") ?? null;
+  while (details) {
+    if (!details.hasAttribute("open")) {
+      // The first <summary> child of the closed <details> remains reachable itself.
+      if (isFirstSummaryOfDetails(el) && el.parentElement === details) {
+        details = details.parentElement?.closest("details") ?? null;
+        continue;
+      }
+      return true;
+    }
+    details = details.parentElement?.closest("details") ?? null;
+  }
+  return false;
+}
 
 function isHiddenByStyle(el: HTMLElement): boolean {
   let current: HTMLElement | null = el;
@@ -43,11 +84,16 @@ function isHiddenByStyle(el: HTMLElement): boolean {
 
 function getTabStops(container: HTMLElement): HTMLElement[] {
   const candidates = Array.from(container.querySelectorAll<HTMLElement>(TAB_STOP_SELECTOR));
-  const checkedRadios = new Map<string, HTMLInputElement>();
+  const checkedRadiosByForm = new Map<HTMLFormElement | null, Map<string, HTMLInputElement>>();
 
   for (const el of candidates) {
     if (el instanceof HTMLInputElement && el.type === "radio" && el.name && el.checked) {
-      checkedRadios.set(el.name, el);
+      let byName = checkedRadiosByForm.get(el.form);
+      if (!byName) {
+        byName = new Map();
+        checkedRadiosByForm.set(el.form, byName);
+      }
+      byName.set(el.name, el);
     }
   }
 
@@ -56,15 +102,166 @@ function getTabStops(container: HTMLElement): HTMLElement[] {
     if (el.matches(":disabled")) return false;
     if (el.closest("[hidden], [inert]") !== null) return false;
     if (el instanceof HTMLInputElement && el.type === "hidden") return false;
+    if (el.tagName === "SUMMARY" && !isFirstSummaryOfDetails(el)) return false;
+    if (isInsideClosedDetails(el)) return false;
     if (isHiddenByStyle(el)) return false;
 
     if (el instanceof HTMLInputElement && el.type === "radio" && el.name) {
-      const checked = checkedRadios.get(el.name);
+      const checked = checkedRadiosByForm.get(el.form)?.get(el.name);
       if (checked && checked !== el) return false;
     }
 
     return true;
   });
+}
+
+function isTextLikeInput(el: HTMLElement): el is HTMLInputElement {
+  return el instanceof HTMLInputElement && TEXT_INPUT_TYPES.has((el.type || "text").toLowerCase());
+}
+
+function focusTabStop(container: HTMLElement, edge: "first" | "last") {
+  const stops = getTabStops(container);
+  const start = edge === "first" ? 0 : stops.length - 1;
+  const end = edge === "first" ? stops.length : -1;
+  const step = edge === "first" ? 1 : -1;
+
+  for (let i = start; i !== end; i += step) {
+    const candidate = stops[i]!;
+    candidate.focus({ preventScroll: true });
+    if (document.activeElement === candidate) {
+      if (isTextLikeInput(candidate)) {
+        candidate.select();
+      }
+      return;
+    }
+  }
+
+  container.focus({ preventScroll: true });
+}
+
+interface ModalContentStartProps {
+  contentRef: RefObject<HTMLDivElement | null>;
+  returnChain: HTMLElement[];
+  lastFocusedRef: RefObject<HTMLElement | null>;
+  autoFocusedRef: RefObject<HTMLElement | null>;
+  onFocusFirst: () => void;
+  onFocusLast: () => void;
+}
+
+/**
+ * First child inside Dialog.Content so its layout effect mounts together with
+ * the portal (including when `open` is true at hydration) and runs before
+ * sibling layout effects.
+ */
+function ModalContentStart({
+  contentRef,
+  returnChain,
+  lastFocusedRef,
+  autoFocusedRef,
+  onFocusFirst,
+  onFocusLast,
+}: ModalContentStartProps) {
+  const sentinelRef = useRef<HTMLSpanElement | null>(null);
+  const removeFocusInRef = useRef<(() => void) | null>(null);
+
+  const attachSentinel = (node: HTMLSpanElement | null) => {
+    sentinelRef.current = node;
+    removeFocusInRef.current?.();
+    if (!node) return;
+    const content = node.parentElement;
+    if (!content) return;
+
+    // Attach in the ref callback (mutation phase) so we catch React autoFocus even if
+    // it fires before useLayoutEffect runs and an outer Radix FocusScope pulls focus back.
+    const recordIfInside = (target: EventTarget | null) => {
+      if (
+        target instanceof HTMLElement &&
+        target !== content &&
+        content.contains(target) &&
+        !target.hasAttribute("data-lcd-focus-sentinel")
+      ) {
+        autoFocusedRef.current = target;
+      }
+    };
+    const onFocusIn = (event: FocusEvent) => recordIfInside(event.target);
+    // An outer FocusScope may reclaim focus during focusout before focusin fires (e.g. jsdom).
+    const onFocusOut = (event: FocusEvent) => recordIfInside(event.relatedTarget);
+    document.addEventListener("focusin", onFocusIn, true);
+    document.addEventListener("focusout", onFocusOut, true);
+    const removeFocusIn = () => {
+      document.removeEventListener("focusin", onFocusIn, true);
+      document.removeEventListener("focusout", onFocusOut, true);
+      if (removeFocusInRef.current === removeFocusIn) {
+        removeFocusInRef.current = null;
+      }
+    };
+    removeFocusInRef.current = removeFocusIn;
+  };
+
+  useLayoutEffect(() => {
+    const content = sentinelRef.current?.parentElement;
+    if (!content) return;
+
+    registerReturnChain(content, returnChain);
+
+    const active = document.activeElement;
+    if (
+      active instanceof HTMLElement &&
+      active !== content &&
+      content.contains(active) &&
+      !active.hasAttribute("data-lcd-focus-sentinel")
+    ) {
+      autoFocusedRef.current = active;
+    }
+
+    const observer =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            const last = lastFocusedRef.current;
+            if (!last || !content.contains(last)) return;
+            const unreachable =
+              last.matches(":disabled") || last.closest("[hidden], [inert]") !== null;
+            if (!unreachable) return;
+            const current = document.activeElement;
+            if (current === last || current === document.body || current === null) {
+              content.focus({ preventScroll: true });
+            }
+          });
+    observer?.observe(content, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled", "hidden", "inert"],
+    });
+
+    return () => {
+      removeFocusInRef.current?.();
+      observer?.disconnect();
+    };
+  }, [autoFocusedRef, lastFocusedRef, returnChain]);
+
+  useEffect(() => {
+    // Stop listening for initial autoFocus once the passive phase has settled.
+    removeFocusInRef.current?.();
+  }, []);
+
+  return (
+    <span
+      ref={attachSentinel}
+      tabIndex={0}
+      data-lcd-focus-sentinel=""
+      className={srOnlyStyles.srOnly}
+      onFocus={(event) => {
+        // Prevent Radix's document focusin listener from recording this sentinel as last focused.
+        event.nativeEvent.stopPropagation();
+        if (event.relatedTarget === contentRef.current) {
+          onFocusFirst();
+        } else {
+          onFocusLast();
+        }
+      }}
+    />
+  );
 }
 
 export interface ModalShellProps {
@@ -114,6 +311,7 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
   const contentRef = useRef<HTMLDivElement | null>(null);
   const pendingEscapeRef = useRef<KeyboardEvent | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
+  const autoFocusedRef = useRef<HTMLElement | null>(null);
 
   // Capture return chain during initial render so an autoFocus child or sibling
   // layer closing in the same commit cannot overwrite it before layout effects run.
@@ -129,48 +327,18 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
     }
   }, [isNested, ready]);
 
-  useLayoutEffect(() => {
-    if (!ready) return;
-    const content = contentRef.current;
-    if (!content) return;
-
-    registerReturnChain(content, returnChain);
-
-    if (typeof MutationObserver === "undefined") return;
-    const observer = new MutationObserver(() => {
-      const last = lastFocusedRef.current;
-      if (!last || !content.contains(last)) return;
-      const unreachable = last.matches(":disabled") || last.closest("[hidden], [inert]") !== null;
-      if (!unreachable) return;
-      const active = document.activeElement;
-      if (active === last || active === document.body || active === null) {
-        content.focus({ preventScroll: true });
-      }
-    });
-    observer.observe(content, {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["disabled", "hidden", "inert"],
-    });
-    return () => {
-      observer.disconnect();
-    };
-  }, [ready, returnChain]);
-
   if (!ready) return null;
 
   const focusFirstTabStop = () => {
     const content = contentRef.current;
     if (!content) return;
-    const stops = getTabStops(content);
-    (stops[0] ?? content).focus({ preventScroll: true });
+    focusTabStop(content, "first");
   };
 
   const focusLastTabStop = () => {
     const content = contentRef.current;
     if (!content) return;
-    const stops = getTabStops(content);
-    (stops[stops.length - 1] ?? content).focus({ preventScroll: true });
+    focusTabStop(content, "last");
   };
 
   const layerClass = layer === "drawer" ? styles.drawer : styles.dialog;
@@ -234,7 +402,19 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
           }}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            contentRef.current?.focus({ preventScroll: true });
+            const content = contentRef.current;
+            if (!content) return;
+            const recorded = autoFocusedRef.current;
+            if (
+              recorded &&
+              recorded.isConnected &&
+              content.contains(recorded) &&
+              !recorded.matches(":disabled")
+            ) {
+              recorded.focus({ preventScroll: true });
+              return;
+            }
+            content.focus({ preventScroll: true });
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
@@ -254,24 +434,24 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             }
           }}
         >
-          <span
-            tabIndex={0}
-            data-lcd-focus-sentinel=""
-            className={srOnlyStyles.srOnly}
-            onFocus={(event) => {
-              if (event.relatedTarget === contentRef.current) {
-                focusFirstTabStop();
-              } else {
-                focusLastTabStop();
-              }
-            }}
+          <ModalContentStart
+            contentRef={contentRef}
+            returnChain={returnChain}
+            lastFocusedRef={lastFocusedRef}
+            autoFocusedRef={autoFocusedRef}
+            onFocusFirst={focusFirstTabStop}
+            onFocusLast={focusLastTabStop}
           />
           <NestedModalContext.Provider value={true}>{children}</NestedModalContext.Provider>
           <span
             tabIndex={0}
             data-lcd-focus-sentinel=""
             className={srOnlyStyles.srOnly}
-            onFocus={focusFirstTabStop}
+            onFocus={(event) => {
+              // Prevent Radix's document focusin listener from recording this sentinel as last focused.
+              event.nativeEvent.stopPropagation();
+              focusFirstTabStop();
+            }}
           />
         </Dialog.Content>
       </Dialog.Portal>

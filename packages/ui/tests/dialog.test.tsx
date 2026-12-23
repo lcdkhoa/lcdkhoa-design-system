@@ -603,6 +603,92 @@ describe("ModernDialog", () => {
       expect(document.activeElement).toBe(opener);
     });
   });
+
+  it("keeps focus on an autoFocus input in a dialog opened over another dialog (child and sibling)", async () => {
+    const user = userEvent.setup();
+
+    function StackedAutoFocus() {
+      const [childOpen, setChildOpen] = useState(false);
+      const [siblingOpen, setSiblingOpen] = useState(false);
+      return (
+        <>
+          <ModernDialog open onClose={() => {}} title="Outer">
+            <ModernButton onClick={() => setChildOpen(true)}>Open child</ModernButton>
+            <ModernButton onClick={() => setSiblingOpen(true)}>Open sibling</ModernButton>
+            <ModernDialog open={childOpen} onClose={() => setChildOpen(false)} title="Child">
+              <input autoFocus aria-label="Child input" />
+            </ModernDialog>
+          </ModernDialog>
+          <ModernDialog open={siblingOpen} onClose={() => setSiblingOpen(false)} title="Sibling">
+            <input autoFocus aria-label="Sibling input" />
+          </ModernDialog>
+        </>
+      );
+    }
+
+    renderWithProvider(<StackedAutoFocus />);
+    await user.click(screen.getByRole("button", { name: "Open child" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Child input" }));
+    });
+    await user.keyboard("{Escape}");
+
+    await user.click(screen.getByRole("button", { name: "Open sibling" }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "Sibling input" }));
+    });
+  });
+
+  it("keys checked radios by form so two forms sharing a name keep separate tab stops", async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Two forms">
+        <form>
+          <input type="radio" name="choice" defaultChecked aria-label="Form 1 A" />
+          <input type="radio" name="choice" aria-label="Form 1 B" />
+        </form>
+        <form>
+          <input type="radio" name="choice" defaultChecked aria-label="Form 2 A" />
+          <input type="radio" name="choice" aria-label="Form 2 B" />
+        </form>
+      </ModernDialog>,
+    );
+
+    const f1a = screen.getByRole("radio", { name: "Form 1 A" });
+    const f2a = screen.getByRole("radio", { name: "Form 2 A" });
+    f2a.focus();
+    await user.tab();
+    expect(document.activeElement).toBe(f1a);
+  });
+
+  it("skips a control inside a closed details element when moving to the first tab stop", async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Details dialog">
+        <details>
+          <summary>More options</summary>
+          <ModernButton>Hidden inside</ModernButton>
+        </details>
+        <ModernButton>Visible after</ModernButton>
+      </ModernDialog>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Details dialog" });
+    const summary = screen.getByText("More options");
+    const visibleAfter = screen.getByRole("button", { name: "Visible after" });
+
+    // Start sentinel after frame should land on the summary (not the hidden button).
+    const startSentinel = dialog.querySelector("[data-lcd-focus-sentinel]") as HTMLElement;
+    fireEvent.focus(startSentinel, { relatedTarget: dialog });
+    expect(document.activeElement).toBe(summary);
+
+    // Shift+Tab from frame should land on Visible after (skipping Hidden inside).
+    dialog.focus();
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(visibleAfter);
+  });
 });
 
 describe("ModernFormDrawer", () => {
