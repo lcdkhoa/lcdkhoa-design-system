@@ -151,10 +151,10 @@ export async function openStory(
       ];
       const hasBodyLayer = Array.from(body.children).some((el) => {
         if (
-          el.id === "storybook-root" ||
-          el.id === "storybook-docs" ||
+          el.id.startsWith("storybook-") ||
           el.tagName === "SCRIPT" ||
-          el.tagName === "STYLE"
+          el.tagName === "STYLE" ||
+          el.tagName.toLowerCase() === "svg"
         ) {
           return false;
         }
