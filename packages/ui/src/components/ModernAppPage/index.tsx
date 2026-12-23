@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { hasSlot } from "../../internal/hasSlot";
 import { ModernPageHeader } from "../ModernPageHeader";
 import styles from "./ModernAppPage.module.css";
 
@@ -44,7 +45,9 @@ export function ModernAppPage({
   }
 
   const hasHeader = Boolean(title);
-  const hasTop = hasHeader || Boolean(toolbar);
+  const hasToolbar = hasSlot(toolbar);
+  const hasActions = hasSlot(actions);
+  const hasTop = hasHeader || hasToolbar;
   const classes = [styles.root, className ?? ""].filter(Boolean).join(" ");
 
   return (
@@ -58,12 +61,12 @@ export function ModernAppPage({
           meta={meta}
           titleMaxLines={titleMaxLines}
           actionAlign="start"
-          action={actions ? <div className={styles.actions}>{actions}</div> : undefined}
+          action={hasActions ? <div className={styles.actions}>{actions}</div> : undefined}
           className={styles.header}
         />
       ) : null}
 
-      {toolbar ? (
+      {hasToolbar ? (
         <div className={hasHeader ? styles.toolbarWithHeader : styles.toolbar}>{toolbar}</div>
       ) : null}
 

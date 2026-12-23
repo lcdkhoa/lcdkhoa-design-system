@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { hasSlot } from "../../internal/hasSlot";
 import styles from "./ModernGroupCard.module.css";
 
 export interface ModernGroupCardProps extends HTMLAttributes<HTMLDivElement> {
@@ -22,7 +23,7 @@ export function ModernGroupCard({
     <div {...rest} ref={ref} className={classes}>
       <div className={styles.header}>
         <span className={styles.label}>{label}</span>
-        {hint}
+        {hasSlot(hint) ? hint : null}
       </div>
       {children}
     </div>

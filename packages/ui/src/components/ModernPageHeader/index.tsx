@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
+import { hasSlot } from "../../internal/hasSlot";
 import { ModernBreadcrumb, type ModernCrumb } from "../ModernBreadcrumb";
 import styles from "./ModernPageHeader.module.css";
 
@@ -33,8 +34,12 @@ export function ModernPageHeader({
   ref,
   ...rest
 }: ModernPageHeaderProps) {
-  const hasCount = count !== undefined && count !== null && count !== "";
-  const hasAdornment = titleAdornment !== undefined && titleAdornment !== null;
+  const hasCount = hasSlot(count);
+  const hasAdornment = hasSlot(titleAdornment);
+  const hasSubtitle = hasSlot(subtitle);
+  const hasMeta = hasSlot(meta);
+  const hasAction = hasSlot(action);
+  const hasIcon = hasSlot(icon);
   const clampTitle = titleMaxLines !== undefined && titleMaxLines !== null;
   const flexTitle = clampTitle && hasAdornment;
 
@@ -75,7 +80,7 @@ export function ModernPageHeader({
       >
         <div className={styles.main}>
           {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
-          {icon ? (
+          {hasIcon ? (
             <div className={styles.iconRow}>
               <span className={styles.icon}>{icon}</span>
               {heading}
@@ -84,11 +89,11 @@ export function ModernPageHeader({
             heading
           )}
         </div>
-        {action ? <div className={styles.action}>{action}</div> : null}
+        {hasAction ? <div className={styles.action}>{action}</div> : null}
       </div>
 
-      {subtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
-      {meta !== undefined && meta !== null ? <div className={styles.meta}>{meta}</div> : null}
+      {hasSubtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
+      {hasMeta ? <div className={styles.meta}>{meta}</div> : null}
     </header>
   );
 }

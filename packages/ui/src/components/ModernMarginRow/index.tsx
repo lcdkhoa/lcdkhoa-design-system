@@ -1,4 +1,5 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { hasSlot } from "../../internal/hasSlot";
 import styles from "./ModernMarginRow.module.css";
 
 export interface ModernMarginRowProps extends HTMLAttributes<HTMLElement> {
@@ -20,7 +21,7 @@ export function ModernMarginRow({
   ref,
   ...rest
 }: ModernMarginRowProps) {
-  const hasAction = action !== undefined;
+  const hasAction = hasSlot(action);
   const Tag = as;
   const classes = [styles.root, hasAction ? styles.withAction : "", className ?? ""]
     .filter(Boolean)

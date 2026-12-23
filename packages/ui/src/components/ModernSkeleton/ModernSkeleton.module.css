@@ -1,5 +1,6 @@
 .root {
   display: block;
+  box-sizing: border-box;
   background-color: color-mix(in srgb, var(--lh-text-primary) 11%, transparent);
 }
 

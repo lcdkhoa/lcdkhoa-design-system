@@ -1,5 +1,6 @@
 .strip {
   background-color: var(--lh-card-bg, var(--lh-surface-card));
+  color: var(--lh-text-primary);
   border: var(--lh-card-border-w, 1px) solid var(--lh-card-border-c, var(--lh-border-subtle));
   box-shadow: var(--lh-card-shadow, none);
   border-radius: var(--lh-radius-md);
@@ -15,6 +16,7 @@
   align-items: center;
   gap: 10px;
   min-width: 0;
+  max-width: 100%;
 }
 
 .iconBox {
@@ -72,6 +74,7 @@
   line-height: 1.1;
   color: var(--lh-text-primary);
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .label {
@@ -79,7 +82,11 @@
   font-size: var(--lh-type-caption-size);
   font-weight: var(--lh-type-caption-weight);
   line-height: var(--lh-type-caption-leading);
+  min-height: calc(var(--lh-type-body1-size) * var(--lh-type-body1-leading));
+  display: flex;
+  align-items: center;
   color: var(--lh-text-secondary);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 599.95px) {

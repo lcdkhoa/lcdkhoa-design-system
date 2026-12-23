@@ -1,5 +1,6 @@
 .root {
   background-color: var(--lh-card-bg, var(--lh-surface-card));
+  color: var(--lh-text-primary);
   border: var(--lh-card-border-w, 1px) solid var(--lh-card-border-c, var(--lh-border-subtle));
   box-shadow: var(--lh-card-shadow, none);
   border-radius: var(--lh-radius-sm);
@@ -7,6 +8,11 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
+  overflow-wrap: break-word;
+}
+
+.root > * {
+  min-width: 0;
 }
 
 .header {

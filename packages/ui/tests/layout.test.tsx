@@ -6,6 +6,7 @@ import PlusIcon from "../src/icons/PlusIcon";
 import { ModernBreadcrumb } from "../src/components/ModernBreadcrumb";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernLazyBoundary } from "../src/components/ModernLazyBoundary";
+import { ModernMarginRow } from "../src/components/ModernMarginRow";
 import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
 
@@ -65,6 +66,29 @@ describe("ModernPanel", () => {
     expect(screen.getByRole("region", { name: "Gói học" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Nhãn riêng" })).toBeTruthy();
     expect(screen.getByText("Div").closest("div[aria-labelledby]")).toBeNull();
+  });
+
+  it("omits empty false slots while keeping count 0", () => {
+    const { container } = render(
+      <div>
+        <ModernPanel title={false} action={false} toolbar={false} data-testid="empty-panel">
+          Nội dung trống
+        </ModernPanel>
+        <ModernPanel title="Đếm không" count={0}>
+          Nội dung 0
+        </ModernPanel>
+        <ModernMarginRow margin="12/12" action={false} data-testid="row-no-action">
+          Hàng
+        </ModernMarginRow>
+      </div>,
+    );
+
+    const emptyPanel = screen.getByTestId("empty-panel");
+    expect(emptyPanel.children).toHaveLength(1);
+    expect(screen.getByText("0")).toBeTruthy();
+    const row = screen.getByTestId("row-no-action");
+    expect(row.children).toHaveLength(2);
+    expect(container).toBeTruthy();
   });
 });
 

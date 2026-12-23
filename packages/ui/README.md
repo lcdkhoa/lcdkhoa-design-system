@@ -206,9 +206,11 @@ const { register, control, handleSubmit } = useForm({
 </form>;
 ```
 
-## `asChild`
+## Collapsed button labels
 
-`ModernButton` also accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name and a 36px minimum width.
+`ModernButton` accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name, a 36px minimum width, and the full line height of its size.
+
+## `asChild`
 
 `ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:
 

@@ -1,4 +1,5 @@
 import { useId, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { hasSlot } from "../../internal/hasSlot";
 import styles from "./ModernPanel.module.css";
 
 export interface ModernPanelProps extends Omit<HTMLAttributes<HTMLElement>, "title"> {
@@ -27,10 +28,15 @@ export function ModernPanel({
   ...rest
 }: ModernPanelProps) {
   const titleId = useId();
-  const hasHeader = title != null || action != null;
+  const hasTitle = hasSlot(title);
+  const hasCount = hasSlot(count);
+  const hasAction = hasSlot(action);
+  const hasDescription = hasSlot(description);
+  const hasToolbar = hasSlot(toolbar);
+  const hasHeader = hasTitle || hasAction;
   const shouldLabelByTitle =
     as === "section" &&
-    title != null &&
+    hasTitle &&
     rest["aria-label"] === undefined &&
     rest["aria-labelledby"] === undefined;
 
@@ -48,20 +54,20 @@ export function ModernPanel({
         <div className={styles.header}>
           <div className={styles.headerRow}>
             <div className={styles.titleGroup}>
-              {title != null ? (
+              {hasTitle ? (
                 <h2 id={titleId} className={styles.title}>
                   {title}
                 </h2>
               ) : null}
-              {count != null ? <span className={styles.count}>{count}</span> : null}
+              {hasCount ? <span className={styles.count}>{count}</span> : null}
             </div>
-            {action != null ? <div className={styles.action}>{action}</div> : null}
+            {hasAction ? <div className={styles.action}>{action}</div> : null}
           </div>
-          {description != null ? <p className={styles.description}>{description}</p> : null}
+          {hasDescription ? <p className={styles.description}>{description}</p> : null}
         </div>
       ) : null}
 
-      {toolbar != null ? <div className={styles.toolbar}>{toolbar}</div> : null}
+      {hasToolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
 
       <div className={bodyPadding ? styles.body : undefined}>{children}</div>
     </Tag>

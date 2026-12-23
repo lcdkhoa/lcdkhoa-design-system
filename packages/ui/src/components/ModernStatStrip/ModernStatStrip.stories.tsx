@@ -34,3 +34,16 @@ export const AllTones: Story = {
     </ModernStatStrip>
   ),
 };
+
+export const LongText: Story = {
+  render: () => (
+    <ModernStatStrip>
+      <ModernStat
+        icon={<BookIcon />}
+        value="123456789012345678901234567890"
+        label="Nhandaikhoangtrongkhongcodaucachdekiemtraxuongdong"
+        tone="primary"
+      />
+    </ModernStatStrip>
+  ),
+};

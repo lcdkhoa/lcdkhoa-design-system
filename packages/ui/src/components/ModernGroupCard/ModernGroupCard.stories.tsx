@@ -21,3 +21,10 @@ export const WithHint: Story = {
     hint: <ModernHelpTooltip title="Chọn đơn vị hiển thị cho trục tung." />,
   },
 };
+
+export const LongText: Story = {
+  args: {
+    label: "Nhandaikhoangtrongkhongcodaucachdekiemtraxuongdong",
+    children: "NoidungthangratdaikhongcodaucachdekiemtrakhongtrankhungGroupCard",
+  },
+};

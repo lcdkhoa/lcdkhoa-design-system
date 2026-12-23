@@ -230,6 +230,14 @@
     padding-inline: 8px;
   }
 
+  .collapseLabel::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 1.4em;
+    height: 1lh;
+  }
+
   .collapseLabel .startIcon {
     margin: 0;
   }
