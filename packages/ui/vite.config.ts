@@ -30,6 +30,11 @@ const ENTRIES: Record<string, string> = {
   "components/ModernToggle/index": resolve(srcDir, "components/ModernToggle/index.tsx"),
   "components/ModernSearchBar/index": resolve(srcDir, "components/ModernSearchBar/index.tsx"),
   "components/ModernDropzone/index": resolve(srcDir, "components/ModernDropzone/index.tsx"),
+  "components/ModernSelect/index": resolve(srcDir, "components/ModernSelect/index.tsx"),
+  "components/ModernDateTimePicker/index": resolve(
+    srcDir,
+    "components/ModernDateTimePicker/index.tsx",
+  ),
 };
 
 /**
@@ -116,6 +121,7 @@ export default defineConfig({
           return true;
         }
         if (id.startsWith("@radix-ui/")) return true;
+        if (id === "date-fns" || id.startsWith("date-fns/")) return true;
         return false;
       },
       output: [

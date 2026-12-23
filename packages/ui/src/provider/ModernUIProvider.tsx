@@ -67,8 +67,14 @@ export function ModernUIProvider({
       mergedMessages = { ...baseMessages };
       for (const key of Object.keys(messages) as Array<keyof ModernMessages>) {
         const override = messages[key];
-        if (override !== undefined) {
-          mergedMessages[key] = override;
+        if (override === undefined) continue;
+        if (key === "dateTimePicker") {
+          mergedMessages.dateTimePicker = {
+            ...parent.messages.dateTimePicker,
+            ...(override as ModernMessages["dateTimePicker"]),
+          };
+        } else {
+          Object.assign(mergedMessages, { [key]: override });
         }
       }
     }

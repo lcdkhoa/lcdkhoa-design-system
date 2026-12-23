@@ -71,6 +71,9 @@
       ],
       "ModernSelect": [
         "./dist/components/ModernSelect/index.d.ts"
+      ],
+      "ModernDateTimePicker": [
+        "./dist/components/ModernDateTimePicker/index.d.ts"
       ]
     }
   },
@@ -295,6 +298,16 @@
         "default": "./dist/components/ModernSelect/index.cjs"
       }
     },
+    "./ModernDateTimePicker": {
+      "import": {
+        "types": "./dist/components/ModernDateTimePicker/index.d.ts",
+        "default": "./dist/components/ModernDateTimePicker/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernDateTimePicker/index.d.cts",
+        "default": "./dist/components/ModernDateTimePicker/index.cjs"
+      }
+    },
     "./styles.css": {
       "types": "./dist/css.d.ts",
       "default": "./dist/styles.css"
@@ -323,9 +336,11 @@
   },
   "dependencies": {
     "@lcdkhoa/design-tokens": "^0.0.0",
+    "@radix-ui/react-popover": "^1.4.1",
     "@radix-ui/react-select": "^2.5.1",
     "@radix-ui/react-slot": "^1.2.4",
-    "@radix-ui/react-tooltip": "^1.5.1"
+    "@radix-ui/react-tooltip": "^1.5.1",
+    "date-fns": "^4.4.0"
   },
   "peerDependencies": {
     "react": "^19",

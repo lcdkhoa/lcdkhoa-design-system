@@ -1,3 +1,5 @@
+import type { ModernDateTimePickerMessages } from "../components/ModernDateTimePicker/messages";
+
 export type ModernLocale = "vi" | "en";
 
 export interface ModernMessages {
@@ -15,6 +17,7 @@ export interface ModernMessages {
   moreInfoAbout: string;
   togglePassword: string;
   clearSearch: string;
+  dateTimePicker?: Partial<ModernDateTimePickerMessages>;
 }
 
 export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {

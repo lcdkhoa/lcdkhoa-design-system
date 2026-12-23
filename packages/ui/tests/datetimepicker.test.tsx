@@ -1,0 +1,406 @@
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ModernDateTimePicker } from "../src/components/ModernDateTimePicker";
+import { ModernUIProvider } from "../src/provider/ModernUIProvider";
+
+// Fixed reference date so every test is deterministic across dates and time zones.
+const REF = new Date(2026, 5, 15, 14, 30, 0, 0);
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  vi.setSystemTime(REF);
+});
+
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
+
+function getDayCell(dateStr: string): HTMLButtonElement {
+  const el = document.querySelector<HTMLButtonElement>(
+    `button[data-day="${dateStr}"]:not([data-dim="true"])`,
+  );
+  if (!el) throw new Error(`day cell ${dateStr} not found`);
+  return el;
+}
+
+describe("ModernDateTimePicker", () => {
+  it("opens datetime dialog, keeps focus in grid, and commits day preserving time", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="datetime"
+          label="Due date"
+          value={REF}
+          onChange={onChange}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: /Due date.*15\/06\/2026 14:30/i });
+    await user.click(trigger);
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(onChange).not.toHaveBeenCalled();
+
+    // Clicking a day preserves existing time (14:30).
+    await user.click(getDayCell("2026-06-25"));
+    const committed = onChange.mock.calls.at(-1)?.[0] as Date;
+    expect(committed.getDate()).toBe(25);
+    expect(committed.getHours()).toBe(14);
+    expect(committed.getMinutes()).toBe(30);
+  });
+
+  it("sets midnight in date mode with no prior value and clamps datetime to limits", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onDate = vi.fn();
+    const { unmount } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="date"
+          label="Start"
+          minDateTime={new Date(2026, 5, 10, 15, 0)}
+          onChange={onDate}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Start/i }));
+    const day10 = getDayCell("2026-06-10");
+    expect(day10.disabled).toBe(false);
+    expect(getDayCell("2026-06-09").disabled).toBe(true);
+    await user.click(day10);
+    const d = onDate.mock.calls.at(-1)?.[0] as Date;
+    expect(d.getDate()).toBe(10);
+    expect(d.getHours()).toBe(0);
+    expect(d.getMinutes()).toBe(0);
+    unmount();
+
+    const onDt = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="datetime"
+          label="Deadline"
+          value={new Date(2026, 5, 15, 9, 0)}
+          minDateTime={new Date(2026, 5, 10, 14, 0)}
+          onChange={onDt}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Deadline/i }));
+    await user.click(getDayCell("2026-06-10"));
+    const clamped = onDt.mock.calls.at(-1)?.[0] as Date;
+    expect(clamped.getDate()).toBe(10);
+    expect(clamped.getHours()).toBe(14);
+    expect(clamped.getMinutes()).toBe(0);
+  });
+
+  it("supports range mode with single tab stop across dual months, start/end swap, and clear", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="range"
+          label="Period"
+          value={[new Date(2026, 5, 10), new Date(2026, 5, 20)]}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Period/i }));
+    const dialog = await screen.findByRole("dialog");
+
+    // Only one tab stop across BOTH month grids.
+    const tabStops = Array.from(
+      dialog.querySelectorAll<HTMLButtonElement>('button[data-day][tabindex="0"]'),
+    );
+    expect(tabStops).toHaveLength(1);
+    expect(tabStops[0]!.getAttribute("data-dim")).toBeNull();
+
+    // Start, end and in-range are readable via aria-label.
+    expect(getDayCell("2026-06-10").getAttribute("aria-label")).toContain("range start");
+    expect(getDayCell("2026-06-20").getAttribute("aria-label")).toContain("range end");
+    expect(getDayCell("2026-06-15").getAttribute("aria-label")).toContain("in range");
+
+    // Picking a start past end clears end.
+    await user.click(getDayCell("2026-06-25"));
+    expect(onChange).toHaveBeenLastCalledWith([new Date(2026, 5, 25, 0, 0, 0, 0), null]);
+
+    // Clear resets range to [null, null].
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(onChange).toHaveBeenLastCalledWith([null, null]);
+  });
+
+  it("supports keyboard navigation in day grid including arrows, Home/End, PageUp/Down, and Shift+PageUp", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="date" label="Date" value={REF} presets={false} />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Date/i }));
+    const day15 = getDayCell("2026-06-15");
+    day15.focus();
+
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(getDayCell("2026-06-16"));
+
+    await user.keyboard("{Home}");
+    expect(document.activeElement).toBe(getDayCell("2026-06-15"));
+
+    await user.keyboard("{End}");
+    expect(document.activeElement).toBe(getDayCell("2026-06-21"));
+
+    await user.keyboard("{PageDown}");
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("data-day")).toBe("2026-07-21");
+    });
+
+    await user.keyboard("{Shift>}{PageUp}{/Shift}");
+    await waitFor(() => {
+      expect(document.activeElement?.getAttribute("data-day")).toBe("2025-07-21");
+    });
+  });
+
+  it("time mode: spinbutton keyboard, distinct arrow names, Cancel restores snapshot, Save/Escape keep value", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    const initial = new Date(2026, 5, 15, 9, 10);
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="time" label="Time" value={initial} onChange={onChange} />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: /Time.*09:10/i });
+    await user.click(trigger);
+
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const minSpin = screen.getByRole("spinbutton", { name: "Minute" });
+    expect(screen.getByRole("button", { name: "Increase Hour" }).tabIndex).toBe(-1);
+    expect(screen.getByRole("button", { name: "Decrease Hour" }).tabIndex).toBe(-1);
+
+    hourSpin.focus();
+    await user.keyboard("{ArrowDown}");
+    expect((onChange.mock.calls.at(-1)?.[0] as Date).getHours()).toBe(10);
+
+    minSpin.focus();
+    await user.keyboard("{PageDown}");
+    expect((onChange.mock.calls.at(-1)?.[0] as Date).getMinutes()).toBe(20);
+
+    // Cancel restores pre-open snapshot.
+    await user.click(screen.getByRole("button", { name: "Cancel" }));
+    const restored = onChange.mock.calls.at(-1)?.[0] as Date;
+    expect(restored.getHours()).toBe(9);
+    expect(restored.getMinutes()).toBe(10);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(trigger);
+
+    // Reopen and press Escape: keeps changed value and returns focus.
+    await user.click(trigger);
+    await user.click(screen.getByRole("button", { name: "Increase Hour" }));
+    onChange.mockClear();
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onChange).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("flushes pending wheel scroll commit when closing popover before pause ends", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Time"
+          value={new Date(2026, 5, 15, 9, 0)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Time/i }));
+    const minSpin = screen.getByRole("spinbutton", { name: "Minute" });
+    // Flush initial programmatic scroll microtask.
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    let st = 44 * 5;
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => st,
+      set: (v: number) => {
+        st = v;
+      },
+    });
+    fireEvent.scroll(minSpin);
+    // Close immediately before the 110ms settle timer finishes.
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onChange).toHaveBeenCalled();
+  });
+
+  it("handles month/year views with Vietnamese Năm trước/Năm sau, year input, and disabled arrow focus shift", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Ngày sinh"
+          value={new Date(2026, 11, 19)}
+          minDateTime={new Date(2025, 0, 1)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Ngày sinh/i }));
+    await user.click(await screen.findByRole("button", { name: "Tháng 12" }));
+
+    const prevYear = screen.getByRole("button", { name: "Năm trước" });
+    const nextYear = screen.getByRole("button", { name: "Năm sau" });
+    await user.click(prevYear);
+    expect(prevYear.matches(":disabled")).toBe(true);
+    expect(document.activeElement).toBe(nextYear);
+
+    await user.click(screen.getByRole("button", { name: "2025" }));
+    const yearInput = screen.getByRole("textbox", { name: "Gõ năm" });
+    expect(document.activeElement).toBe(yearInput);
+    await user.clear(yearInput);
+    await user.type(yearInput, "2026");
+    expect(screen.getByRole("gridcell", { name: "Tháng 12" })).toBeTruthy();
+  });
+
+  it("handles rangePresets in date mode (calls onRangePreset, not onChange) and hides time-based default presets", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onRangePreset = vi.fn();
+    const onChange = vi.fn();
+    const range: [Date, Date] = [new Date(2026, 5, 8), new Date(2026, 5, 15)];
+
+    const { unmount } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="date" label="Default presets" onChange={onChange} />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Default presets/i }));
+    expect(screen.queryByRole("button", { name: "Now" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Today 23:59" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Tomorrow 9:00" })).toBeNull();
+    expect(screen.getByRole("button", { name: "+3 days" })).toBeTruthy();
+    unmount();
+
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="date"
+          label="Range presets"
+          rangePresets={[{ label: "Last 7 days", getRange: () => range }]}
+          onRangePreset={onRangePreset}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Range presets/i }));
+    await user.click(screen.getByRole("button", { name: "Last 7 days" }));
+    expect(onRangePreset).toHaveBeenCalledWith(range);
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("supports uncontrolled native form submit, reset, range dual hidden inputs, and ValidationProxy required", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    let submitted: Array<[string, FormDataEntryValue]> = [];
+    const { container } = render(
+      <ModernUIProvider locale="en">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            submitted = Array.from(new FormData(e.currentTarget).entries());
+          }}
+        >
+          <ModernDateTimePicker
+            name="due"
+            mode="date"
+            label="Due"
+            defaultValue={REF}
+            required
+            presets={false}
+          />
+          <ModernDateTimePicker
+            name="span"
+            mode="range"
+            label="Span"
+            defaultValue={[new Date(2026, 5, 1), new Date(2026, 5, 10)]}
+          />
+          <button type="submit">Send</button>
+        </form>
+      </ModernUIProvider>,
+    );
+
+    // Range renders two hidden inputs with the same name.
+    const spanInputs = container.querySelectorAll<HTMLInputElement>(
+      'input[type="hidden"][name="span"]',
+    );
+    expect(spanInputs).toHaveLength(2);
+    expect(spanInputs[0]!.value).toBe("2026-06-01");
+    expect(spanInputs[1]!.value).toBe("2026-06-10");
+
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(submitted).toEqual([
+      ["due", "2026-06-15"],
+      ["span", "2026-06-01"],
+      ["span", "2026-06-10"],
+    ]);
+
+    // Change due date and reset form -> restores defaultValue.
+    await user.click(screen.getByRole("button", { name: /Due/i }));
+    await user.click(getDayCell("2026-06-22"));
+    expect(
+      (container.querySelector('input[type="hidden"][name="due"]') as HTMLInputElement).value,
+    ).toBe("2026-06-22");
+    act(() => {
+      container.querySelector("form")!.reset();
+    });
+    expect(
+      (container.querySelector('input[type="hidden"][name="due"]') as HTMLInputElement).value,
+    ).toBe("2026-06-15");
+  });
+
+  it("merges nested ModernUIProvider messages.dateTimePicker overrides", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="en" messages={{ dateTimePicker: { done: "Apply now" } }}>
+        <ModernUIProvider messages={{ dateTimePicker: { clear: "Reset date" } }}>
+          <ModernDateTimePicker mode="date" label="Nested" presets={false} />
+        </ModernUIProvider>
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Nested/i }));
+    expect(await screen.findByRole("button", { name: "Apply now" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Reset date" })).toBeTruthy();
+  });
+
+  it("rejects mismatched mode and value combinations at type level", () => {
+    const check = (
+      <>
+        {/* @ts-expect-error range value is invalid without mode="range" */}
+        <ModernDateTimePicker mode="date" value={[REF, null]} />
+        {/* @ts-expect-error single Date value is invalid with mode="range" */}
+        <ModernDateTimePicker mode="range" value={REF} />
+      </>
+    );
+    expect(check).toBeTruthy();
+  });
+});

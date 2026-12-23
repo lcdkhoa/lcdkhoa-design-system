@@ -80,6 +80,8 @@ const MUST_BE_CLIENT = [
   "components/ModernDropzone/index.cjs",
   "components/ModernSelect/index.js",
   "components/ModernSelect/index.cjs",
+  "components/ModernDateTimePicker/index.js",
+  "components/ModernDateTimePicker/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -198,13 +200,28 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(checkedPairs.length).toBeGreaterThan(0);
   });
 
-  it("never leaks @radix-ui into public .d.ts or .d.cts files", () => {
+  it("never leaks @radix-ui or date-fns into public .d.ts or .d.cts files", () => {
     const dtsFiles = walk(distDir).filter((f) => f.endsWith(".d.ts") || f.endsWith(".d.cts"));
     expect(dtsFiles.length).toBeGreaterThan(0);
     for (const file of dtsFiles) {
       const content = readFileSync(file, "utf8");
       const rel = relative(distDir, file).replaceAll("\\", "/");
       expect(content, `${rel} leaks @radix-ui`).not.toContain("@radix-ui");
+      expect(content, `${rel} leaks date-fns`).not.toContain("date-fns");
+    }
+  });
+
+  it("imports only date-fns/locale/vi and date-fns/locale/en-US in built JS", () => {
+    const jsFiles = walk(distDir).filter((f) => f.endsWith(".js") || f.endsWith(".cjs"));
+    for (const file of jsFiles) {
+      const content = readFileSync(file, "utf8");
+      const matches = content.matchAll(/date-fns\/locale(?:\/([^"']+))?/g);
+      for (const m of matches) {
+        const sub = m[1];
+        expect(sub === "vi" || sub === "en-US", `unexpected date-fns locale import: ${m[0]}`).toBe(
+          true,
+        );
+      }
     }
   });
 

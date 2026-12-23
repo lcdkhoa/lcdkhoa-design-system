@@ -90,7 +90,7 @@ export function FieldShell({
       }}
     >
       {showFloatingLabel ? (
-        <label htmlFor={id} className={styles.label}>
+        <label id={`${id}-label`} htmlFor={id} className={styles.label}>
           {label}
           {required ? (
             <span aria-hidden="true" className={styles.asterisk}>
