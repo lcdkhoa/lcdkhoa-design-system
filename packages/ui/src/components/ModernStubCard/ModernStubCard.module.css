@@ -1,4 +1,5 @@
 .root {
+  --lcd-card-ring: var(--lh-focus-ring);
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--lcd-stub-w, 280px);
   border-radius: var(--lh-radius-lg);
@@ -31,6 +32,8 @@
   color: var(--lh-tone-primary-on);
   --lh-focus-ring: var(--lh-tone-primary-on);
   --lcd-on-foil: var(--lh-tone-primary-on);
+  --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-primary-on) 55%, transparent);
+  --lcd-alert-base: var(--lh-surface-card);
 }
 
 .foilWarning {
@@ -38,6 +41,27 @@
   color: var(--lh-tone-warning-on);
   --lh-focus-ring: var(--lh-tone-warning-on);
   --lcd-on-foil: var(--lh-tone-warning-on);
+  --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-warning-on) 55%, transparent);
+  --lcd-alert-base: var(--lh-surface-card);
+}
+
+.foilPrimary :global(.lcd-ModernPanel-root),
+.foilWarning :global(.lcd-ModernPanel-root),
+.foilPrimary :global(.lcd-ModernGroupCard-root),
+.foilWarning :global(.lcd-ModernGroupCard-root),
+.foilPrimary :global(.lcd-ModernStatStrip-strip),
+.foilWarning :global(.lcd-ModernStatStrip-strip) {
+  --lcd-on-foil: initial;
+  --lcd-on-foil-disabled: initial;
+  --lcd-alert-base: initial;
+  --lh-focus-ring: var(--lcd-card-ring);
+}
+
+.foilPrimary :global(.lcd-ModernAlert-root),
+.foilWarning :global(.lcd-ModernAlert-root) {
+  --lcd-on-foil: initial;
+  --lcd-on-foil-disabled: initial;
+  --lh-focus-ring: var(--lcd-card-ring);
 }
 
 .plain {

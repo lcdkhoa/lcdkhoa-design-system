@@ -110,6 +110,20 @@ export function transformCssModule(source: string, filePath: string): CssModuleR
       continue;
     }
 
+    // Unwrap `:global(...)` without scoping class selectors inside it
+    if (ch === ":" && inRulesContext() && source.startsWith(":global(", i)) {
+      let j = i + ":global(".length;
+      let depth = 1;
+      while (j < source.length && depth > 0) {
+        if (source[j] === "(") depth += 1;
+        else if (source[j] === ")") depth -= 1;
+        if (depth > 0) j += 1;
+      }
+      out += source.slice(i + ":global(".length, j);
+      i = j < source.length ? j + 1 : j;
+      continue;
+    }
+
     // Rename class selectors `.ident` only when in rules context
     if (ch === "." && inRulesContext()) {
       const rest = source.slice(i + 1);

@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ModernAlert } from "../ModernAlert";
 import { ModernButton } from "../ModernButton";
+import { ModernCopyButton } from "../ModernCopyButton";
 import { ModernStubCard } from "./index";
 
 const meta: Meta<typeof ModernStubCard> = {
@@ -85,6 +87,29 @@ export const FoilButtons: Story = {
         }
       >
         Nền foil warning với nút secondary, ghost và vòng focus theo màu chữ trên foil.
+      </ModernStubCard>
+    </div>
+  ),
+};
+
+export const FoilWithAlertCopyAndDisabled: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <ModernStubCard
+        tone="foil"
+        foilTone="primary"
+        aria-label="Thẻ foil với cảnh báo và nút sao chép"
+        stub={
+          <>
+            <ModernAlert severity="warning">Gói sắp hết hạn trong 3 ngày.</ModernAlert>
+            <ModernCopyButton value="MA-KICH-HOAT-2026" label="Sao chép mã" />
+            <ModernButton buttonVariant="secondary" size="small" disabled>
+              Đã khoá
+            </ModernButton>
+          </>
+        }
+      >
+        Kiểm tra độ tương phản của cảnh báo, nút sao chép và nút secondary bị khoá trên nền foil.
       </ModernStubCard>
     </div>
   ),

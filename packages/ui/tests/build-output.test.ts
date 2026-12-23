@@ -223,8 +223,8 @@ describe.skipIf(!hasDist)("ui build output", () => {
         const depCss = resolve(componentsDir, dep, `${dep}.module.css`);
         if (!existsSync(depCss)) continue;
 
-        const compIdx = css.indexOf(`.lcd-${comp}-`);
-        const depIdx = css.indexOf(`.lcd-${dep}-`);
+        const compIdx = css.search(new RegExp(`^\\.lcd-${comp}-`, "m"));
+        const depIdx = css.search(new RegExp(`^\\.lcd-${dep}-`, "m"));
         expect(depIdx, `First rule for ${dep} missing in styles.css`).toBeGreaterThanOrEqual(0);
         expect(compIdx, `First rule for ${comp} missing in styles.css`).toBeGreaterThanOrEqual(0);
         expect(

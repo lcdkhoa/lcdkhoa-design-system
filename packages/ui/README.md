@@ -210,6 +210,11 @@ const { register, control, handleSubmit } = useForm({
 
 `ModernButton` accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name, a 36px minimum width, and the full line height of its size.
 
+## Layout notes
+
+- Inside a foil `ModernStubCard`, unfilled buttons (`secondary`, `ghost`), icon buttons, `ModernCopyButton`, and the focus ring adopt the foil's text colour. Nesting a `ModernStubCard` inside another `ModernStubCard` is not supported.
+- Pass multiple actions to `ModernPanel` or `ModernPageHeader` as a fragment (`<>...</>`) so individual controls can wrap on narrow widths.
+
 ## `asChild`
 
 `ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:

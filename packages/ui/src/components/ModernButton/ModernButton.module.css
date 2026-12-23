@@ -147,7 +147,12 @@
 .secondary[aria-disabled="true"],
 .ghost:disabled,
 .ghost[aria-disabled="true"] {
-  color: var(--lh-text-disabled);
+  color: var(--lcd-on-foil-disabled, var(--lh-text-disabled));
+}
+
+.secondary:disabled,
+.secondary[aria-disabled="true"] {
+  border-color: var(--lcd-on-foil-disabled, var(--lh-tone-primary-fill));
 }
 
 /* Icons */
