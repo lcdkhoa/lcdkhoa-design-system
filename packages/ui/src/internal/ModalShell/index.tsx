@@ -14,6 +14,7 @@ import {
   type RefObject,
 } from "react";
 import { useModernUI } from "../../provider/ModernUIProvider";
+import { ModalPopoverContext } from "../modalPopoverContext";
 import { overlayEventBlockers } from "../overlayEvents";
 import {
   appendReturnChain,
@@ -318,6 +319,28 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
   const pendingEscapeRef = useRef<KeyboardEvent | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const autoFocusedRef = useRef<HTMLElement | null>(null);
+  const overlayPressMayCloseRef = useRef(false);
+  const popoversRef = useRef<Set<HTMLElement>>(new Set());
+
+  const registerPopover = useCallback((element: HTMLElement) => {
+    const popovers = popoversRef.current;
+    popovers.add(element);
+    return () => {
+      popovers.delete(element);
+    };
+  }, []);
+
+  const hasLayerAbove = () => {
+    if (contentRef.current?.style.pointerEvents === "none") {
+      return true;
+    }
+    for (const popover of popoversRef.current) {
+      if (popover.getAttribute("data-state") === "open") {
+        return true;
+      }
+    }
+    return false;
+  };
 
   // Capture return chain during initial render so an autoFocus child or sibling
   // layer closing in the same commit cannot overwrite it before layout effects run.
@@ -359,7 +382,24 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
       }}
     >
       <Dialog.Portal container={portalContainer ?? undefined}>
-        <Dialog.Overlay className={overlayClassName} {...overlayEventBlockers} />
+        {/* Handle outside dismissal on the overlay instead of Radix's document listener:
+            non-modal popovers let both layers close on one click, and closing a menu on
+            pointerdown re-registers the dialog's listener so Radix swallows the next press. */}
+        <Dialog.Overlay
+          className={overlayClassName}
+          {...overlayEventBlockers}
+          onPointerDownCapture={(event) => {
+            overlayPressMayCloseRef.current = event.button === 0 && !hasLayerAbove();
+          }}
+          onClick={(event) => {
+            overlayEventBlockers.onClick(event);
+            const mayClose = overlayPressMayCloseRef.current;
+            overlayPressMayCloseRef.current = false;
+            if (mayClose) {
+              onClose();
+            }
+          }}
+        />
         <Dialog.Content
           ref={contentRef}
           tabIndex={-1}
@@ -402,9 +442,7 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             }
           }}
           onPointerDownOutside={(event) => {
-            if (event.detail.originalEvent.button !== 0) {
-              event.preventDefault();
-            }
+            event.preventDefault();
           }}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
@@ -448,7 +486,11 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             onFocusFirst={focusFirstTabStop}
             onFocusLast={focusLastTabStop}
           />
-          <NestedModalContext.Provider value={true}>{children}</NestedModalContext.Provider>
+          <NestedModalContext.Provider value={true}>
+            <ModalPopoverContext.Provider value={registerPopover}>
+              {children}
+            </ModalPopoverContext.Provider>
+          </NestedModalContext.Provider>
           <span
             tabIndex={0}
             data-lcd-focus-sentinel=""

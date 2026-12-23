@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import TrashIcon from "../../icons/TrashIcon";
 import { ModernButton } from "../ModernButton";
+import { ModernMenu } from "../ModernMenu";
+import { ModernPopover } from "../ModernPopover";
 import { ModernDialog } from ".";
 
 const meta: Meta<typeof ModernDialog> = {
@@ -256,6 +258,42 @@ function ContentClassNameDemo() {
   );
 }
 
+function WithPopoverAndMenuDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <ModernButton buttonVariant="secondary" onClick={() => setOpen(true)}>
+        Mở hộp thoại có popover và menu
+      </ModernButton>
+      <ModernDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Hộp thoại có lớp phủ con"
+        maxWidth="sm"
+        showClose
+        footer={<ModernButton onClick={() => setOpen(false)}>Đóng</ModernButton>}
+      >
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <ModernPopover
+            trigger={<ModernButton buttonVariant="secondary">Mở popover</ModernButton>}
+          >
+            <div style={{ padding: 12 }}>
+              Bấm ra nền mờ một lần chỉ đóng popover; bấm lần nữa mới đóng hộp thoại.
+            </div>
+          </ModernPopover>
+          <ModernMenu
+            trigger={<ModernButton buttonVariant="secondary">Mở menu</ModernButton>}
+            items={[
+              { key: "edit", label: "Chỉnh sửa", onSelect: () => {} },
+              { key: "copy", label: "Sao chép", onSelect: () => {} },
+            ]}
+          />
+        </div>
+      </ModernDialog>
+    </>
+  );
+}
+
 export const Confirm: Story = {
   render: () => <ConfirmDemo />,
 };
@@ -286,4 +324,8 @@ export const Nested: Story = {
 
 export const ContentClassName: Story = {
   render: () => <ContentClassNameDemo />,
+};
+
+export const WithPopoverAndMenu: Story = {
+  render: () => <WithPopoverAndMenuDemo />,
 };

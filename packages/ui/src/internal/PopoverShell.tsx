@@ -1,10 +1,18 @@
 "use client";
 
 import * as Popover from "@radix-ui/react-popover";
-import { useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import {
+  useCallback,
+  useContext,
+  useRef,
+  type CSSProperties,
+  type ReactElement,
+  type ReactNode,
+} from "react";
 import { useModernUI } from "../provider/ModernUIProvider";
 import { LOADING_LAYER_SELECTOR } from "./blockBackground";
 import panelStyles from "./FloatingPanel.module.css";
+import { ModalPopoverContext } from "./modalPopoverContext";
 import { overlayEventBlockers } from "./overlayEvents";
 import styles from "./PopoverShell.module.css";
 import { useTriggerId } from "./useTriggerId";
@@ -37,9 +45,20 @@ export function PopoverShell({
   style,
 }: PopoverShellProps) {
   const { portalContainer } = useModernUI();
+  const registerPopover = useContext(ModalPopoverContext);
   const triggerId = useTriggerId(trigger);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
+  const unregisterRef = useRef<(() => void) | null>(null);
+
+  const setContentRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      contentRef.current = node;
+      unregisterRef.current?.();
+      unregisterRef.current = node ? (registerPopover?.(node) ?? null) : null;
+    },
+    [registerPopover],
+  );
 
   const contentClassName = [panelStyles.panel, styles.popover, className ?? ""]
     .filter(Boolean)
@@ -52,7 +71,7 @@ export function PopoverShell({
       </Popover.Trigger>
       <Popover.Portal container={portalContainer ?? undefined}>
         <Popover.Content
-          ref={contentRef}
+          ref={setContentRef}
           align={align}
           sideOffset={4}
           collisionPadding={16}
