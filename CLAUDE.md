@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse-project` (LH, "Nhà Nhỏ" look, light only) and `mayguy_onethreefive_nextgen_nextjs` (MG, "Ink & Mist" look, light and dark). Components are named `Modern*`.
 
-> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer, text, skeleton, panels and cards, page layout, lazy boundary) exist. Data components (tabs, pagination, table, filter) do not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
+> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer, text, skeleton, panels and cards, page layout, lazy boundary, and data components: tabs, pagination, table, filter) exist. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
 
 ## Commands
 

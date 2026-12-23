@@ -300,6 +300,10 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 </ModernFormDrawer>
 ```
 
+### `ModernTable`
+
+`stickyHeader` only sticks inside the table scroll frame when `maxHeight` is also set; without `maxHeight` the table expands with the page and `stickyHeader` has no effect.
+
 ### `ModernPagination` with Next.js (`scroll={false}` and `navigate`)
 
 `ModernPagination` does not expose a `scroll` prop. When a paged list sits below the top of a page and you want Next.js links to keep the scroll position, wrap that pager in a nested `ModernUIProvider` with a `LinkComponent` that sets `scroll={false}`:
