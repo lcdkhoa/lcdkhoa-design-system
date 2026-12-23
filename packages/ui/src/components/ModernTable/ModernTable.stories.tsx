@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import MoreVertIcon from "../../icons/MoreVertIcon";
 import { ModernButton } from "../ModernButton";
@@ -55,39 +56,60 @@ export const Default: Story = {
   },
 };
 
+function InteractiveCellsDemo() {
+  const [rowClicks, setRowClicks] = useState(0);
+  const [lastRow, setLastRow] = useState("");
+  const [buttonClicks, setButtonClicks] = useState(0);
+  return (
+    <div style={{ display: "grid", gap: 12 }}>
+      <ModernTable
+        columns={[
+          ...COLUMNS.slice(0, 3),
+          {
+            key: "actions",
+            title: "Thao tác",
+            align: "right" as const,
+            renderFn: (row: Row) => (
+              <div style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
+                <ModernButton
+                  size="small"
+                  buttonVariant="secondary"
+                  onClick={() => setButtonClicks((c) => c + 1)}
+                >
+                  Xem
+                </ModernButton>
+                <ModernMenu
+                  trigger={
+                    <ModernIconButton size="small" label={`Thao tác với ${row.name}`}>
+                      <MoreVertIcon size={16} />
+                    </ModernIconButton>
+                  }
+                  items={[
+                    { label: `Sửa ${row.name}`, onSelect: () => {} },
+                    { label: "Xoá", tone: "error", onSelect: () => {} },
+                  ]}
+                />
+              </div>
+            ),
+          },
+        ]}
+        data={ROWS}
+        rowKey="id"
+        aria-label="Thành viên có thao tác"
+        onRowClick={(row) => {
+          setRowClicks((c) => c + 1);
+          setLastRow(row.name);
+        }}
+      />
+      <output aria-live="polite">
+        Row clicks: {rowClicks} ({lastRow || "none"}), Button clicks: {buttonClicks}
+      </output>
+    </div>
+  );
+}
+
 export const WithInteractiveCells: Story = {
-  args: {
-    columns: [
-      ...COLUMNS.slice(0, 3),
-      {
-        key: "actions",
-        title: "Thao tác",
-        align: "right" as const,
-        renderFn: (row: Row) => (
-          <div style={{ display: "inline-flex", gap: 8, alignItems: "center" }}>
-            <ModernButton size="small" buttonVariant="secondary">
-              Xem
-            </ModernButton>
-            <ModernMenu
-              trigger={
-                <ModernIconButton size="small" label={`Thao tác với ${row.name}`}>
-                  <MoreVertIcon size={16} />
-                </ModernIconButton>
-              }
-              items={[
-                { label: `Sửa ${row.name}`, onSelect: () => {} },
-                { label: "Xoá", tone: "error", onSelect: () => {} },
-              ]}
-            />
-          </div>
-        ),
-      },
-    ],
-    data: ROWS,
-    rowKey: "id",
-    "aria-label": "Thành viên có thao tác",
-    onRowClick: () => {},
-  },
+  render: () => <InteractiveCellsDemo />,
 };
 
 export const Loading: Story = {

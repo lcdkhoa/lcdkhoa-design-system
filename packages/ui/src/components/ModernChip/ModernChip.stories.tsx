@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import CheckCircleIcon from "../../icons/CheckCircleIcon";
 import { ModernChip, type ChipTone } from "./index";
@@ -54,10 +55,20 @@ export const Sizes: Story = {
   ),
 };
 
-export const InteractiveAndDeletable: Story = {
-  render: () => (
+function InteractiveChipDemo() {
+  const [selected, setSelected] = useState(false);
+  const [clicks, setClicks] = useState(0);
+  return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
-      <ModernChip tone="neutral" label="Filter" selected={false} onClick={() => undefined} />
+      <ModernChip
+        tone="neutral"
+        label="Filter"
+        selected={selected}
+        onClick={() => {
+          setSelected((v) => !v);
+          setClicks((c) => c + 1);
+        }}
+      />
       <ModernChip tone="neutral" label="Selected" selected onClick={() => undefined} />
       <ModernChip
         tone="success"
@@ -75,11 +86,16 @@ export const InteractiveAndDeletable: Story = {
         tone="warning"
         label="Disabled"
         disabled
-        onClick={() => undefined}
+        onClick={() => setClicks((c) => c + 1)}
         onDelete={() => undefined}
       />
+      <output aria-live="polite">Filter clicks: {clicks}</output>
     </div>
-  ),
+  );
+}
+
+export const InteractiveAndDeletable: Story = {
+  render: () => <InteractiveChipDemo />,
 };
 
 export const Truncation: Story = {

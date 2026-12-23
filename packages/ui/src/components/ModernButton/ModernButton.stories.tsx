@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import PlusIcon from "../../icons/PlusIcon";
 import { ModernButton, type ModernButtonVariant } from "./index";
@@ -184,4 +185,21 @@ export const AsChild: Story = {
       </ModernButton>
     </div>
   ),
+};
+
+function InteractiveCountDemo() {
+  const [count, setCount] = useState(0);
+  return (
+    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <ModernButton onClick={() => setCount((c) => c + 1)}>Kích hoạt</ModernButton>
+      <ModernButton disabled onClick={() => setCount((c) => c + 1)}>
+        Đã khoá
+      </ModernButton>
+      <output aria-live="polite">Số lần bấm: {count}</output>
+    </div>
+  );
+}
+
+export const InteractiveCount: Story = {
+  render: () => <InteractiveCountDemo />,
 };
