@@ -247,6 +247,7 @@ interface ModernDrawerSectionProps {
 - Menu nhận `trigger` và `items`, thay cho `anchorEl`, `open`, `onClose` và các thẻ `MenuItem`.
 - Mục đang chọn có dấu tích. Mục khoá đọc được là đã khoá.
 - Toast lỗi dùng dấu chấm than thay cho dấu ×.
+- Bấm ra ngoài không đóng toast. LH đóng, vì `onClose` nhận cả lý do `clickaway` của MUI. Phát hiện khi review 4a, sau lúc duyệt plan; chủ repo chưa xác nhận.
 - Lớp chờ chặn cả bàn phím. LH chỉ chặn chuột, nên vẫn gửi trùng được bằng Enter.
 - `anchorOrigin` thành `position` với bốn giá trị; `contentSx` thành `contentClassName`; `DrawerSection` thành `ModernDrawerSection`.
 
