@@ -263,6 +263,32 @@ export const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
   },
 };
 
+export async function waitForStableBox(target: Locator, timeout = 2_000): Promise<void> {
+  const handle = await target.elementHandle();
+  if (!handle) return;
+  try {
+    await target.page().waitForFunction(
+      (el) =>
+        new Promise<boolean>((resolve) => {
+          const rect1 = el.getBoundingClientRect();
+          requestAnimationFrame(() => {
+            const rect2 = el.getBoundingClientRect();
+            const same =
+              rect1.x === rect2.x &&
+              rect1.y === rect2.y &&
+              rect1.width === rect2.width &&
+              rect1.height === rect2.height;
+            resolve(same);
+          });
+        }),
+      handle,
+      { timeout, polling: "raf" },
+    );
+  } finally {
+    await handle.dispose();
+  }
+}
+
 export async function openLayer(page: Page, storyId: string): Promise<Locator | null> {
   const spec = OPEN_LAYERS[storyId];
   if (!spec) return null;
@@ -278,6 +304,6 @@ export async function openLayer(page: Page, storyId: string): Promise<Locator | 
     ? page.getByText(spec.visibleText).first()
     : page.getByRole(spec.waitRole).first();
   await expect(target).toBeVisible();
-  await page.waitForTimeout(100);
+  await waitForStableBox(target);
   return target;
 }

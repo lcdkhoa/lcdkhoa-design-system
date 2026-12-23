@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { listStories, openLayer, openStory, THEMES } from "./stories";
+import { listStories, openLayer, openStory, THEMES, waitForStableBox } from "./stories";
 
 const IS_LINUX = process.platform === "linux";
 const SKIP_REASON =
@@ -93,7 +93,7 @@ async function captureStory(
   const finalHeight = Math.min(Math.max(scrollHeight, 720), MAX_HEIGHT);
   if (finalHeight !== 720) {
     await page.setViewportSize({ width, height: finalHeight });
-    await page.waitForTimeout(50);
+    await waitForStableBox(page.locator("#storybook-root"));
   }
 
   const layer = await openLayer(page, storyId);

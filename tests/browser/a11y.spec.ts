@@ -16,9 +16,13 @@ const baseAxeSource = fs.readFileSync(require.resolve("axe-core"), "utf8");
 
 const PAGE_LEVEL_RULES = ["region", "page-has-heading-one", "landmark-one-main"];
 
-async function runAxeCheck(page: Page, label: string): Promise<void> {
+async function runAxeCheck(
+  page: Page,
+  label: string,
+  extraDisabledRules: string[] = [],
+): Promise<void> {
   const storyA11y = await readStoryA11yParameter(page);
-  const disabledRules = [...PAGE_LEVEL_RULES];
+  const disabledRules = [...PAGE_LEVEL_RULES, ...extraDisabledRules];
   const rulesWithSelector: Array<{ id: string; enabled?: boolean; selector?: string }> = [];
 
   if (storyA11y?.config?.rules) {
@@ -63,7 +67,17 @@ for (const theme of THEMES) {
         const checkErrors = await openStory(page, story.id, { theme });
         const layer = await openLayer(page, story.id);
         expect(layer, `Expected open layer for ${story.id}`).not.toBeNull();
-        await runAxeCheck(page, `${story.id} [${theme.skin}/${theme.scheme}] [open layer]`);
+        const waitRole = OPEN_LAYERS[story.id]!.waitRole;
+        // Radix hideOthers sets aria-hidden="true" (not inert) on #storybook-root while
+        // keeping focus inside open menu/listbox layers; keyboard.spec.ts verifies Tab and
+        // Shift+Tab stay inside all three. Dialogs keep aria-hidden-focus enabled.
+        const extraDisabled =
+          waitRole === "menu" || waitRole === "listbox" ? ["aria-hidden-focus"] : [];
+        await runAxeCheck(
+          page,
+          `${story.id} [${theme.skin}/${theme.scheme}] [open layer]`,
+          extraDisabled,
+        );
         await expect(layer!).toBeVisible();
         checkErrors();
       });

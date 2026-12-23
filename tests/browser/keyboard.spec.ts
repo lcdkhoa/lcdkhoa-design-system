@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { listStories, openStory, THEMES, type Theme } from "./stories";
+import { listStories, OPEN_LAYERS, openStory, THEMES, type Theme } from "./stories";
 
 const MAX_TAB_STOPS = 60;
 
@@ -24,24 +24,7 @@ const EXTRA_FOCUS_STORIES: Array<{ title: string; storyId: string }> = [
   },
 ];
 
-// Components whose content lives in a layer that must also be checked while open.
-const LAYER_OPENERS: Record<
-  string,
-  {
-    triggerRole?: "button" | "combobox";
-    triggerName: RegExp;
-    layerRole: "dialog" | "menu" | "listbox";
-  }
-> = {
-  "UI/ModernDialog": { triggerName: /Mở hộp thoại xác nhận/, layerRole: "dialog" },
-  "UI/ModernFormDrawer": { triggerName: /Mở ngăn biểu mẫu/, layerRole: "dialog" },
-  "UI/ModernMenu": { triggerName: /Tài khoản/, layerRole: "menu" },
-  "UI/ModernSelect": { triggerRole: "combobox", triggerName: /Môn học/, layerRole: "listbox" },
-  "UI/ModernDateTimePicker": { triggerName: /Hạn nộp bài/, layerRole: "dialog" },
-  "UI/ModernPopover": { triggerName: /Bộ lọc/, layerRole: "dialog" },
-  "Components/ModernFilter": { triggerName: /lọc|filter/i, layerRole: "dialog" },
-  "UI/ModernImportButton": { triggerName: /Nhập câu hỏi/, layerRole: "menu" },
-};
+// Components whose content lives in a layer that must also be checked while open live in OPEN_LAYERS (stories.ts).
 
 async function tabTo(page: Page, target: Locator, maxTabs = MAX_TAB_STOPS): Promise<void> {
   for (let i = 0; i < maxTabs; i++) {
@@ -114,9 +97,15 @@ function isTransparent(color: string): boolean {
   return parsed !== null && parsed[3] === 0;
 }
 
+interface BgLayer {
+  backgroundColor: string;
+  backgroundImage: string;
+}
+
 interface FrameStyle {
   outlineStyle: string;
   outlineWidth: number;
+  outlineOffset: number;
   outlineColor: string;
   boxShadow: string;
   borderTopColor: string;
@@ -128,13 +117,75 @@ interface FrameStyle {
   borderBottomWidth: number;
   borderLeftWidth: number;
   backgroundColor: string;
-  backdropColor: string;
+  ownLayers: BgLayer[];
+  parentLayers: BgLayer[];
 }
 
 interface FocusCheckResult {
   visible: boolean;
   ratio: number;
   sign: string;
+}
+
+const GRADIENT_FN_RE = /\b(?:repeating-)?(?:linear|radial|conic)-gradient\(/i;
+const COLOR_TOKEN_RE = /rgba?\(\s*[\d.]+[,\s]+[\d.]+[,\s]+[\d.]+(?:\s*[,/]\s*[\d.]+)?\s*\)/gi;
+
+function resolveBackdrops(layers: BgLayer[]): Rgb[] {
+  let bases: Rgb[] = [[255, 255, 255]];
+
+  // Layers are collected top-to-bottom (closest element first); composite bottom-to-top.
+  for (let i = layers.length - 1; i >= 0; i--) {
+    const layer = layers[i]!;
+    const bgParsed = parseColor(layer.backgroundColor);
+    if (bgParsed && bgParsed[3] > 0) {
+      if (bgParsed[3] >= 1) {
+        bases = [[bgParsed[0], bgParsed[1], bgParsed[2]]];
+      } else {
+        bases = bases.map((base) => compositeOver(bgParsed, base));
+      }
+    }
+
+    if (layer.backgroundImage && layer.backgroundImage !== "none") {
+      if (!GRADIENT_FN_RE.test(layer.backgroundImage)) {
+        throw new Error(
+          `Cannot measure focus contrast over non-gradient background-image: ${layer.backgroundImage}`,
+        );
+      }
+      const stopMatches = layer.backgroundImage.match(COLOR_TOKEN_RE);
+      if (!stopMatches || stopMatches.length === 0) {
+        throw new Error(
+          `No colour stops found in gradient background-image: ${layer.backgroundImage}`,
+        );
+      }
+      const seen = new Set<string>();
+      const next: Rgb[] = [];
+      for (const stopStr of stopMatches) {
+        const stop = parseColor(stopStr);
+        if (!stop) continue;
+        for (const base of bases) {
+          const rgb =
+            stop[3] >= 1 ? ([stop[0], stop[1], stop[2]] as Rgb) : compositeOver(stop, base);
+          const key = `${Math.round(rgb[0])},${Math.round(rgb[1])},${Math.round(rgb[2])}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            next.push(rgb);
+          }
+        }
+      }
+      if (next.length > 0) bases = next;
+    }
+  }
+
+  return bases;
+}
+
+function minContrastAgainstBackdrops(fg: Rgba, backdrops: Rgb[]): number {
+  let min = Infinity;
+  for (const bg of backdrops) {
+    const ratio = contrastRatio(compositeOver(fg, bg), bg);
+    if (ratio < min) min = ratio;
+  }
+  return min;
 }
 
 function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): FocusCheckResult {
@@ -145,10 +196,10 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
   for (let i = 0; i < len; i++) {
     const b = before[i]!;
     const a = after[i]!;
-    const backdropParsed = parseColor(b.backdropColor) ?? parseColor(a.backdropColor);
-    const backdropRgb: Rgb = backdropParsed
-      ? compositeOver(backdropParsed, [255, 255, 255])
-      : [255, 255, 255];
+    const parentBackdrops = resolveBackdrops(
+      b.parentLayers.length > 0 ? b.parentLayers : a.parentLayers,
+    );
+    const ownBackdrops = resolveBackdrops(b.ownLayers.length > 0 ? b.ownLayers : a.ownLayers);
 
     const hasOutline =
       a.outlineStyle !== "none" &&
@@ -160,7 +211,15 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
     if (hasOutline) {
       const parsed = parseColor(a.outlineColor);
       if (parsed) {
-        const ratio = contrastRatio(compositeOver(parsed, backdropRgb), backdropRgb);
+        // Negative offset lies on the element's own background; positive on the parent's;
+        // zero lies on the boundary between both, so the worse ratio counts.
+        const targetBackdrops =
+          a.outlineOffset < 0
+            ? ownBackdrops
+            : a.outlineOffset > 0
+              ? parentBackdrops
+              : [...ownBackdrops, ...parentBackdrops];
+        const ratio = minContrastAgainstBackdrops(parsed, targetBackdrops);
         if (ratio > bestRatio) {
           bestRatio = ratio;
           bestSign = "outline";
@@ -177,7 +236,8 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
         if (!colorMatch || !lengths.some((n) => n > 0)) continue;
         const parsed = parseColor(colorMatch[0]);
         if (!parsed || parsed[3] === 0) continue;
-        const ratio = contrastRatio(compositeOver(parsed, backdropRgb), backdropRgb);
+        const targetBackdrops = /\binset\b/i.test(part) ? ownBackdrops : parentBackdrops;
+        const ratio = minContrastAgainstBackdrops(parsed, targetBackdrops);
         if (ratio > bestRatio) {
           bestRatio = ratio;
           bestSign = "box-shadow";
@@ -210,28 +270,50 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
       const aParsed = parseColor(ac);
       const bParsed = parseColor(bc);
       if (!aParsed) continue;
-      const aRgb = compositeOver(aParsed, backdropRgb);
-      const bRgb = bParsed ? compositeOver(bParsed, backdropRgb) : backdropRgb;
-      const ratio = contrastRatio(aRgb, bRgb);
-      if (ratio > bestRatio) {
-        bestRatio = ratio;
-        bestSign = label;
+
+      // Colour changes compare focused vs unfocused border colour.
+      if (ac !== bc) {
+        let minRatio = Infinity;
+        for (const bg of parentBackdrops) {
+          const aRgb = compositeOver(aParsed, bg);
+          const bRgb = bParsed ? compositeOver(bParsed, bg) : bg;
+          const r = contrastRatio(aRgb, bRgb);
+          if (r < minRatio) minRatio = r;
+        }
+        if (minRatio > bestRatio) {
+          bestRatio = minRatio;
+          bestSign = label;
+        }
+        if (minRatio >= 3) return { visible: true, ratio: minRatio, sign: label };
       }
-      if (ratio >= 3) return { visible: true, ratio, sign: label };
+
+      // A border that grows by at least 1px counts when its colour has 3:1 against the background behind it.
+      if (aw - bw >= 1) {
+        const ratio = minContrastAgainstBackdrops(aParsed, parentBackdrops);
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestSign = label;
+        }
+        if (ratio >= 3) return { visible: true, ratio, sign: label };
+      }
     }
 
     if (!isTransparent(a.backgroundColor) && a.backgroundColor !== b.backgroundColor) {
       const aParsed = parseColor(a.backgroundColor);
       const bParsed = parseColor(b.backgroundColor);
       if (aParsed) {
-        const aRgb = compositeOver(aParsed, backdropRgb);
-        const bRgb = bParsed ? compositeOver(bParsed, backdropRgb) : backdropRgb;
-        const ratio = contrastRatio(aRgb, bRgb);
-        if (ratio > bestRatio) {
-          bestRatio = ratio;
+        let minRatio = Infinity;
+        for (const bg of parentBackdrops) {
+          const aRgb = compositeOver(aParsed, bg);
+          const bRgb = bParsed ? compositeOver(bParsed, bg) : bg;
+          const r = contrastRatio(aRgb, bRgb);
+          if (r < minRatio) minRatio = r;
+        }
+        if (minRatio > bestRatio) {
+          bestRatio = minRatio;
           bestSign = "background";
         }
-        if (ratio >= 3) return { visible: true, ratio, sign: "background" };
+        if (minRatio >= 3) return { visible: true, ratio: minRatio, sign: "background" };
       }
     }
   }
@@ -240,20 +322,25 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
 }
 
 function readElementFrames(el: Element): FrameStyle[] {
-  const getBackdrop = (start: Element): string => {
-    let cur: Element | null = start.parentElement;
+  const collectLayers = (start: Element | null): BgLayer[] => {
+    const layers: BgLayer[] = [];
+    let cur: Element | null = start;
     while (cur) {
-      const bg = window.getComputedStyle(cur).backgroundColor;
-      if (
-        bg &&
-        bg !== "transparent" &&
-        !/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0\s*\)$/i.test(bg)
-      ) {
-        return bg;
+      const cs = window.getComputedStyle(cur);
+      const bg = cs.backgroundColor;
+      const bgImg = cs.backgroundImage;
+      const hasBgImg = Boolean(bgImg && bgImg !== "none");
+      const m = bg
+        ?.trim()
+        .match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
+      const alpha = m ? (m[4] === undefined ? 1 : Number(m[4])) : 0;
+      if (alpha > 0 || hasBgImg) {
+        layers.push({ backgroundColor: bg, backgroundImage: hasBgImg ? bgImg : "none" });
+        if (alpha >= 1) break;
       }
       cur = cur.parentElement;
     }
-    return "rgb(255, 255, 255)";
+    return layers;
   };
 
   const frames: Element[] = [el];
@@ -273,6 +360,7 @@ function readElementFrames(el: Element): FrameStyle[] {
     return {
       outlineStyle: s.outlineStyle,
       outlineWidth: parseFloat(s.outlineWidth) || 0,
+      outlineOffset: parseFloat(s.outlineOffset) || 0,
       outlineColor: s.outlineColor,
       boxShadow: s.boxShadow,
       borderTopColor: s.borderTopColor,
@@ -284,7 +372,8 @@ function readElementFrames(el: Element): FrameStyle[] {
       borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
       borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
       backgroundColor: s.backgroundColor,
-      backdropColor: getBackdrop(node),
+      ownLayers: collectLayers(node),
+      parentLayers: collectLayers(node.parentElement),
     };
   });
 }
@@ -1114,6 +1203,40 @@ test.describe("Keyboard: overlays", () => {
     await expect(closeBtn).toBeHidden();
     checkErrors();
   });
+
+  for (const storyId of [
+    "ui-modernimportbutton--default",
+    "ui-modernmenu--with-header",
+    "ui-modernselect--default",
+  ]) {
+    test(`${storyId} keeps Tab x3 and Shift+Tab x3 inside open layer`, async ({ page }) => {
+      const spec = OPEN_LAYERS[storyId]!;
+      const checkErrors = await openStory(page, storyId);
+      const trigger = page
+        .getByRole(spec.triggerRole ?? "button", { name: spec.triggerName })
+        .first();
+      await tabTo(page, trigger);
+      await page.keyboard.press("Enter");
+      const layer = page.getByRole(spec.waitRole).first();
+      await expect(layer).toBeVisible();
+      await waitForFocusMove(page);
+
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press("Tab");
+        const inside = await layer.evaluate((el) => el.contains(document.activeElement));
+        expect(inside, `Tab #${i + 1} must stay inside ${spec.waitRole} of ${storyId}`).toBe(true);
+      }
+      for (let i = 0; i < 3; i++) {
+        await page.keyboard.press("Shift+Tab");
+        const inside = await layer.evaluate((el) => el.contains(document.activeElement));
+        expect(inside, `Shift+Tab #${i + 1} must stay inside ${spec.waitRole} of ${storyId}`).toBe(
+          true,
+        );
+      }
+      await page.keyboard.press("Escape");
+      checkErrors();
+    });
+  }
 });
 
 test.describe("Keyboard: data components", () => {
@@ -1288,8 +1411,8 @@ test.describe("Keyboard: visible focus on every tab stop (3 themes)", () => {
           expected,
         );
 
-        const layer = LAYER_OPENERS[title];
-        if (layer && layer.layerRole === "dialog") {
+        const layer = OPEN_LAYERS[storyId];
+        if (layer && layer.waitRole === "dialog") {
           await openStory(page, storyId, themeOpts);
           const opener = page
             .getByRole(layer.triggerRole ?? "button", { name: layer.triggerName })
@@ -1297,15 +1420,15 @@ test.describe("Keyboard: visible focus on every tab stop (3 themes)", () => {
           await tabTo(page, opener);
           await page.keyboard.press("Enter");
           await waitForFocusMove(page);
-          const layerLocator = page.getByRole(layer.layerRole);
+          const layerLocator = page.getByRole(layer.waitRole);
           await expect(layerLocator).toBeVisible();
-          const layerExpected = await countExpectedTabStops(page, `[role="${layer.layerRole}"]`);
+          const layerExpected = await countExpectedTabStops(page, `[role="${layer.waitRole}"]`);
           if (layerExpected > 0) {
             await verifyVisibleFocusStops(
               page,
-              `${title} (${storyId}) [${theme.skin}/${theme.scheme}] [open ${layer.layerRole}]`,
+              `${title} (${storyId}) [${theme.skin}/${theme.scheme}] [open ${layer.waitRole}]`,
               layerExpected,
-              `[role="${layer.layerRole}"]`,
+              `[role="${layer.waitRole}"]`,
             );
           }
         }
