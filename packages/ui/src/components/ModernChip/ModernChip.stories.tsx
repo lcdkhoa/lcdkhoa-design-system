@@ -59,6 +59,8 @@ export const Sizes: Story = {
 function InteractiveChipDemo() {
   const [selected, setSelected] = useState(false);
   const [clicks, setClicks] = useState(0);
+  const [cdClicks, setCdClicks] = useState(0);
+  const [cdDeletes, setCdDeletes] = useState(0);
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       <ModernChip
@@ -80,8 +82,8 @@ function InteractiveChipDemo() {
       <ModernChip
         tone="info"
         label="Click & delete"
-        onClick={() => undefined}
-        onDelete={() => undefined}
+        onClick={() => setCdClicks((c) => c + 1)}
+        onDelete={() => setCdDeletes((d) => d + 1)}
       />
       <ModernChip
         tone="brand"
@@ -103,6 +105,9 @@ function InteractiveChipDemo() {
         onDelete={() => undefined}
       />
       <output aria-live="polite">Filter clicks: {clicks}</output>
+      <output aria-live="polite" aria-label="Click & delete counts">
+        Click &amp; delete: clicks={cdClicks}, deletes={cdDeletes}
+      </output>
     </div>
   );
 }

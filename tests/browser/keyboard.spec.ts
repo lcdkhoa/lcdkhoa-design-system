@@ -334,20 +334,110 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
 }
 
 function readElementFrames(el: Element): FrameStyle[] {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1;
+  canvas.height = 1;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ctx) {
+    throw new Error("Could not create 2D canvas context to normalize CSS colours.");
+  }
+
+  const normalizeColor = (raw: string): string => {
+    const trimmed = raw.trim();
+    if (!trimmed) return "rgba(0, 0, 0, 0)";
+    if (trimmed.toLowerCase() === "transparent") return "rgba(0, 0, 0, 0)";
+    if (!CSS.supports("color", trimmed)) {
+      throw new Error(`Unreadable CSS colour: ${trimmed}`);
+    }
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = "rgba(0, 0, 0, 0)";
+    ctx.fillStyle = trimmed;
+    ctx.fillRect(0, 0, 1, 1);
+    const data = ctx.getImageData(0, 0, 1, 1).data;
+    const a = Number((data[3]! / 255).toFixed(4));
+    return `rgba(${data[0]}, ${data[1]}, ${data[2]}, ${a})`;
+  };
+
+  // Extract balanced CSS function colour tokens (supports color(srgb ...), color-mix(...), oklch(...), etc.).
+  const normalizeGradientStops = (bgImg: string): string => {
+    const COLOR_FN_START = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/gi;
+    const out: string[] = [];
+    let match: RegExpExecArray | null;
+    while ((match = COLOR_FN_START.exec(bgImg)) !== null) {
+      let depth = 0;
+      let end = match.index;
+      for (let i = match.index; i < bgImg.length; i++) {
+        if (bgImg[i] === "(") depth += 1;
+        else if (bgImg[i] === ")") {
+          depth -= 1;
+          if (depth === 0) {
+            end = i + 1;
+            break;
+          }
+        }
+      }
+      if (depth !== 0) {
+        throw new Error(`Malformed colour token in background-image: ${bgImg}`);
+      }
+      const token = bgImg.slice(match.index, end);
+      out.push(normalizeColor(token));
+      COLOR_FN_START.lastIndex = end;
+    }
+    if (out.length === 0) {
+      throw new Error(`No colour stops found in gradient background-image: ${bgImg}`);
+    }
+    return `linear-gradient(${out.join(", ")})`;
+  };
+
+  const normalizeBoxShadow = (boxShadow: string): string => {
+    if (!boxShadow || boxShadow === "none") return "none";
+    const COLOR_FN_START = /\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|color-mix)\(/gi;
+    let result = "";
+    let last = 0;
+    let match: RegExpExecArray | null;
+    while ((match = COLOR_FN_START.exec(boxShadow)) !== null) {
+      let depth = 0;
+      let end = match.index;
+      for (let i = match.index; i < boxShadow.length; i++) {
+        if (boxShadow[i] === "(") depth += 1;
+        else if (boxShadow[i] === ")") {
+          depth -= 1;
+          if (depth === 0) {
+            end = i + 1;
+            break;
+          }
+        }
+      }
+      if (depth !== 0) {
+        throw new Error(`Malformed colour token in box-shadow: ${boxShadow}`);
+      }
+      result += boxShadow.slice(last, match.index);
+      result += normalizeColor(boxShadow.slice(match.index, end));
+      last = end;
+      COLOR_FN_START.lastIndex = end;
+    }
+    result += boxShadow.slice(last);
+    return result;
+  };
+
   const collectLayers = (start: Element | null): BgLayer[] => {
     const layers: BgLayer[] = [];
     let cur: Element | null = start;
     while (cur) {
       const cs = window.getComputedStyle(cur);
-      const bg = cs.backgroundColor;
+      const rawBg = cs.backgroundColor;
+      const bg = normalizeColor(rawBg);
       const bgImg = cs.backgroundImage;
       const hasBgImg = Boolean(bgImg && bgImg !== "none");
-      const m = bg
-        ?.trim()
-        .match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
-      const alpha = m ? (m[4] === undefined ? 1 : Number(m[4])) : 0;
+      const m = bg.match(/^rgba\(\s*(\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\s*\)$/);
+      const alpha = m ? Number(m[4]) : 0;
       if (alpha > 0 || hasBgImg) {
-        layers.push({ backgroundColor: bg, backgroundImage: hasBgImg ? bgImg : "none" });
+        const isGradient =
+          hasBgImg && /\b(?:repeating-)?(?:linear|radial|conic)-gradient\(/i.test(bgImg);
+        layers.push({
+          backgroundColor: bg,
+          backgroundImage: !hasBgImg ? "none" : isGradient ? normalizeGradientStops(bgImg) : bgImg,
+        });
         if (alpha >= 1) break;
       }
       cur = cur.parentElement;
@@ -390,17 +480,17 @@ function readElementFrames(el: Element): FrameStyle[] {
       outlineStyle: s.outlineStyle,
       outlineWidth: parseFloat(s.outlineWidth) || 0,
       outlineOffset: parseFloat(s.outlineOffset) || 0,
-      outlineColor: s.outlineColor,
-      boxShadow: s.boxShadow,
-      borderTopColor: s.borderTopColor,
-      borderRightColor: s.borderRightColor,
-      borderBottomColor: s.borderBottomColor,
-      borderLeftColor: s.borderLeftColor,
+      outlineColor: normalizeColor(s.outlineColor),
+      boxShadow: normalizeBoxShadow(s.boxShadow),
+      borderTopColor: normalizeColor(s.borderTopColor),
+      borderRightColor: normalizeColor(s.borderRightColor),
+      borderBottomColor: normalizeColor(s.borderBottomColor),
+      borderLeftColor: normalizeColor(s.borderLeftColor),
       borderTopWidth: parseFloat(s.borderTopWidth) || 0,
       borderRightWidth: parseFloat(s.borderRightWidth) || 0,
       borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
       borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
-      backgroundColor: s.backgroundColor,
+      backgroundColor: normalizeColor(s.backgroundColor),
       ownLayers: collectLayers(node),
       parentLayers:
         (parseFloat(s.outlineOffset) || 0) > 0
@@ -794,43 +884,62 @@ test.describe("Keyboard: action controls", () => {
     checkErrors();
   });
 
-  test("ModernImportButton opens with Space, highlights on ArrowDown, skips disabled option", async ({
-    page,
-  }) => {
-    const checkErrors = await openStory(page, "ui-modernimportbutton--default");
-    const trigger = page.getByRole("button", { name: "Nhập câu hỏi" });
-    const output = page.locator("output");
+  for (const theme of THEMES) {
+    test(`ModernImportButton opens with Space, highlights on ArrowDown, skips disabled option [${theme.skin}/${theme.scheme}]`, async ({
+      page,
+    }) => {
+      const checkErrors = await openStory(page, "ui-modernimportbutton--default", { theme });
+      const trigger = page.getByRole("button", { name: "Nhập câu hỏi" });
+      const output = page.locator("output");
 
-    await tabTo(page, trigger);
-    await page.keyboard.press("Space");
-    await waitForFocusMove(page);
+      await tabTo(page, trigger);
+      await page.keyboard.press("Space");
+      await waitForFocusMove(page);
 
-    const secondItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
-    await verifyHighlightDiffers(page, secondItem, "ModernImportButton menu");
-    await page.keyboard.press("Enter");
-    await expect(output).toHaveText("Đã chọn: Excel (1)");
-    await expect(trigger).toBeFocused();
+      const secondItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
+      await verifyHighlightDiffers(
+        page,
+        secondItem,
+        `ModernImportButton menu [${theme.skin}/${theme.scheme}]`,
+      );
+      await page.keyboard.press("Enter");
+      await expect(output).toHaveText("Đã chọn: Excel (1)");
+      await expect(trigger).toBeFocused();
 
-    await openStory(page, "ui-modernimportbutton--custom-trigger-and-disabled-option");
-    const customTrigger = page.getByRole("button", { name: /Tải tệp/ });
-    await tabTo(page, customTrigger);
-    await page.keyboard.press("Enter");
-    await waitForFocusMove(page);
-    await expect(page.getByRole("menuitem", { name: "Nhập từ bảng tính" })).toHaveAttribute(
-      "aria-disabled",
-      "true",
-    );
-    await page.keyboard.press("Escape");
-    await expect(customTrigger).toBeFocused();
-    checkErrors();
-  });
+      await openStory(page, "ui-modernimportbutton--custom-trigger-and-disabled-option", { theme });
+      const customTrigger = page.getByRole("button", { name: /Tải tệp/ });
+      await tabTo(page, customTrigger);
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      const disabledItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
+      await expect(disabledItem).toHaveAttribute("aria-disabled", "true");
+      await expect(output).toHaveText("Đã chọn: chưa có (0)");
+      // Attempt to reach and activate the disabled option by keyboard.
+      await page.keyboard.press("ArrowDown");
+      await waitForFocusMove(page);
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      await expect(output).not.toContainText("Excel");
+      await expect(output).toHaveText("Đã chọn: Word (1)");
+      // Try again using End -> Enter (skipping disabled item).
+      await tabTo(page, customTrigger);
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      await page.keyboard.press("End");
+      await waitForFocusMove(page);
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      await expect(output).not.toContainText("Excel");
+      checkErrors();
+    });
+  }
 
   test("ModernChip clickable activates once on Enter and Space; disabled chip is skipped", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "display-modernchip--interactive-and-deletable");
     const chip = page.getByRole("button", { name: "Filter" });
-    const output = page.locator("output");
+    const output = page.locator("output").filter({ hasText: "Filter clicks:" });
 
     await tabTo(page, chip);
     await page.keyboard.press("Enter");
@@ -843,6 +952,23 @@ test.describe("Keyboard: action controls", () => {
     const stops = await collectTabStops(page);
     expect(stops).not.toContain("Disabled");
     expect(stops).not.toContain("Xoá Disabled");
+    checkErrors();
+  });
+
+  test("ModernChip delete button calls onDelete once on Enter and Space without calling onClick", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "display-modernchip--interactive-and-deletable");
+    const deleteBtn = page.getByRole("button", { name: "Xoá Click & delete" });
+    const output = page.getByLabel("Click & delete counts");
+
+    await tabTo(page, deleteBtn);
+    await expect(deleteBtn).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(output).toHaveText("Click & delete: clicks=0, deletes=1");
+
+    await page.keyboard.press("Space");
+    await expect(output).toHaveText("Click & delete: clicks=0, deletes=2");
     checkErrors();
   });
 });
@@ -985,45 +1111,51 @@ test.describe("Keyboard: dropzone", () => {
 });
 
 test.describe("Keyboard: select & date picker", () => {
-  test("ModernSelect opens with Enter/Space/Arrow, highlights, type-aheads, selects, closes", async ({
-    page,
-  }) => {
-    const checkErrors = await openStory(page, "ui-modernselect--default");
-    const trigger = page.getByRole("combobox", { name: "Môn học" });
-    await tabTo(page, trigger);
+  for (const theme of THEMES) {
+    test(`ModernSelect opens with Enter/Space/Arrow, highlights, type-aheads, selects, closes [${theme.skin}/${theme.scheme}]`, async ({
+      page,
+    }) => {
+      const checkErrors = await openStory(page, "ui-modernselect--default", { theme });
+      const trigger = page.getByRole("combobox", { name: "Môn học" });
+      await tabTo(page, trigger);
 
-    await page.keyboard.press("Enter");
-    const listbox = page.getByRole("listbox");
-    await expect(listbox).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(listbox).toBeHidden();
-    await expect(trigger).toBeFocused();
+      await page.keyboard.press("Enter");
+      const listbox = page.getByRole("listbox");
+      await expect(listbox).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(listbox).toBeHidden();
+      await expect(trigger).toBeFocused();
 
-    await page.keyboard.press("Space");
-    await expect(listbox).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(listbox).toBeHidden();
-    await expect(trigger).toBeFocused();
+      await page.keyboard.press("Space");
+      await expect(listbox).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(listbox).toBeHidden();
+      await expect(trigger).toBeFocused();
 
-    await page.keyboard.press("ArrowDown");
-    await expect(listbox).toBeVisible();
-    await waitForFocusMove(page);
-    const secondOption = page.getByRole("option", { name: "Toán học" });
-    await verifyHighlightDiffers(page, secondOption, "ModernSelect listbox");
-    await page.keyboard.press("Enter");
-    await expect(listbox).toBeHidden();
-    await expect(trigger).toBeFocused();
-    await expect(trigger).toContainText("Toán học");
+      await page.keyboard.press("ArrowDown");
+      await expect(listbox).toBeVisible();
+      await waitForFocusMove(page);
+      const secondOption = page.getByRole("option", { name: "Toán học" });
+      await verifyHighlightDiffers(
+        page,
+        secondOption,
+        `ModernSelect listbox [${theme.skin}/${theme.scheme}]`,
+      );
+      await page.keyboard.press("Enter");
+      await expect(listbox).toBeHidden();
+      await expect(trigger).toBeFocused();
+      await expect(trigger).toContainText("Toán học");
 
-    await page.keyboard.press("ArrowDown");
-    await expect(listbox).toBeVisible();
-    await waitForFocusMove(page);
-    await page.keyboard.type("Ngữ");
-    await waitForFocusMove(page);
-    await page.keyboard.press("Enter");
-    await expect(trigger).toContainText("Ngữ văn");
-    checkErrors();
-  });
+      await page.keyboard.press("ArrowDown");
+      await expect(listbox).toBeVisible();
+      await waitForFocusMove(page);
+      await page.keyboard.type("Ngữ");
+      await waitForFocusMove(page);
+      await page.keyboard.press("Enter");
+      await expect(trigger).toContainText("Ngữ văn");
+      checkErrors();
+    });
+  }
 
   test("ModernDateTimePicker moves focus by day with arrows, switches month with PageUp/PageDown, selects, closes", async ({
     page,
@@ -1079,48 +1211,52 @@ test.describe("Keyboard: select & date picker", () => {
 });
 
 test.describe("Keyboard: overlays", () => {
-  test("ModernMenu highlights on ArrowDown, supports Home/End, Enter selects focused item, Escape returns focus", async ({
-    page,
-  }) => {
-    const checkErrors = await openStory(page, "ui-modernmenu--selected");
-    const trigger = page.getByRole("button", { name: "Sắp xếp" });
-    await tabTo(page, trigger);
-    await page.keyboard.press("Enter");
-    await waitForFocusMove(page);
+  for (const theme of THEMES) {
+    test(`ModernMenu highlights on ArrowDown, supports Home/End, Enter selects focused item, Escape returns focus [${theme.skin}/${theme.scheme}]`, async ({
+      page,
+    }) => {
+      const checkErrors = await openStory(page, "ui-modernmenu--selected", { theme });
+      const trigger = page.getByRole("button", { name: "Sắp xếp" });
+      await tabTo(page, trigger);
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
 
-    const menu = page.getByRole("menu");
-    await expect(menu).toBeVisible();
+      const menu = page.getByRole("menu");
+      await expect(menu).toBeVisible();
 
-    const firstItem = page.locator('[role^="menuitem"]').filter({ hasText: "Mới nhất trước" });
-    const lastItem = page.locator('[role^="menuitem"]').filter({ hasText: "Theo tên từ A đến Z" });
-    await verifyHighlightDiffers(page, firstItem, "ModernMenu");
+      const firstItem = page.locator('[role^="menuitem"]').filter({ hasText: "Mới nhất trước" });
+      const lastItem = page
+        .locator('[role^="menuitem"]')
+        .filter({ hasText: "Theo tên từ A đến Z" });
+      await verifyHighlightDiffers(page, firstItem, `ModernMenu [${theme.skin}/${theme.scheme}]`);
 
-    await page.keyboard.press("End");
-    await waitForFocusMove(page);
-    await expect(lastItem).toBeFocused();
+      await page.keyboard.press("End");
+      await waitForFocusMove(page);
+      await expect(lastItem).toBeFocused();
 
-    await page.keyboard.press("Home");
-    await waitForFocusMove(page);
-    await expect(firstItem).toBeFocused();
+      await page.keyboard.press("Home");
+      await waitForFocusMove(page);
+      await expect(firstItem).toBeFocused();
 
-    await page.keyboard.press("Escape");
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
+      await page.keyboard.press("Escape");
+      await expect(menu).toBeHidden();
+      await expect(trigger).toBeFocused();
 
-    await page.keyboard.press("Enter");
-    await waitForFocusMove(page);
-    await page.keyboard.press("End");
-    await waitForFocusMove(page);
-    await page.keyboard.press("Enter");
-    await expect(menu).toBeHidden();
-    await expect(trigger).toBeFocused();
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      await page.keyboard.press("End");
+      await waitForFocusMove(page);
+      await page.keyboard.press("Enter");
+      await expect(menu).toBeHidden();
+      await expect(trigger).toBeFocused();
 
-    await page.keyboard.press("Enter");
-    await waitForFocusMove(page);
-    await expect(lastItem).toHaveAttribute("aria-checked", "true");
-    await page.keyboard.press("Escape");
-    checkErrors();
-  });
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+      await expect(lastItem).toHaveAttribute("aria-checked", "true");
+      await page.keyboard.press("Escape");
+      checkErrors();
+    });
+  }
 
   test("ModernPopover opens with Space, Tab reaches content, Escape closes and returns focus", async ({
     page,
@@ -1362,10 +1498,13 @@ test.describe("Keyboard: data components", () => {
     await expect(firstViewBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(output).toHaveText("Row clicks: 2 (Nguyễn An), Button clicks: 1");
+
+    await page.keyboard.press("Space");
+    await expect(output).toHaveText("Row clicks: 2 (Nguyễn An), Button clicks: 2");
     checkErrors();
   });
 
-  test("ModernFilter moves focus into panel, traps Tab, returns focus on Apply and Escape", async ({
+  test("ModernFilter moves focus into panel, wraps Tab/Shift+Tab, returns focus on Apply and Escape", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "components-modernfilter--default");
@@ -1380,11 +1519,43 @@ test.describe("Keyboard: data components", () => {
     const insideStart = await dialog.evaluate((el) => el.contains(document.activeElement));
     expect(insideStart, "Focus must move into filter panel when opened").toBe(true);
 
-    for (let i = 0; i < 6; i++) {
-      await page.keyboard.press("Tab");
-      const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
-      expect(inside, "Tab must stay inside filter panel").toBe(true);
-    }
+    const focusables = dialog.locator(
+      'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    const count = await focusables.count();
+    expect(
+      count,
+      "Expected filter panel to have at least 2 focusable controls",
+    ).toBeGreaterThanOrEqual(2);
+    const firstControl = focusables.first();
+    const lastControl = focusables.last();
+
+    const firstName = await firstControl.evaluate(
+      (el) => el.getAttribute("aria-label") || el.textContent?.trim() || el.tagName,
+    );
+    const lastName = await lastControl.evaluate(
+      (el) => el.getAttribute("aria-label") || el.textContent?.trim() || el.tagName,
+    );
+
+    await tabTo(page, lastControl);
+    await page.keyboard.press("Tab");
+    const afterTabName = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el?.getAttribute("aria-label") || el?.textContent?.trim() || el?.tagName || "";
+    });
+    expect(afterTabName, `Tab from last control "${lastName}" must wrap to "${firstName}"`).toBe(
+      firstName,
+    );
+
+    await page.keyboard.press("Shift+Tab");
+    const afterShiftTabName = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      return el?.getAttribute("aria-label") || el?.textContent?.trim() || el?.tagName || "";
+    });
+    expect(
+      afterShiftTabName,
+      `Shift+Tab from first control "${firstName}" must wrap to "${lastName}"`,
+    ).toBe(lastName);
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -1512,9 +1683,39 @@ test.describe("Keyboard: date picker extra focus states (3 themes)", () => {
       await checkSingleFocus(page, startEndpoint, "range endpoint");
 
       // Focus on a day inside the range (FIXED_RANGE is Dec 1–15 2026; day 8 is in range).
+      // The 1px outward ring sits over the neighbouring in-range cells, so measure against them too.
       const inRangeDay = dialog.locator('[class*="dayInRange"]').filter({ hasText: /^8$/ }).first();
       await expect(inRangeDay).toBeVisible();
-      await checkSingleFocus(page, inRangeDay, "day in range (16% tint)");
+      {
+        const id = "range-day-target";
+        await inRangeDay.evaluate((el, val) => el.setAttribute("data-focus-target", val), id);
+        await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+        const unfocused = await snapshotFramesByAttr(page, "data-focus-target", id);
+        await inRangeDay.focus();
+        await page.keyboard.press("Tab");
+        await page.keyboard.press("Shift+Tab");
+        const isFocused = await inRangeDay.evaluate((el) => el === document.activeElement);
+        if (!isFocused) {
+          await inRangeDay.evaluate((el) => (el as HTMLElement).focus());
+          await page.keyboard.press("Shift");
+        }
+        const focused = await snapshotFramesByAttr(page, "data-focus-target", id);
+        // Replace parentLayers on frame 0 with the neighbouring in-range cell's ownLayers.
+        const prevCell = inRangeDay.locator("xpath=preceding-sibling::*[1]");
+        const prevId = "range-prev-cell";
+        await prevCell.evaluate((el, val) => el.setAttribute("data-focus-target", val), prevId);
+        const prevFrames = await snapshotFramesByAttr(page, "data-focus-target", prevId);
+        await prevCell.evaluate((el) => el.removeAttribute("data-focus-target"));
+        const adjustedFocused = focused.map((f, idx) =>
+          idx === 0 && prevFrames[0] ? { ...f, parentLayers: prevFrames[0].ownLayers } : f,
+        );
+        const res = evaluateFocusContrast(unfocused, adjustedFocused);
+        expect(
+          res.visible,
+          `day in range (16% tint) vs neighbour cell focus contrast too low (best ${res.sign}: ${res.ratio}:1)`,
+        ).toBe(true);
+        await inRangeDay.evaluate((el) => el.removeAttribute("data-focus-target"));
+      }
 
       // Switch to month view and check focus on a month cellButton.
       const headerMonthBtn = dialog.locator('[class*="headerButton"]').first();
@@ -1531,6 +1732,9 @@ test.describe("Keyboard: date picker extra focus states (3 themes)", () => {
       const yearCell = dialog.locator('[class*="cellButton"]').first();
       await expect(yearCell).toBeVisible();
       await checkSingleFocus(page, yearCell, "year view cellButton");
+      const yearInput = dialog.locator('input[class*="yearInput"]').first();
+      await expect(yearInput).toBeVisible();
+      await checkSingleFocus(page, yearInput, "year view yearInput");
 
       await page.keyboard.press("Escape");
       checkErrors();
