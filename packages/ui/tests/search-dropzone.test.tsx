@@ -237,4 +237,43 @@ describe("ModernDropzone", () => {
     });
     expect(onFiles).not.toHaveBeenCalled();
   });
+
+  it("shows drag state for file drags, ignores text drags, resets on leave, and forwards hidden input files", () => {
+    const onFiles = vi.fn();
+    const { container } = render(<ModernDropzone label="Tải tệp" onFiles={onFiles} />);
+    const button = screen.getByRole("button", { name: "Tải tệp" });
+    const wrapper = button.parentElement!;
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const inputClick = vi.spyOn(input, "click");
+    const file = new File(["hello"], "notes.txt", { type: "text/plain" });
+
+    fireEvent.dragEnter(wrapper, { dataTransfer: { types: ["text/plain"] } });
+    expect(button.className).not.toContain("dragging");
+
+    fireEvent.dragEnter(wrapper, { dataTransfer: { types: ["Files"] } });
+    expect(button.className).toContain("dragging");
+
+    // Moving to a child fires dragEnter on the child before dragLeave on the wrapper.
+    fireEvent.dragEnter(button, { dataTransfer: { types: ["Files"] } });
+    const leaveChild = createEvent.dragLeave(wrapper);
+    Object.defineProperty(leaveChild, "relatedTarget", { value: button });
+    fireEvent(wrapper, leaveChild);
+    expect(button.className).toContain("dragging");
+
+    fireEvent.dragLeave(wrapper, { relatedTarget: null });
+    expect(button.className).not.toContain("dragging");
+
+    fireEvent.dragOver(wrapper, { dataTransfer: { types: ["Files"] } });
+    expect(button.className).toContain("dragging");
+
+    fireEvent.drop(wrapper, { dataTransfer: { types: ["Files"], files: [file] } });
+    expect(button.className).not.toContain("dragging");
+    expect(onFiles).toHaveBeenCalledWith([file]);
+
+    onFiles.mockClear();
+    fireEvent.click(button);
+    expect(inputClick).toHaveBeenCalledTimes(1);
+    fireEvent.change(input, { target: { files: [file] } });
+    expect(onFiles).toHaveBeenCalledWith([file]);
+  });
 });

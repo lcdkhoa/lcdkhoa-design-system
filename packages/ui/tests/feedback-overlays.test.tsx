@@ -363,4 +363,59 @@ describe("ModernLoadingOverlay", () => {
 
     expect(document.activeElement).toBe(button);
   });
+
+  it("stacks sequentially opened overlays and stops native pointerdown propagation", () => {
+    const docPointer = vi.fn();
+    document.addEventListener("pointerdown", docPointer);
+    const { rerender } = render(
+      <>
+        <button type="button">Opener</button>
+        <ModernLoadingOverlay open label="Đang tải 1" />
+      </>,
+    );
+    rerender(
+      <>
+        <button type="button">Opener</button>
+        <ModernLoadingOverlay open label="Đang tải 1" />
+        <ModernLoadingOverlay open label="Đang tải 2" />
+      </>,
+    );
+
+    const dialogs = screen.getAllByRole("dialog");
+    expect(dialogs).toHaveLength(2);
+    fireEvent.pointerDown(dialogs[0]!.parentElement!);
+    expect(docPointer).not.toHaveBeenCalled();
+    document.removeEventListener("pointerdown", docPointer);
+  });
+});
+
+describe("ModernSnackbar visibility pause", () => {
+  it("pauses countdown while document is hidden and resumes when visible", () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+    const hiddenGetter = vi.spyOn(document, "hidden", "get");
+    hiddenGetter.mockReturnValue(false);
+
+    render(<ModernSnackbar open autoHideDuration={1000} message="Tự ẩn" onClose={onClose} />);
+    act(() => {
+      vi.advanceTimersByTime(400);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    hiddenGetter.mockReturnValue(true);
+    document.dispatchEvent(new Event("visibilitychange"));
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    hiddenGetter.mockReturnValue(false);
+    document.dispatchEvent(new Event("visibilitychange"));
+    act(() => {
+      vi.advanceTimersByTime(700);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    hiddenGetter.mockRestore();
+  });
 });

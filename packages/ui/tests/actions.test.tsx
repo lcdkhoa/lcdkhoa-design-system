@@ -495,6 +495,41 @@ describe("ModernCopyButton & ModernShareButton", () => {
     expect(onShared).toHaveBeenCalledWith("copy");
     expect(screen.getByRole("status").textContent).toBe("Đã chép liên kết");
   });
+
+  it("ignores AbortError, forwards non-abort share errors, and reports clipboard fallback errors", async () => {
+    const user = userEvent.setup();
+    const onShared = vi.fn();
+    const onShareError = vi.fn();
+    const abortErr = Object.assign(new Error("cancelled"), { name: "AbortError" });
+    const boom = new Error("failed");
+    const share = vi.fn().mockRejectedValueOnce(abortErr).mockRejectedValueOnce(boom);
+    Object.defineProperty(navigator, "share", { value: share, configurable: true });
+
+    const { rerender } = render(
+      <ModernShareButton
+        url="https://example.com/share"
+        size="medium"
+        onShared={onShared}
+        onShareError={onShareError}
+      />,
+    );
+    const btn = screen.getByRole("button", { name: "Chia sẻ" });
+    await user.click(btn);
+    expect(onShareError).not.toHaveBeenCalled();
+
+    await user.click(btn);
+    expect(onShareError).toHaveBeenCalledWith(boom);
+
+    onShareError.mockClear();
+    Object.defineProperty(navigator, "share", { value: undefined, configurable: true });
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: vi.fn().mockRejectedValueOnce(new Error("denied")) },
+      configurable: true,
+    });
+    rerender(<ModernShareButton url="https://example.com/share" onShareError={onShareError} />);
+    await user.click(screen.getByRole("button", { name: "Chia sẻ" }));
+    expect(onShareError).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("ModernUIProvider", () => {

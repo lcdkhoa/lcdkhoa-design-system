@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernUIProvider, useModernUI } from "../src/provider/ModernUIProvider";
 import { resolvePaginationMessages } from "../src/components/ModernPagination/messages";
 import { resolveFilterMessages } from "../src/components/ModernFilter/messages";
+import { FilterChipGroup } from "../src/components/ModernFilter/FilterChipGroup";
+import { FilterDateGroup } from "../src/components/ModernFilter/FilterDateGroup";
 import { ModernTabs } from "../src/components/ModernTabs";
 import { ModernPagination } from "../src/components/ModernPagination";
 import { ModernTable } from "../src/components/ModernTable";
@@ -463,5 +465,164 @@ describe("ModernFilter", () => {
     await user.click(screen.getByRole("button", { name: "Áp dụng" }));
 
     expect(onApply).toHaveBeenCalledWith({ updatedAt: ["7days"] });
+  });
+
+  it("toggles single option, filters searchable multiselect by searchText, clears search, and shows preset caption", () => {
+    const onChange = vi.fn();
+    const messages = resolveFilterMessages("vi");
+    const { rerender } = render(
+      <FilterChipGroup
+        group={{
+          name: "status",
+          label: "Trạng thái",
+          type: "single",
+          options: [{ value: "open", label: "Đang mở" }],
+        }}
+        value={[]}
+        onChange={onChange}
+        messages={messages}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Đang mở" }));
+    expect(onChange).toHaveBeenCalledWith(["open"]);
+
+    rerender(
+      <FilterChipGroup
+        group={{
+          name: "status",
+          label: "Trạng thái",
+          type: "single",
+          options: [{ value: "open", label: "Đang mở" }],
+        }}
+        value={["open"]}
+        onChange={onChange}
+        messages={messages}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Đang mở" }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+
+    rerender(
+      <FilterChipGroup
+        group={{
+          name: "subject",
+          label: "Môn",
+          type: "multiselect",
+          searchable: true,
+          options: [
+            { value: "math", label: "Đại số", searchText: "toan hoc" },
+            { value: "lit", label: "Ngữ văn" },
+          ],
+        }}
+        value={[]}
+        onChange={onChange}
+        messages={messages}
+      />,
+    );
+    const search = screen.getByRole("textbox", { name: messages.searchInGroup });
+    const enterEvent = new KeyboardEvent("keydown", {
+      key: "Enter",
+      bubbles: true,
+      cancelable: true,
+    });
+    search.dispatchEvent(enterEvent);
+    expect(enterEvent.defaultPrevented).toBe(true);
+
+    fireEvent.change(search, { target: { value: "toan" } });
+    expect(screen.getByRole("button", { name: "Đại số" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Ngữ văn" })).toBeNull();
+
+    fireEvent.change(search, { target: { value: "zzz-khong-co" } });
+    expect(screen.getByText(messages.noOption)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole("button", { name: /xoá nội dung tìm kiếm/i }));
+    expect(screen.getByRole("button", { name: "Đại số" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Ngữ văn" })).toBeTruthy();
+
+    rerender(
+      <FilterDateGroup
+        group={{ name: "updatedAt", label: "Cập nhật", type: "dateRange" }}
+        value={["7days"]}
+        onChange={onChange}
+        messages={messages}
+      />,
+    );
+    expect(screen.getByText(messages.last7Days)).toBeTruthy();
+
+    rerender(
+      <FilterDateGroup
+        group={{ name: "updatedAt", label: "Cập nhật", type: "dateRange" }}
+        value={["custom", "2026-06-01", "2026-06-10"]}
+        onChange={onChange}
+        messages={messages}
+      />,
+    );
+    expect(screen.queryByText(messages.last7Days)).toBeNull();
+  });
+});
+
+describe("ModernTable edge cases", () => {
+  it("supports rowKey function, renders em dash for null cells, ignores repeat keys and active selections, supports Space, loading and custom empty", () => {
+    const onRowClick = vi.fn();
+    const { rerender } = render(
+      <ModernTable<{ id: string; name?: string | null }>
+        aria-label="Thành viên"
+        rowKey={(r) => `row-${r.id}`}
+        data={[{ id: "1", name: null }]}
+        columns={[
+          { key: "name", title: "Tên" },
+          { key: "actions", title: "Thao tác", renderFn: () => <button type="button">Mở</button> },
+        ]}
+        onRowClick={onRowClick}
+      />,
+    );
+
+    expect(screen.getByText("—")).toBeTruthy();
+    const row = screen.getAllByRole("row")[1]!;
+    fireEvent.click(screen.getByRole("button", { name: "Mở" }));
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(row, { key: "Enter", repeat: true });
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(row, { key: " " });
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+
+    const sel = {
+      isCollapsed: false,
+      rangeCount: 1,
+      getRangeAt: () => ({ intersectsNode: () => true }),
+      anchorNode: row,
+      focusNode: row,
+    };
+    const getSel = vi.spyOn(window, "getSelection").mockReturnValue(sel as unknown as Selection);
+    fireEvent.click(row);
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+    getSel.mockRestore();
+
+    fireEvent.click(row);
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+
+    rerender(
+      <ModernTable<{ id: string; name?: string | null }>
+        aria-label="Bảng tải"
+        rowKey="id"
+        loading
+        data={[]}
+        columns={[{ key: "name", title: "Tên" }]}
+      />,
+    );
+    expect(screen.getByRole("table").getAttribute("aria-busy")).toBe("true");
+
+    rerender(
+      <ModernTable<{ id: string; name?: string | null }>
+        aria-label="Bảng trống"
+        rowKey="id"
+        data={[]}
+        emptyMessage="Chưa có dữ liệu"
+        columns={[{ key: "name", title: "Tên" }]}
+      />,
+    );
+    expect(screen.getByText("Chưa có dữ liệu")).toBeTruthy();
   });
 });
