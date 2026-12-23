@@ -144,6 +144,8 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
 - `ModernSelect` — `@lcdkhoa/ui/ModernSelect`
 - `ModernDateTimePicker` — `@lcdkhoa/ui/ModernDateTimePicker`
+- `ModernMenu` — `@lcdkhoa/ui/ModernMenu`
+- `ModernImportButton` — `@lcdkhoa/ui/ModernImportButton`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

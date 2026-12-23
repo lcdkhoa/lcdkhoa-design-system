@@ -35,6 +35,8 @@ const ENTRIES = [
     name: "ModernDateTimePicker",
     file: resolve(distDir, "components/ModernDateTimePicker/index.js"),
   },
+  { name: "ModernMenu", file: resolve(distDir, "components/ModernMenu/index.js") },
+  { name: "ModernImportButton", file: resolve(distDir, "components/ModernImportButton/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

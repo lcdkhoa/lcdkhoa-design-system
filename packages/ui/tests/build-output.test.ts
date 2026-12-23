@@ -82,6 +82,10 @@ const MUST_BE_CLIENT = [
   "components/ModernSelect/index.cjs",
   "components/ModernDateTimePicker/index.js",
   "components/ModernDateTimePicker/index.cjs",
+  "components/ModernMenu/index.js",
+  "components/ModernMenu/index.cjs",
+  "components/ModernImportButton/index.js",
+  "components/ModernImportButton/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

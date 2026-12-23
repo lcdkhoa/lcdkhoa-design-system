@@ -35,6 +35,8 @@ const ENTRIES: Record<string, string> = {
     srcDir,
     "components/ModernDateTimePicker/index.tsx",
   ),
+  "components/ModernMenu/index": resolve(srcDir, "components/ModernMenu/index.tsx"),
+  "components/ModernImportButton/index": resolve(srcDir, "components/ModernImportButton/index.tsx"),
 };
 
 /**

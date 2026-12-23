@@ -34,6 +34,8 @@ const COMPONENTS = [
   "ModernDropzone",
   "ModernSelect",
   "ModernDateTimePicker",
+  "ModernMenu",
+  "ModernImportButton",
 ];
 
 function run(cmd, args, cwd) {
