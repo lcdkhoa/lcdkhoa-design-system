@@ -3,6 +3,7 @@
 import { format } from "date-fns/format";
 import { isSameMonth } from "date-fns/isSameMonth";
 import { useEffect, useMemo, useRef, type KeyboardEvent } from "react";
+import srOnlyStyles from "../../internal/srOnly.module.css";
 import type { ModernLocale } from "../../provider/messages";
 import {
   dayState,
@@ -10,16 +11,14 @@ import {
   getWeekdayHeaders,
   isDayDisabled,
   isMonthDisabled,
-  isYearDisabled,
   monthDays,
   moveFocusedDay,
   moveFocusedMonth,
-  moveFocusedYear,
   type DateTimePickerMode,
   type ModernDateRange,
 } from "./calendar";
+import styles from "./CalendarGrid.module.css";
 import type { ModernDateTimePickerMessages } from "./messages";
-import styles from "./ModernDateTimePicker.module.css";
 
 export interface CalendarGridProps {
   month: Date;
@@ -33,11 +32,8 @@ export interface CalendarGridProps {
   focusedDate: Date;
   onFocusDate: (next: Date) => void;
   onPickDay: (day: Date) => void;
-  /** Whether this grid owns the single tab stop (used in dual-month range mode). */
   isActiveGrid?: boolean;
-  /** Request parent to shift the visible month so `next` is visible. */
   onEnsureVisible?: (next: Date) => void;
-  /** True when focus should be moved onto the roving cell on mount/change. */
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
 }
@@ -62,6 +58,7 @@ export function DayGrid({
   const weekdays = useMemo(() => getWeekdayHeaders(locale), [locale]);
   const days = useMemo(() => monthDays(month), [month]);
   const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
+  const gridName = formatLocalized(month, "LLLL yyyy", locale);
 
   const weeks = useMemo(() => {
     const out: Date[][] = [];
@@ -84,13 +81,13 @@ export function DayGrid({
   }, [isActiveGrid, focusedDate, month, days, minDateTime, maxDateTime]);
 
   useEffect(() => {
-    if (!autoFocusCell || !activeKey) return;
+    if (!autoFocusCell || !isActiveGrid || !activeKey) return;
     const el = cellRefs.current.get(activeKey);
     if (el) {
       el.focus();
       onAutoFocused?.();
     }
-  }, [autoFocusCell, activeKey, onAutoFocused]);
+  }, [autoFocusCell, isActiveGrid, activeKey, onAutoFocused]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, day: Date) => {
     const next = moveFocusedDay(day, event.key, event.shiftKey, minDateTime, maxDateTime);
@@ -100,17 +97,17 @@ export function DayGrid({
     if (!isSameMonth(next, month)) {
       onEnsureVisible?.(next);
     } else {
-      const nextKey = format(next, "yyyy-MM-dd");
-      cellRefs.current.get(nextKey)?.focus();
+      cellRefs.current.get(format(next, "yyyy-MM-dd"))?.focus();
     }
   };
 
   return (
-    <div role="grid" className={styles.dayGrid}>
+    <div role="grid" aria-label={gridName} className={styles.dayGrid}>
       <div role="row" className={styles.dowRow}>
         {weekdays.map((wd) => (
-          <div key={wd.full} role="columnheader" aria-label={wd.full} className={styles.dowCell}>
+          <div key={wd.full} role="columnheader" className={styles.dowCell}>
             <span aria-hidden="true">{wd.short}</span>
+            <span className={srOnlyStyles.srOnly}>{wd.full}</span>
           </div>
         ))}
       </div>
@@ -142,35 +139,35 @@ export function DayGrid({
               .join(" ");
 
             return (
-              <div key={key} role="gridcell" className={styles.gridCell}>
-                <button
-                  ref={(el) => {
-                    if (el && !s.dim) {
-                      cellRefs.current.set(key, el);
-                    } else {
-                      cellRefs.current.delete(key);
-                    }
-                  }}
-                  type="button"
-                  disabled={dis}
-                  tabIndex={isTabStop ? 0 : -1}
-                  aria-label={parts.join(", ")}
-                  aria-selected={s.selected || undefined}
-                  aria-current={s.today ? "date" : undefined}
-                  data-day={key}
-                  data-dim={s.dim ? "true" : undefined}
-                  data-selected={s.selected ? "true" : undefined}
-                  data-in-range={s.inRange ? "true" : undefined}
-                  className={cellClasses}
-                  onClick={() => {
-                    onFocusDate(day);
-                    onPickDay(day);
-                  }}
-                  onKeyDown={(e) => handleKeyDown(e, day)}
-                >
-                  {day.getDate()}
-                </button>
-              </div>
+              <button
+                key={key}
+                ref={(el) => {
+                  if (el && !s.dim) {
+                    cellRefs.current.set(key, el);
+                  } else {
+                    cellRefs.current.delete(key);
+                  }
+                }}
+                type="button"
+                role="gridcell"
+                disabled={dis}
+                tabIndex={isTabStop ? 0 : -1}
+                aria-label={parts.join(", ")}
+                aria-selected={s.selected || undefined}
+                aria-current={s.today ? "date" : undefined}
+                data-day={key}
+                data-dim={s.dim ? "true" : undefined}
+                data-selected={s.selected ? "true" : undefined}
+                data-in-range={s.inRange ? "true" : undefined}
+                className={cellClasses}
+                onClick={() => {
+                  onFocusDate(day);
+                  onPickDay(day);
+                }}
+                onKeyDown={(e) => handleKeyDown(e, day)}
+              >
+                {day.getDate()}
+              </button>
             );
           })}
         </div>
@@ -190,6 +187,7 @@ export interface MonthGridProps {
   minDateTime?: Date | null;
   maxDateTime?: Date | null;
   onSelectMonth: (month: number) => void;
+  onPageChange?: (deltaYears: number) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
 }
@@ -205,6 +203,7 @@ export function MonthGrid({
   minDateTime,
   maxDateTime,
   onSelectMonth,
+  onPageChange,
   autoFocusCell = false,
   onAutoFocused,
 }: MonthGridProps) {
@@ -222,9 +221,19 @@ export function MonthGrid({
     if (!autoFocusCell) return;
     refs.current[tabStopMonth]?.focus();
     onAutoFocused?.();
-  }, [autoFocusCell, tabStopMonth, onAutoFocused]);
+  }, [autoFocusCell, tabStopMonth, year, onAutoFocused]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, m: number) => {
+    if (event.key === "PageUp") {
+      event.preventDefault();
+      onPageChange?.(-1);
+      return;
+    }
+    if (event.key === "PageDown") {
+      event.preventDefault();
+      onPageChange?.(1);
+      return;
+    }
     const next = moveFocusedMonth(year, m, event.key, minDateTime, maxDateTime);
     if (!next || next.year !== year) return;
     event.preventDefault();
@@ -232,7 +241,7 @@ export function MonthGrid({
   };
 
   return (
-    <div role="grid" className={styles.monthGrid}>
+    <div role="grid" aria-label={String(year)} className={styles.monthGrid}>
       {Array.from({ length: 12 }, (_, m) => {
         const d = new Date(year, m, 1);
         const dis = isMonthDisabled(year, m, minDateTime, maxDateTime);
@@ -280,111 +289,4 @@ export function MonthGrid({
   );
 }
 
-export interface YearGridProps {
-  decadeStart: number;
-  viewedYear: number;
-  mode: DateTimePickerMode;
-  single: Date | null;
-  range: ModernDateRange;
-  minDateTime?: Date | null;
-  maxDateTime?: Date | null;
-  onSelectYear: (year: number) => void;
-  autoFocusCell?: boolean;
-  onAutoFocused?: () => void;
-}
-
-export function YearGrid({
-  decadeStart,
-  viewedYear,
-  mode,
-  single,
-  range,
-  minDateTime,
-  maxDateTime,
-  onSelectYear,
-  autoFocusCell = false,
-  onAutoFocused,
-}: YearGridProps) {
-  const refs = useRef<Array<HTMLButtonElement | null>>([]);
-  const thisYear = new Date().getFullYear();
-
-  const tabStopYear = useMemo(() => {
-    if (
-      viewedYear >= decadeStart &&
-      viewedYear < decadeStart + 20 &&
-      !isYearDisabled(viewedYear, minDateTime, maxDateTime)
-    ) {
-      return viewedYear;
-    }
-    for (let i = 0; i < 20; i++) {
-      const y = decadeStart + i;
-      if (!isYearDisabled(y, minDateTime, maxDateTime)) return y;
-    }
-    return viewedYear;
-  }, [decadeStart, viewedYear, minDateTime, maxDateTime]);
-
-  useEffect(() => {
-    if (!autoFocusCell) return;
-    const idx = tabStopYear - decadeStart;
-    if (idx >= 0 && idx < 20) {
-      refs.current[idx]?.focus();
-    }
-    onAutoFocused?.();
-  }, [autoFocusCell, tabStopYear, decadeStart, onAutoFocused]);
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, y: number) => {
-    const next = moveFocusedYear(y, event.key, minDateTime, maxDateTime);
-    if (next === null) return;
-    const idx = next - decadeStart;
-    if (idx < 0 || idx >= 20) return;
-    event.preventDefault();
-    refs.current[idx]?.focus();
-  };
-
-  return (
-    <div role="grid" className={styles.yearGrid}>
-      {Array.from({ length: 20 }, (_, i) => {
-        const y = decadeStart + i;
-        const dis = isYearDisabled(y, minDateTime, maxDateTime);
-        const isSelected =
-          !dis &&
-          (mode === "range"
-            ? Boolean(
-                (range[0] && range[0].getFullYear() === y) ||
-                (range[1] && range[1].getFullYear() === y),
-              )
-            : Boolean(single && single.getFullYear() === y));
-        const isCurrent = !dis && viewedYear === y;
-        const isThisYear = thisYear === y;
-
-        const classes = [
-          styles.cellButton,
-          isSelected ? styles.cellSelected : "",
-          !isSelected && isCurrent ? styles.cellCurrent : "",
-          !isSelected && isThisYear ? styles.cellToday : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
-
-        return (
-          <button
-            key={y}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role="gridcell"
-            disabled={dis}
-            tabIndex={tabStopYear === y ? 0 : -1}
-            aria-selected={isSelected || undefined}
-            className={classes}
-            onClick={() => onSelectYear(y)}
-            onKeyDown={(e) => handleKeyDown(e, y)}
-          >
-            {y}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+export { YearGrid, type YearGridProps } from "./YearGrid";

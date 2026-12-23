@@ -1,0 +1,129 @@
+.timeSection {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 8px 14px;
+  border-left: 1px solid var(--lh-border-subtle);
+}
+
+.timeSectionStandalone {
+  border-left: 0;
+}
+
+.timeSectionStacked {
+  border-left: 0;
+  border-top: 1px solid var(--lh-border-subtle);
+  align-items: center;
+}
+
+.timeTitle {
+  margin-bottom: 8px;
+  text-align: center;
+  font-size: var(--lh-text-md);
+  font-weight: 700;
+  color: var(--lh-text-primary);
+}
+
+.timeHeaders {
+  display: grid;
+  align-items: end;
+  margin-bottom: 2px;
+}
+
+.timeHeadLabel {
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: var(--lh-text-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--lh-text-secondary);
+}
+
+.timeWheelsRow {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.wheelCol {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.wheelArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lh-radius-xs);
+  background: transparent;
+  color: var(--lh-text-secondary);
+  cursor: pointer;
+}
+
+.wheelArrow:hover {
+  background-color: var(--lh-state-hover);
+  color: var(--lh-text-primary);
+}
+
+.wheelScroller {
+  overflow-y: scroll;
+  scroll-snap-type: y mandatory;
+  scrollbar-width: none;
+  border-radius: var(--lh-radius-xs);
+}
+
+.wheelScroller::-webkit-scrollbar {
+  display: none;
+}
+
+.wheelScroller:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 2px;
+}
+
+.wheelItem {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  scroll-snap-align: center;
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--lh-text-md);
+  color: var(--lh-text-primary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.wheelColon {
+  align-self: center;
+  text-align: center;
+  font-size: var(--lh-text-md);
+  font-weight: 800;
+  color: var(--lh-text-secondary);
+}
+
+.wheelBand {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  border: 1.5px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-sm);
+  background-color: var(--lh-state-hover);
+  pointer-events: none;
+}
+
+.chevronUp {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wheelScroller {
+    scroll-behavior: auto;
+  }
+}

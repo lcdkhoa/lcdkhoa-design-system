@@ -259,4 +259,10 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toContain(":has(> button:disabled)");
     expect(css).toMatch(/\.lcd-ModernSelect-trigger:disabled\s*\{/);
   });
+
+  it("includes mobile full-width day grid and non-wrapping date picker footer buttons in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    expect(css).toContain("grid-template-columns: repeat(7, 1fr)");
+    expect(css).toContain("white-space: nowrap");
+  });
 });

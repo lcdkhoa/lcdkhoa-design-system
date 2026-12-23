@@ -9,13 +9,14 @@ import {
   type Ref,
 } from "react";
 import ChevronIcon from "../../icons/ChevronIcon";
-import styles from "./ModernDateTimePicker.module.css";
+import styles from "./TimeWheel.module.css";
 
 const VISIBLE = 5;
 const COPIES = 5;
 
 export interface TimeWheelHandle {
-  flush: () => void;
+  /** Consume and cancel any pending debounced scroll index so the parent commits once. */
+  takePending: () => number | null;
   focus: () => void;
 }
 
@@ -34,9 +35,10 @@ export interface TimeWheelProps {
 }
 
 /**
- * Accessible time wheel: ONE tab stop per wheel (`role="spinbutton"`),
- * with ArrowUp/Down, PageUp/Down, Home/End, and digit typeahead.
- * Pointer rows and arrow buttons stay out of tab order.
+ * Accessible time wheel: ONE tab stop per wheel (`role="spinbutton"`).
+ * WAI-ARIA: ArrowUp/PageUp increase, ArrowDown/PageDown decrease, Home/End, digits.
+ * Pointer arrow buttons keep their visual direction (upper = previous row / decrease,
+ * lower = next row / increase) and stay out of tab order.
  */
 export function TimeWheel({
   labels,
@@ -81,8 +83,7 @@ export function TimeWheel({
     const el = scrollRef.current;
     if (!el) return;
     const center = el.scrollTop / rowH + pad;
-    const items = el.querySelectorAll<HTMLElement>("[data-wheel-item]");
-    items.forEach((it, i) => {
+    el.querySelectorAll<HTMLElement>("[data-wheel-item]").forEach((it, i) => {
       const dist = Math.abs(i - center);
       it.style.opacity = String(Math.max(0.28, 1 - dist * 0.34));
       it.style.fontWeight = dist < 0.5 ? "800" : "700";
@@ -101,34 +102,33 @@ export function TimeWheel({
     [paint],
   );
 
-  const flush = useCallback(() => {
+  const takePending = useCallback(() => {
     if (commitTimerRef.current !== null) {
       clearTimeout(commitTimerRef.current);
       commitTimerRef.current = null;
     }
-    const el = scrollRef.current;
-    if (!el || pendingIndexRef.current === null) return;
     const logical = pendingIndexRef.current;
     pendingIndexRef.current = null;
-    const target = topFor(logical);
-    if (cyclic && Math.abs(el.scrollTop - target) > 0.5) {
-      setScrollProgrammatically(el, target);
+    if (logical === null) return null;
+    const el = scrollRef.current;
+    if (el && cyclic) {
+      const target = topFor(logical);
+      if (Math.abs(el.scrollTop - target) > 0.5) {
+        setScrollProgrammatically(el, target);
+      }
     }
-    if (logical !== indexRef.current) {
-      onIndexRef.current(logical);
-    }
+    return logical !== indexRef.current ? logical : null;
   }, [cyclic, topFor, setScrollProgrammatically]);
 
   useImperativeHandle(
     ref,
     () => ({
-      flush,
+      takePending,
       focus: () => spinRef.current?.focus(),
     }),
-    [flush],
+    [takePending],
   );
 
-  // Align scroll position on external index changes without triggering onIndex.
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
@@ -140,17 +140,10 @@ export function TimeWheel({
     }
   }, [index, topFor, setScrollProgrammatically, paint]);
 
-  // Clear timers on unmount.
   useEffect(() => {
     return () => {
-      if (commitTimerRef.current !== null) {
-        clearTimeout(commitTimerRef.current);
-        commitTimerRef.current = null;
-      }
-      if (typeTimerRef.current !== null) {
-        clearTimeout(typeTimerRef.current);
-        typeTimerRef.current = null;
-      }
+      if (commitTimerRef.current !== null) clearTimeout(commitTimerRef.current);
+      if (typeTimerRef.current !== null) clearTimeout(typeTimerRef.current);
     };
   }, []);
 
@@ -175,9 +168,7 @@ export function TimeWheel({
           setScrollProgrammatically(el, target);
         }
       }
-      if (next !== indexRef.current) {
-        onIndexRef.current(next);
-      }
+      if (next !== indexRef.current) onIndexRef.current(next);
     }, 110);
   };
 
@@ -190,19 +181,19 @@ export function TimeWheel({
     switch (event.key) {
       case "ArrowUp":
         event.preventDefault();
-        step(-1);
+        step(1);
         return;
       case "ArrowDown":
         event.preventDefault();
-        step(1);
+        step(-1);
         return;
       case "PageUp":
         event.preventDefault();
-        step(-pageStep);
+        step(pageStep);
         return;
       case "PageDown":
         event.preventDefault();
-        step(pageStep);
+        step(-pageStep);
         return;
       case "Home":
         event.preventDefault();
@@ -226,9 +217,7 @@ export function TimeWheel({
       }, 700);
       const buf = typeBufferRef.current;
       const matched = labels.findIndex((l) => l === buf || l === buf.padStart(2, "0"));
-      if (matched >= 0) {
-        onIndex(matched);
-      }
+      if (matched >= 0) onIndex(matched);
     }
   };
 

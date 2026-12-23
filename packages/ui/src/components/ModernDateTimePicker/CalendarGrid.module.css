@@ -1,0 +1,170 @@
+.gridWrap {
+  box-sizing: border-box;
+  padding: 0 16px 12px;
+}
+
+.gridWrapWide {
+  width: 100%;
+  min-width: 270px;
+}
+
+.dayGrid {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.dowRow,
+.weekRow {
+  display: grid;
+  grid-template-columns: repeat(7, 34px);
+  width: 100%;
+}
+
+.dowCell {
+  padding-bottom: 6px;
+  text-align: center;
+  font-size: var(--lh-text-2xs);
+  font-weight: 700;
+  color: var(--lh-text-secondary);
+}
+
+.dayCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--lh-radius-xs);
+  background: transparent;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.dayCell:hover:not(:disabled):not(.daySelected) {
+  background-color: var(--lh-state-hover);
+}
+
+.dayCell:disabled {
+  color: var(--lh-text-disabled);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.dayDim {
+  color: var(--lh-text-secondary);
+  font-weight: 500;
+}
+
+.dayToday {
+  color: var(--lh-tone-primary-text);
+  box-shadow: inset 0 0 0 1.5px var(--lh-tone-primary-fill);
+}
+
+.dayInRange {
+  border-radius: 0;
+  background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 16%, transparent);
+  color: var(--lh-text-primary);
+}
+
+.dayRangeStart {
+  border-radius: var(--lh-radius-xs) 0 0 var(--lh-radius-xs);
+}
+
+.dayRangeEnd {
+  border-radius: 0 var(--lh-radius-xs) var(--lh-radius-xs) 0;
+}
+
+.daySelected {
+  background-color: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-on);
+}
+
+.monthGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(72px, 1fr));
+  grid-template-rows: repeat(4, 1fr);
+  gap: 6px;
+  min-height: 224px;
+}
+
+.yearGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(54px, 1fr));
+  grid-template-rows: repeat(5, 1fr);
+  gap: 6px;
+  min-height: 224px;
+}
+
+.cellButton {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--lh-radius-sm);
+  background: transparent;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.cellButton:hover:not(:disabled):not(.cellSelected) {
+  background-color: var(--lh-state-hover);
+}
+
+.cellButton:disabled {
+  color: var(--lh-text-disabled);
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cellCurrent {
+  background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 14%, transparent);
+  color: var(--lh-tone-primary-text);
+  font-weight: 700;
+}
+
+.cellToday {
+  box-shadow: inset 0 0 0 1.5px var(--lh-tone-primary-fill);
+}
+
+.cellSelected {
+  background-color: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-on);
+  font-weight: 700;
+}
+
+@media (max-width: 599.95px) {
+  .dowRow,
+  .weekRow {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .dayCell {
+    width: 100%;
+  }
+}
+
+@media (pointer: coarse) {
+  .dayCell {
+    height: 40px;
+  }
+}
+
+@media (max-width: 340px) {
+  .gridWrap {
+    padding: 0 8px 12px;
+  }
+
+  .dayCell {
+    height: 36px;
+  }
+}
