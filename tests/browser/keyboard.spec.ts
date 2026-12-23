@@ -1149,6 +1149,38 @@ test.describe("Keyboard: select & date picker", () => {
       await page.keyboard.press("ArrowDown");
       await expect(listbox).toBeVisible();
       await waitForFocusMove(page);
+      await expect(secondOption).toHaveAttribute("data-state", "checked");
+      await expect(secondOption).toHaveAttribute("data-highlighted", "");
+      const readOptionStyle = async () =>
+        secondOption.evaluate((el) => {
+          const s = window.getComputedStyle(el);
+          return {
+            backgroundColor: s.backgroundColor,
+            color: s.color,
+            outline: s.outline,
+            boxShadow: s.boxShadow,
+          };
+        });
+      const checkedHighlighted = await readOptionStyle();
+      await page.keyboard.press("ArrowDown");
+      await waitForFocusMove(page);
+      await expect(secondOption).toHaveAttribute("data-state", "checked");
+      await expect(secondOption).not.toHaveAttribute("data-highlighted");
+      const checkedOnly = await readOptionStyle();
+      expect(
+        checkedHighlighted.backgroundColor !== checkedOnly.backgroundColor ||
+          checkedHighlighted.color !== checkedOnly.color ||
+          checkedHighlighted.outline !== checkedOnly.outline ||
+          checkedHighlighted.boxShadow !== checkedOnly.boxShadow,
+        `Selected option in ModernSelect listbox [${theme.skin}/${theme.scheme}] looks identical when highlighted vs not highlighted`,
+      ).toBe(true);
+      await page.keyboard.press("ArrowUp");
+      await waitForFocusMove(page);
+      await expect(secondOption).toHaveAttribute("data-highlighted", "");
+      expect(
+        await readOptionStyle(),
+        `Selected option in ModernSelect listbox [${theme.skin}/${theme.scheme}] did not regain highlight after ArrowUp`,
+      ).toEqual(checkedHighlighted);
       await page.keyboard.type("Ngữ");
       await waitForFocusMove(page);
       await page.keyboard.press("Enter");
