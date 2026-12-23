@@ -53,14 +53,16 @@ export function ModernPanel({
       {hasHeader ? (
         <div className={styles.header}>
           <div className={styles.headerRow}>
-            <div className={styles.titleGroup}>
-              {hasTitle ? (
-                <h2 id={titleId} className={styles.title}>
-                  {title}
-                </h2>
-              ) : null}
-              {hasCount ? <span className={styles.count}>{count}</span> : null}
-            </div>
+            {hasTitle || hasCount ? (
+              <div className={styles.titleGroup}>
+                {hasTitle ? (
+                  <h2 id={titleId} className={styles.title}>
+                    {title}
+                  </h2>
+                ) : null}
+                {hasCount ? <span className={styles.count}>{count}</span> : null}
+              </div>
+            ) : null}
             {hasAction ? <div className={styles.action}>{action}</div> : null}
           </div>
           {hasDescription ? <div className={styles.description}>{description}</div> : null}

@@ -11,6 +11,7 @@
   "include": [
     ".storybook/**/*.ts",
     ".storybook/**/*.tsx",
+    "packages/ui/scripts/css-modules.ts",
     "packages/*/stories/**/*.tsx",
     "packages/*/src/**/*.ts",
     "packages/*/src/**/*.tsx"

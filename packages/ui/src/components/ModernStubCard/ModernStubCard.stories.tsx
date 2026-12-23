@@ -101,7 +101,14 @@ export const FoilWithAlertCopyAndDisabled: Story = {
         aria-label="Thẻ foil với cảnh báo và nút sao chép"
         stub={
           <>
-            <ModernAlert severity="warning">Gói sắp hết hạn trong 3 ngày.</ModernAlert>
+            <ModernAlert severity="warning">
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <span>Gói sắp hết hạn trong 3 ngày.</span>
+                <ModernButton buttonVariant="secondary" size="small">
+                  Gia hạn
+                </ModernButton>
+              </div>
+            </ModernAlert>
             <ModernCopyButton value="MA-KICH-HOAT-2026" label="Sao chép mã" />
             <ModernButton buttonVariant="secondary" size="small" disabled>
               Đã khoá
