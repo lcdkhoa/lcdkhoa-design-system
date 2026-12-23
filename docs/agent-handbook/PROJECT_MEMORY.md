@@ -15,7 +15,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a đã vào `main` (PR #3);
   3b (Select, DateTimePicker) đã vào `main` (PR #4).
 - Bước 4 (menu, toast, dialog, drawer), plan `docs/superpowers/plans/2026-12-23-step-4-overlays.md`, owner đã duyệt
-  (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) xong ở nhánh `feat/step-4a-menu-toast`, qua hai vòng review, chờ owner merge; 4b (dialog, drawer) sau khi 4a merge.
+  (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đang làm ở nhánh `feat/step-4b-dialog-drawer`.
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
@@ -58,6 +58,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 | forced-colors                   | Trình duyệt bỏ nền và bóng, trạng thái chỉ vẽ bằng nền sẽ biến mất                                                                       | Thêm viền hoặc `Highlight` cho mỗi trạng thái; chụp ảnh với `forcedColors: "active"`                     |
 | Lỗi bố cục và focus             | jsdom không tính bố cục, không chạy Tab qua portal như trình duyệt; test xanh vẫn lọt lỗi                                                | Đo bằng trình duyệt trước khi báo xong; test giữ lại selector trong `dist/styles.css`                    |
 | Chạm ra ngoài menu, select      | Radix Menu và Select đóng ngay ở `pointerdown`, rồi `click` của cùng lần chạm bấm vào nút nằm dưới ngón tay                              | `src/internal/useTapDismiss`. Không dùng cho Popover: nó đã chờ `click`, thêm hook thì phải chạm hai lần |
+| Chặn sự kiện nổi qua portal     | `event.stopPropagation()` của React chặn luôn sự kiện gốc, Radix không thấy cú click ở `document` nên popover lồng bên trong không đóng  | Dùng `src/internal/overlayEvents.ts`: chỉ đặt `isPropagationStopped`, sự kiện gốc vẫn đi tiếp            |
 | OrcaRouter trả lời rỗng         | Yêu cầu lớn (nhiều file) nhận câu trả lời trống, chưa rõ nguyên nhân                                                                     | Chia nhỏ yêu cầu; vẫn rỗng thì chuyển sang agy                                                           |
 | Brief dài cho agy               | `agy-delegate` báo "Argument list too long" với prompt khoảng 35 KB                                                                      | Để brief trong file, prompt chỉ ghi đường dẫn tới brief                                                  |
 
