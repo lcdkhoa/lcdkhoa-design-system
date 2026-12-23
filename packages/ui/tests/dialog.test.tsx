@@ -1,10 +1,11 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernDialog } from "../src/components/ModernDialog";
 import { ModernDrawerSection, ModernFormDrawer } from "../src/components/ModernFormDrawer";
+import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernMenu } from "../src/components/ModernMenu";
 import { ModernPopover } from "../src/components/ModernPopover";
 import { ModernSearchBar } from "../src/components/ModernSearchBar";
@@ -334,7 +335,7 @@ describe("ModernDialog", () => {
     await user.click(screen.getByRole("button", { name: "Open growing" }));
 
     const dialog = screen.getByRole("dialog", { name: "Growing dialog" });
-    const body = dialog.children[1] as HTMLElement;
+    const body = dialog.children[2] as HTMLElement;
     expect(body).not.toBeNull();
 
     Object.defineProperty(body, "clientHeight", { configurable: true, get: () => 200 });
@@ -344,6 +345,199 @@ describe("ModernDialog", () => {
     await waitFor(() => {
       expect(body.getAttribute("tabindex")).toBe("0");
     });
+  });
+
+  it("returns focus to the original opener when dialog A is replaced by dialog B in one handler", async () => {
+    const user = userEvent.setup();
+
+    function ReplaceDialogs() {
+      const [active, setActive] = useState<"none" | "a" | "b">("none");
+      return (
+        <>
+          <ModernButton onClick={() => setActive("a")}>Open A</ModernButton>
+          <ModernDialog open={active === "a"} onClose={() => setActive("none")} title="Dialog A">
+            <ModernButton onClick={() => setActive("b")}>Go to B</ModernButton>
+          </ModernDialog>
+          <ModernDialog open={active === "b"} onClose={() => setActive("none")} title="Dialog B">
+            <p>Step B</p>
+          </ModernDialog>
+        </>
+      );
+    }
+
+    renderWithProvider(<ReplaceDialogs />);
+    const opener = screen.getByRole("button", { name: "Open A" });
+    await user.click(opener);
+    await user.click(screen.getByRole("button", { name: "Go to B" }));
+    expect(screen.getByRole("dialog", { name: "Dialog B" })).not.toBeNull();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.activeElement).toBe(opener);
+    });
+  });
+
+  it("returns focus to the page button across loading overlay -> dialog and dialog -> loading overlay", async () => {
+    // Flow 1: loading overlay -> dialog -> close
+    function Flow1({ step }: { step: "idle" | "loading" | "dialog" }) {
+      return (
+        <ModernUIProvider locale="en">
+          <ModernButton>Start 1</ModernButton>
+          <ModernLoadingOverlay open={step === "loading"} label="Loading" />
+          <ModernDialog open={step === "dialog"} onClose={() => {}} title="Result">
+            <p>Result body</p>
+          </ModernDialog>
+        </ModernUIProvider>
+      );
+    }
+
+    const { rerender, unmount } = render(<Flow1 step="idle" />);
+    const btn1 = screen.getByRole("button", { name: "Start 1" });
+    btn1.focus();
+    rerender(<Flow1 step="loading" />);
+    rerender(<Flow1 step="dialog" />);
+    await Promise.resolve();
+    rerender(<Flow1 step="idle" />);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(btn1);
+    });
+    unmount();
+
+    // Flow 2: dialog -> loading overlay -> close
+    function Flow2({ step }: { step: "idle" | "dialog" | "loading" }) {
+      return (
+        <ModernUIProvider locale="en">
+          <ModernButton>Start 2</ModernButton>
+          <ModernDialog open={step === "dialog"} onClose={() => {}} title="Confirm">
+            <p>Confirm body</p>
+          </ModernDialog>
+          <ModernLoadingOverlay open={step === "loading"} label="Saving" />
+        </ModernUIProvider>
+      );
+    }
+
+    const flow2 = render(<Flow2 step="idle" />);
+    const btn2 = screen.getByRole("button", { name: "Start 2" });
+    btn2.focus();
+    flow2.rerender(<Flow2 step="dialog" />);
+    flow2.rerender(<Flow2 step="loading" />);
+    await Promise.resolve();
+    flow2.rerender(<Flow2 step="idle" />);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(btn2);
+    });
+  });
+
+  it("moves focus back to the dialog frame when the focused Save button becomes disabled", async () => {
+    const user = userEvent.setup();
+
+    function SavingDialog() {
+      const [saving, setSaving] = useState(false);
+      return (
+        <ModernDialog open onClose={() => {}} title="Edit">
+          <ModernButton disabled={saving} onClick={() => setSaving(true)}>
+            Save
+          </ModernButton>
+        </ModernDialog>
+      );
+    }
+
+    renderWithProvider(<SavingDialog />);
+    const dialog = screen.getByRole("dialog", { name: "Edit" });
+    const save = screen.getByRole("button", { name: "Save" });
+    await user.click(save);
+
+    await waitFor(() => {
+      expect(document.activeElement).toBe(dialog);
+    });
+  });
+
+  it("focuses the last button on Shift+Tab right after opening", async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Actions">
+        <ModernButton>First</ModernButton>
+        <ModernButton>Last</ModernButton>
+      </ModernDialog>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Actions" });
+    const last = screen.getByRole("button", { name: "Last" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(dialog);
+    });
+
+    await user.keyboard("{Shift>}{Tab}{/Shift}");
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("wraps Tab from a checked first radio (last control group) to the first tab stop", async () => {
+    const user = userEvent.setup();
+
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Choice">
+        <ModernButton>Top button</ModernButton>
+        <div>
+          <input type="radio" name="opt" defaultChecked aria-label="Option 1" />
+          <input type="radio" name="opt" aria-label="Option 2" />
+        </div>
+      </ModernDialog>,
+    );
+
+    const topButton = screen.getByRole("button", { name: "Top button" });
+    const radio1 = screen.getByRole("radio", { name: "Option 1" });
+    radio1.focus();
+
+    await user.tab();
+    expect(document.activeElement).toBe(topButton);
+  });
+
+  it("orders nested modals with inner after outer when both open simultaneously, and keeps focus in outer when inner closes", async () => {
+    const user = userEvent.setup();
+
+    function BothOpen() {
+      const [innerOpen, setInnerOpen] = useState(true);
+      return (
+        <ModernDialog open onClose={() => {}} title="Outer">
+          <p>Outer body</p>
+          <ModernDialog open={innerOpen} onClose={() => setInnerOpen(false)} title="Inner">
+            <p>Inner body</p>
+          </ModernDialog>
+        </ModernDialog>
+      );
+    }
+
+    renderWithProvider(<BothOpen />);
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-lcd-modal]").length).toBe(2);
+    });
+
+    const modals = document.querySelectorAll<HTMLElement>("[data-lcd-modal]");
+    const outer = modals[0]!;
+    const inner = modals[1]!;
+    expect(outer.compareDocumentPosition(inner) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(document.querySelectorAll("[data-lcd-modal]").length).toBe(1);
+    });
+    expect(outer.contains(document.activeElement)).toBe(true);
+  });
+
+  it("does not call onClose on a middle mouse press outside the dialog", () => {
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernDialog open onClose={onClose} title="Middle click">
+        <p>Body</p>
+      </ModernDialog>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+    fireEvent.pointerDown(overlay as Element, { button: 1 });
+    expect(onClose).toHaveBeenCalledTimes(0);
   });
 });
 

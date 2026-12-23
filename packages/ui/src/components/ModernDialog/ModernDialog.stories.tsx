@@ -228,6 +228,34 @@ function NestedDemo() {
   );
 }
 
+function ContentClassNameDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <style>{`.lcd-story-no-pad { padding: 0; display: grid; grid-template-columns: 1fr 1fr; }`}</style>
+      <ModernButton buttonVariant="secondary" onClick={() => setOpen(true)}>
+        Mở hộp thoại hai cột không đệm
+      </ModernButton>
+      <ModernDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Bố cục hai cột"
+        maxWidth="sm"
+        showClose
+        contentClassName="lcd-story-no-pad"
+        footer={<ModernButton onClick={() => setOpen(false)}>Đóng</ModernButton>}
+      >
+        <div style={{ padding: 20, borderRight: "1px solid var(--lh-border-subtle)" }}>
+          <p style={{ margin: 0 }}>Cột trái: danh mục chọn nhanh.</p>
+        </div>
+        <div style={{ padding: 20 }}>
+          <p style={{ margin: 0 }}>Cột phải: nội dung chi tiết hiển thị sát cạnh.</p>
+        </div>
+      </ModernDialog>
+    </>
+  );
+}
+
 export const Confirm: Story = {
   render: () => <ConfirmDemo />,
 };
@@ -254,4 +282,8 @@ export const SavingBlocksClose: Story = {
 
 export const Nested: Story = {
   render: () => <NestedDemo />,
+};
+
+export const ContentClassName: Story = {
+  render: () => <ContentClassNameDemo />,
 };

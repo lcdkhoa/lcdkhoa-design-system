@@ -1,9 +1,16 @@
 "use client";
 
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useLayoutEffect, useRef, useState } from "react";
 import { blockBackground } from "../../internal/blockBackground";
 import { OverlayPortal } from "../../internal/OverlayPortal";
 import { overlayEventBlockers } from "../../internal/overlayEvents";
+import {
+  appendReturnChain,
+  captureReturnChain,
+  MODAL_LAYER_SELECTOR,
+  registerReturnChain,
+  restoreFocus,
+} from "../../internal/returnFocus";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernLoadingOverlay.module.css";
 
@@ -13,20 +20,30 @@ export interface ModernLoadingOverlayProps {
 }
 
 let openLayers = 0;
-let returnTarget: Element | null = null;
+let sharedChain: HTMLElement[] = [];
 
 function LoadingOverlayLayer({ label }: { label: string }) {
   const labelId = useId();
   const layerRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
+  const [capturedChain] = useState<HTMLElement[]>(captureReturnChain);
 
   useLayoutEffect(() => {
     const layer = layerRef.current;
     if (!layer) return;
 
-    if (returnTarget === null) {
-      returnTarget = document.activeElement;
+    if (openLayers === 0) {
+      sharedChain = capturedChain;
+    } else if (capturedChain.length > 0) {
+      const seen = new Set(sharedChain);
+      for (const el of capturedChain) {
+        if (!seen.has(el)) {
+          seen.add(el);
+          sharedChain.push(el);
+        }
+      }
     }
+    registerReturnChain(layer, sharedChain);
     openLayers += 1;
 
     // Radix dialogs listen for pointerdown on document; a native listener on the
@@ -48,17 +65,20 @@ function LoadingOverlayLayer({ label }: { label: string }) {
       // disabled while loading is re-enabled before we focus it.
       queueMicrotask(() => {
         if (openLayers !== 0) return;
-        const previousFocus = returnTarget;
-        returnTarget = null;
-        if (!(previousFocus instanceof HTMLElement)) return;
-        if (!previousFocus.isConnected || previousFocus === document.body) return;
+        const chain = sharedChain;
+        sharedChain = [];
         const active = document.activeElement;
         if (active === null || active === document.body || layer.contains(active)) {
-          previousFocus.focus({ preventScroll: true });
+          restoreFocus(chain);
+          return;
+        }
+        const otherLayer = active.closest(MODAL_LAYER_SELECTOR);
+        if (otherLayer && otherLayer !== layer) {
+          appendReturnChain(otherLayer, chain);
         }
       });
     };
-  }, []);
+  }, [capturedChain]);
 
   return (
     <div

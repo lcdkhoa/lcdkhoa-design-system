@@ -248,7 +248,7 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 <ModernLoadingOverlay open={saving} label="Saving…" />
 ```
 
-- **`ModernDialog`** — modal dialog using the shared modal shell. `onClose` only asks to close: if your app keeps `open={true}` (for example while saving), the dialog stays open unchanged. A child that calls `stopPropagation()` on an Escape `keydown` event keeps the dialog open (as `ModernSearchBar` does while it has text). Opening focuses the dialog frame unless a descendant has `autoFocus`, which receives initial focus instead. **Do not open MUI popups inside a library dialog** — the dialog blocks pointer events and holds focus, so move those popups to `@lcdkhoa/ui` first.
+- **`ModernDialog`** — modal dialog using the shared modal shell. `onClose` only asks to close: if your app keeps `open={true}` (for example while saving), the dialog stays open unchanged. A child that calls `stopPropagation()` on an Escape `keydown` event keeps the dialog open (as `ModernSearchBar` does while it has text). Opening focuses the dialog frame unless a descendant has `autoFocus`, which receives initial focus instead. **Do not open MUI popups inside a library dialog** — the dialog blocks pointer events and holds focus, so move those popups to `@lcdkhoa/ui` first. Likewise, a library dialog opened next to an open MUI modal will not receive focus because MUI's focus trap wins: render it inside that MUI modal's children, or move the outer modal to `@lcdkhoa/ui` first.
 
 ```tsx
 <ModernDialog
