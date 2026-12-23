@@ -397,6 +397,10 @@ interface ModernFilterProps {
 - MarginRow dưới 600px: hàng nút có thêm 10px phía dưới, để nút không dính vào đường kẻ.
 - Nhãn GroupCard dùng màu chữ của tone chính, đậm hơn LH một bậc.
 - Bảng: góc bo 18px thay cho 27px; đầu bảng không đổi cỡ khi đang tải.
+- Bảng có `basePath` luôn vẽ thanh phân trang khi `total` lớn hơn 0, kể cả lúc tải và lúc trang không có hàng nào. LH ẩn nó, nên người ở trang quá số không có đường quay lại.
+- Bảng bỏ qua cả sự kiện từ menu hoặc dialog mở trong hàng: React chuyển nó về hàng qua portal.
+- Pagination có ô chọn số dòng mà không có `defaultPageSize` thì link luôn mang `pageSize`. Ở LH, link của trang sau làm mất số dòng vừa chọn.
+- Tabs `size="medium"` lớn hơn `small` một bậc (15px, đệm 10/20). Ở LH prop này không đổi gì, và không nơi nào truyền `medium`.
 
 ## Chưa làm ở bước này
 
