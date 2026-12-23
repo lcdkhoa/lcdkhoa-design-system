@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cleanup, render } from "@testing-library/react";
 import { createElement, type ComponentType } from "react";
@@ -37,6 +37,8 @@ function collectStoryFiles(dir: string): string[] {
   return results.sort();
 }
 
+const storyFiles = collectStoryFiles(srcDir);
+
 afterEach(cleanup);
 
 describe("stories", () => {
@@ -54,16 +56,18 @@ describe("stories", () => {
     }
   });
 
-  it("renders every exported story without throwing", async () => {
-    const files = collectStoryFiles(srcDir);
-    expect(files.length).toBeGreaterThan(0);
+  it("finds at least one story file", () => {
+    expect(storyFiles.length).toBeGreaterThan(0);
+  });
 
-    let renderedCount = 0;
-
-    for (const filePath of files) {
+  it.each(storyFiles.map((filePath) => [relative(srcDir, filePath), filePath] as const))(
+    "renders every exported story in %s without throwing",
+    async (_relPath, filePath) => {
       const mod = (await import(filePath)) as StoryModule;
       const meta = mod.default;
       const MetaComponent = meta.component;
+
+      let renderedCount = 0;
 
       for (const [exportName, exported] of Object.entries(mod)) {
         if (exportName === "default" || exportName === "__namedExportsOrder") continue;
@@ -86,8 +90,8 @@ describe("stories", () => {
         cleanup();
         renderedCount += 1;
       }
-    }
 
-    expect(renderedCount).toBeGreaterThan(0);
-  });
+      expect(renderedCount, `Story file ${filePath} rendered no stories`).toBeGreaterThan(0);
+    },
+  );
 });
