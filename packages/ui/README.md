@@ -126,7 +126,7 @@ export function ModalExample() {
 
 ## Components
 
-Every component is available from the root entry `@lcdkhoa/ui` and from its own subpath (named exports only):
+Every component is available from the root entry `@lcdkhoa/ui` and from its own subpath (named exports only), except `ModernDrawerSection` (in `@lcdkhoa/ui/ModernFormDrawer`) and `ModernStat` (in `@lcdkhoa/ui/ModernStatStrip`):
 
 - `ModernUIProvider` — `@lcdkhoa/ui/ModernUIProvider`
 - `ModernButton` — `@lcdkhoa/ui/ModernButton`
