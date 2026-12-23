@@ -79,7 +79,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - `tests/browser/` có ba bộ: `a11y.spec.ts` (axe), `keyboard.spec.ts` (bàn phím, viền focus), `visual.spec.ts` (so ảnh). Chạy `npm run build && npm run build-storybook` trước, vì test mở `storybook-static`.
 - Ảnh mẫu nằm ở `tests/browser/visual.spec.ts-snapshots/`. Cập nhật bằng `npm run visual:update`, kiểm bằng `npm run visual:check`; cả hai cần Docker đang chạy và ghi đè `dist`, `storybook-static` trong repo, nên đừng chạy cùng lúc với cổng khác.
 - So ảnh không cho lệch điểm ảnh nào (`maxDiffPixels: 0`, `threshold: 0.02`). Ngưỡng 0,1% lúc đầu để lọt cả việc đổi màu chính của skin: story nhỏ nằm trên trang gần như trống.
-- Nâng `@playwright/test` thì đổi tag image trong `ci.yml` (hai chỗ) và sinh lại ảnh trong cùng PR.
+- Nâng `@playwright/test` thì đổi tag image trong `ci.yml` và sinh lại ảnh trong cùng PR; CI so tag với `package.json`.
 - `fullPage` của Playwright đổi cỡ trang, làm Radix Select đóng. Đặt chiều cao khung nhìn trước khi mở lớp nổi.
 - Đo tương phản của viền focus phải trộn mọi lớp nền trong suốt lên nền đục thật bên dưới; trộn lên nền trắng cho kết quả sai ở skin tối.
 - Radix ẩn trang sau menu và danh sách bằng `aria-hidden`, không dùng `inert`. Axe báo `aria-hidden-focus`; test tắt riêng luật này cho hai loại đó và kiểm rằng Tab không ra ngoài.

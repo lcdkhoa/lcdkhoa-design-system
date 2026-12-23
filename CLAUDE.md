@@ -17,12 +17,12 @@ npm run smoke             # installs the packed tarballs in temp apps, one of th
 npm run size              # gzip size of each component against packages/ui/size-budget.json (needs build)
 npm run storybook         # port 6006 (needs build: it loads dist/css/all.css)
 npm run build-storybook   # needs build
-npm run test:browser      # axe, keyboard and focus on every story, in Chromium (needs build-storybook)
+npm run test:browser      # axe on every story, keyboard and visible focus per component (needs build-storybook)
 npm run visual:check      # compares screenshots in Docker; visual:update writes new ones
 npx vitest run packages/design-tokens/tests/skins.test.ts   # one test file
 ```
 
-CI runs every gate above (all but the Storybook dev server) on every pull request and on push to `main`. Its `browser` job runs `test:browser` in the Playwright image, screenshots included; on Windows and macOS `test:browser` skips the screenshots.
+CI runs every gate above (all but the Storybook dev server) on every pull request and on push to `main`. Its `browser` job runs the browser tests in the Playwright image in two shards, screenshots included; on Windows and macOS `test:browser` skips the screenshots.
 
 ## Tokens
 
