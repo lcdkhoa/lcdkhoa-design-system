@@ -162,6 +162,7 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernPageHeader` — `@lcdkhoa/ui/ModernPageHeader` (Server Component safe)
 - `ModernPageContainer` — `@lcdkhoa/ui/ModernPageContainer` (Server Component safe)
 - `ModernAppPage` — `@lcdkhoa/ui/ModernAppPage` (Server Component safe)
+- `ModernLazyBoundary` — `@lcdkhoa/ui/ModernLazyBoundary`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

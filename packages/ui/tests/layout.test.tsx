@@ -1,9 +1,11 @@
+import { Component, type ReactNode } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import PlusIcon from "../src/icons/PlusIcon";
 import { ModernBreadcrumb } from "../src/components/ModernBreadcrumb";
 import { ModernButton } from "../src/components/ModernButton";
+import { ModernLazyBoundary } from "../src/components/ModernLazyBoundary";
 import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
 
@@ -109,5 +111,59 @@ describe("ModernButton collapseLabel", () => {
     expect(screen.getByRole("button", { name: "Tạo mới" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Tạo liên kết" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Tạo slot" })).toBeTruthy();
+  });
+});
+
+class OuterBoundary extends Component<{ children: ReactNode }, { caught: string | null }> {
+  state = { caught: null };
+  static getDerivedStateFromError(error: Error) {
+    return { caught: error.message };
+  }
+  render() {
+    if (this.state.caught) return <div data-testid="outer">{this.state.caught}</div>;
+    return this.props.children;
+  }
+}
+
+function ThrowChunk(): never {
+  throw new Error("Loading chunk 99 failed.");
+}
+
+function ThrowGeneric(): never {
+  throw new Error("Boom");
+}
+
+describe("ModernLazyBoundary", () => {
+  it("catches chunk load errors and invokes onReload", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const onReload = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <ModernLazyBoundary onReload={onReload}>
+        <ThrowChunk />
+      </ModernLazyBoundary>,
+    );
+
+    const btn = screen.getByRole("button", { name: "Tải lại trang" });
+    expect(screen.getByRole("alert")).toBeTruthy();
+    await user.click(btn);
+    expect(onReload).toHaveBeenCalledTimes(1);
+    spy.mockRestore();
+  });
+
+  it("rethrows non-chunk errors to an outer boundary", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+
+    render(
+      <OuterBoundary>
+        <ModernLazyBoundary>
+          <ThrowGeneric />
+        </ModernLazyBoundary>
+      </OuterBoundary>,
+    );
+
+    expect(screen.getByTestId("outer").textContent).toBe("Boom");
+    spy.mockRestore();
   });
 });

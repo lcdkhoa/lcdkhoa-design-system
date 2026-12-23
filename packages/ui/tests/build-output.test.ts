@@ -118,6 +118,8 @@ const MUST_BE_CLIENT = [
   "components/ModernFormDrawer/index.cjs",
   "components/ModernBreadcrumb/index.js",
   "components/ModernBreadcrumb/index.cjs",
+  "components/ModernLazyBoundary/index.js",
+  "components/ModernLazyBoundary/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

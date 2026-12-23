@@ -59,6 +59,7 @@ const ENTRIES = [
     file: resolve(distDir, "components/ModernPageContainer/index.js"),
   },
   { name: "ModernAppPage", file: resolve(distDir, "components/ModernAppPage/index.js") },
+  { name: "ModernLazyBoundary", file: resolve(distDir, "components/ModernLazyBoundary/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

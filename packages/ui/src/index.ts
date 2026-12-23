@@ -118,3 +118,4 @@ export {
   type ModernAppPageProps,
   type ModernAppPageVariant,
 } from "./components/ModernAppPage";
+export { ModernLazyBoundary, type ModernLazyBoundaryProps } from "./components/ModernLazyBoundary";

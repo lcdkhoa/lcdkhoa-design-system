@@ -59,6 +59,7 @@ const ENTRIES: Record<string, string> = {
     "components/ModernPageContainer/index.tsx",
   ),
   "components/ModernAppPage/index": resolve(srcDir, "components/ModernAppPage/index.tsx"),
+  "components/ModernLazyBoundary/index": resolve(srcDir, "components/ModernLazyBoundary/index.tsx"),
 };
 
 /**
