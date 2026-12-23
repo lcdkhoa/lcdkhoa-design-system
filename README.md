@@ -2,7 +2,7 @@
 
 Thư viện component React dùng chung cho các app trong hệ sinh thái lcdkhoa. Component đặt tên `Modern*`.
 
-> **Trạng thái:** đã có gói `@lcdkhoa/design-tokens` (7 skin, biến CSS, preset Tailwind) và phần đầu của `@lcdkhoa/ui` (bộ icon, nút, chip, thông báo, trạng thái). Ô nhập liệu, lớp phủ và bảng chưa có. Chưa phát hành gì lên npm. Lệnh chạy nằm ở mục **Commands** của `CLAUDE.md`.
+> **Trạng thái:** đã có gói `@lcdkhoa/design-tokens` (7 skin, biến CSS, preset Tailwind) và `@lcdkhoa/ui` (bộ icon, nút, ô nhập liệu, lớp phủ, bố cục trang, bảng và bộ lọc). Bản đầu tiên là `0.1.0`; danh sách component nằm trong [changelog của gói](packages/ui/CHANGELOG.md). Lệnh chạy nằm ở mục **Commands** của `CLAUDE.md`.
 
 ## Các gói
 
