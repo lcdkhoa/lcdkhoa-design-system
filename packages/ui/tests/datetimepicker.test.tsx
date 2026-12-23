@@ -478,12 +478,12 @@ describe("ModernDateTimePicker", () => {
 
     await user.click(screen.getByRole("button", { name: "2027" }));
     expect(screen.getByRole("grid", { name: "2020 – 2039" })).toBeTruthy();
-    const cell2027 = screen.getByRole("gridcell", { name: "2027" });
-    cell2027.focus();
+    const cell2037 = screen.getByRole("gridcell", { name: "2037" });
+    cell2037.focus();
     await user.keyboard("{PageUp}");
     await waitFor(() => {
       expect(screen.getByRole("grid", { name: "2000 – 2019" })).toBeTruthy();
-      expect(document.activeElement?.getAttribute("role")).toBe("gridcell");
+      expect(document.activeElement).toBe(screen.getByRole("gridcell", { name: "2017" }));
     });
   });
 

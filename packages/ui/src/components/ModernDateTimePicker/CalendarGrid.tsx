@@ -187,7 +187,7 @@ export interface MonthGridProps {
   minDateTime?: Date | null;
   maxDateTime?: Date | null;
   onSelectMonth: (month: number) => void;
-  onPageChange?: (deltaYears: number) => void;
+  onPageChange?: (deltaYears: number, fromMonth: number) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
 }
@@ -226,12 +226,12 @@ export function MonthGrid({
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, m: number) => {
     if (event.key === "PageUp") {
       event.preventDefault();
-      onPageChange?.(-1);
+      onPageChange?.(-1, m);
       return;
     }
     if (event.key === "PageDown") {
       event.preventDefault();
-      onPageChange?.(1);
+      onPageChange?.(1, m);
       return;
     }
     const next = moveFocusedMonth(year, m, event.key, minDateTime, maxDateTime);

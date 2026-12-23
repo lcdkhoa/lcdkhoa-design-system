@@ -263,6 +263,12 @@ describe.skipIf(!hasDist)("ui build output", () => {
   it("includes mobile full-width day grid and non-wrapping date picker footer buttons in styles.css", () => {
     const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
     expect(css).toContain("grid-template-columns: repeat(7, 1fr)");
+    expect(css).toContain("flex: 1 1 0");
     expect(css).toContain("white-space: nowrap");
+    expect(css).toContain("padding-inline: 10px");
+    expect(css).toContain("forced-color-adjust: none");
+    expect(css).toContain("border-block: 2px solid Highlight");
+    expect(css).toContain("outline: 2px solid Highlight");
+    expect(css).toContain("border-color: Highlight");
   });
 });

@@ -265,3 +265,21 @@
 .footerActions button {
   white-space: nowrap;
 }
+
+@media (max-width: 340px) {
+  .footerActions {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .footerActions button {
+    padding-inline: 10px;
+  }
+}
+
+@media (forced-colors: active) {
+  .rangeEndpointActive {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

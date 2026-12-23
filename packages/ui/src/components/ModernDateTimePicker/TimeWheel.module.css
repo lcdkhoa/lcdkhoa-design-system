@@ -127,3 +127,9 @@
     scroll-behavior: auto;
   }
 }
+
+@media (forced-colors: active) {
+  .wheelBand {
+    border-color: Highlight;
+  }
+}

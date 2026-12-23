@@ -51,9 +51,15 @@ export function CalendarPanel({
 }: CalendarPanelProps) {
   const rightMonth = addMonths(popup.view, 1);
 
-  const shiftYear = (delta: number, keepYearCellFocus = false) => {
-    const ny = clampYear(popup.view.getFullYear() + delta);
-    popup.setView(new Date(ny, popup.view.getMonth(), 1));
+  const shiftYear = (
+    delta: number,
+    keepYearCellFocus = false,
+    anchorYear?: number,
+    anchorMonth?: number,
+  ) => {
+    const ny = clampYear((anchorYear ?? popup.view.getFullYear()) + delta);
+    const nm = anchorMonth ?? popup.view.getMonth();
+    popup.setView(new Date(ny, nm, 1));
     if (popup.calView === "year") {
       popup.setYearDraft(String(ny));
       popup.setFocusYearCell(keepYearCellFocus);
@@ -177,7 +183,7 @@ export function CalendarPanel({
                 popup.setCalView("day");
                 popup.setFocusViewPending(true);
               }}
-              onPageChange={(delta) => shiftYear(delta)}
+              onPageChange={(delta, fromMonth) => shiftYear(delta, false, undefined, fromMonth)}
               autoFocusCell={popup.focusViewPending}
               onAutoFocused={() => popup.setFocusViewPending(false)}
             />
@@ -197,7 +203,7 @@ export function CalendarPanel({
                 popup.setFocusYearCell(false);
                 popup.setFocusViewPending(true);
               }}
-              onPageChange={(delta) => shiftYear(delta, true)}
+              onPageChange={(delta, fromYear) => shiftYear(delta, true, fromYear)}
               autoFocusCell={autoFocusYearCell}
               onAutoFocused={() => popup.setFocusViewPending(false)}
             />

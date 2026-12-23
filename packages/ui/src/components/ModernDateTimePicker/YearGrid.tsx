@@ -14,7 +14,7 @@ export interface YearGridProps {
   minDateTime?: Date | null;
   maxDateTime?: Date | null;
   onSelectYear: (year: number) => void;
-  onPageChange?: (deltaYears: number) => void;
+  onPageChange?: (deltaYears: number, fromYear: number) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
 }
@@ -60,12 +60,12 @@ export function YearGrid({
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, y: number) => {
     if (event.key === "PageUp") {
       event.preventDefault();
-      onPageChange?.(-20);
+      onPageChange?.(-20, y);
       return;
     }
     if (event.key === "PageDown") {
       event.preventDefault();
-      onPageChange?.(20);
+      onPageChange?.(20, y);
       return;
     }
     const next = moveFocusedYear(y, event.key, minDateTime, maxDateTime);

@@ -143,6 +143,11 @@
 }
 
 @media (max-width: 599.95px) {
+  .gridWrap {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
   .dowRow,
   .weekRow {
     grid-template-columns: repeat(7, 1fr);
@@ -166,5 +171,29 @@
 
   .dayCell {
     height: 36px;
+  }
+}
+
+@media (forced-colors: active) {
+  .daySelected,
+  .cellSelected {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .dayInRange {
+    border-block: 2px solid Highlight;
+  }
+
+  .dayToday,
+  .cellToday {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+
+  .cellCurrent {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
   }
 }
