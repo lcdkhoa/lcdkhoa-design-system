@@ -61,6 +61,12 @@
   --lh-focus-ring: var(--lcd-card-ring);
 }
 
+.foilPrimary :global(.lcd-ModernPagination-sizeSelect) :global(.lcd-FieldShell-root),
+.foilWarning :global(.lcd-ModernPagination-sizeSelect) :global(.lcd-FieldShell-root) {
+  background-color: var(--lh-surface-card);
+  border-radius: var(--lh-input-radius);
+}
+
 .foilPrimary :global(.lcd-ModernTabs-tab[data-state="active"]),
 .foilWarning :global(.lcd-ModernTabs-tab[data-state="active"]) {
   --lh-focus-ring: var(--lcd-card-ring);
