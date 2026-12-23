@@ -15,7 +15,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a đã vào `main` (PR #3);
   3b (Select, DateTimePicker) đã vào `main` (PR #4).
 - Bước 4 (menu, toast, dialog, drawer), plan `docs/superpowers/plans/2026-12-23-step-4-overlays.md`, owner đã duyệt
-  (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã qua review ở nhánh `feat/step-4b-dialog-drawer`, chờ owner merge.
+  (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã qua review ở nhánh `feat/step-4b-dialog-drawer`, chờ owner merge (D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
