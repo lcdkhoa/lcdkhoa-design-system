@@ -3,17 +3,44 @@ const EXCLUDE_SELECTOR = "[data-radix-aria-hidden-exclude]";
 const LOADING_LAYER_SELECTOR = "[data-lcd-loading-layer]";
 const inertCounts = new WeakMap<Element, number>();
 
-function shouldSkip(element: Element): boolean {
-  if (SKIP_TAGS.has(element.tagName)) return true;
-  if (element.matches(LOADING_LAYER_SELECTOR)) return true;
-  if (element.matches(EXCLUDE_SELECTOR)) return true;
-  if (element.querySelector(EXCLUDE_SELECTOR) !== null) return true;
-  return false;
+function isExcluded(element: Element): boolean {
+  return (
+    SKIP_TAGS.has(element.tagName) ||
+    element.matches(LOADING_LAYER_SELECTOR) ||
+    element.matches(EXCLUDE_SELECTOR)
+  );
+}
+
+function containsExcluded(element: Element): boolean {
+  return (
+    element.querySelector(EXCLUDE_SELECTOR) !== null ||
+    element.querySelector(LOADING_LAYER_SELECTOR) !== null
+  );
+}
+
+function markInertRecursive(element: Element, modified: Element[]): void {
+  if (isExcluded(element)) return;
+  if (containsExcluded(element)) {
+    for (const child of element.children) {
+      markInertRecursive(child, modified);
+    }
+    return;
+  }
+
+  const count = inertCounts.get(element) ?? 0;
+  if (count === 0) {
+    if (element.hasAttribute("inert")) return;
+    element.setAttribute("inert", "");
+  }
+  inertCounts.set(element, count + 1);
+  modified.push(element);
 }
 
 /**
  * Makes everything outside `layer` inert and suppresses non-shortcut keydowns
  * so dialogs underneath cannot be operated or closed with Escape.
+ * Descends into siblings that contain excluded elements (toasts or other
+ * loading layers) so the rest of the subtree is still blocked.
  * Returns an undo callback that safely handles overlapping layers.
  */
 export function blockBackground(layer: HTMLElement): () => void {
@@ -24,15 +51,7 @@ export function blockBackground(layer: HTMLElement): () => void {
     const parent: HTMLElement = current.parentElement;
     for (const sibling of parent.children) {
       if (sibling === current) continue;
-      if (shouldSkip(sibling)) continue;
-
-      const count = inertCounts.get(sibling) ?? 0;
-      if (count === 0) {
-        if (sibling.hasAttribute("inert")) continue;
-        sibling.setAttribute("inert", "");
-      }
-      inertCounts.set(sibling, count + 1);
-      modified.push(sibling);
+      markInertRecursive(sibling, modified);
     }
     current = parent;
   }

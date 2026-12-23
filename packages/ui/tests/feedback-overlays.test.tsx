@@ -1,5 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernSnackbar } from "../src/components/ModernSnackbar";
@@ -219,5 +221,46 @@ describe("ModernLoadingOverlay", () => {
     } finally {
       document.removeEventListener("keydown", onDocKeyDown, true);
     }
+  });
+
+  it("blocks background after hydrating with open=true", async () => {
+    const container = document.createElement("div");
+    document.body.appendChild(container);
+    const ui = (
+      <div>
+        <button type="button">Nền</button>
+        <ModernLoadingOverlay open />
+      </div>
+    );
+    container.innerHTML = renderToString(ui);
+
+    let root: ReturnType<typeof hydrateRoot> | null = null;
+    try {
+      await act(async () => {
+        root = hydrateRoot(container, ui);
+      });
+      expect(container.hasAttribute("inert")).toBe(true);
+    } finally {
+      await act(async () => {
+        root?.unmount();
+      });
+      container.remove();
+    }
+  });
+
+  it("descends past excluded siblings so non-excluded content is still inert", () => {
+    const { container } = render(
+      <div>
+        <button type="button">Bị chặn</button>
+        <div data-radix-aria-hidden-exclude="">Thông báo</div>
+      </div>,
+    );
+
+    render(<ModernLoadingOverlay open />);
+
+    const button = screen.getByRole("button", { name: "Bị chặn" });
+    const excluded = container.querySelector("[data-radix-aria-hidden-exclude]")!;
+    expect(button.closest("[inert]")).not.toBeNull();
+    expect(excluded.closest("[inert]")).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ export interface ModernLoadingOverlayProps {
   label?: string;
 }
 
-function ActiveLoadingOverlay({ label }: { label: string }) {
+function LoadingOverlayLayer({ label }: { label: string }) {
   const labelId = useId();
   const layerRef = useRef<HTMLDivElement | null>(null);
   const cardRef = useRef<HTMLDivElement | null>(null);
@@ -51,33 +51,37 @@ function ActiveLoadingOverlay({ label }: { label: string }) {
   }, []);
 
   return (
-    <OverlayPortal>
+    <div
+      ref={layerRef}
+      className={styles.layer}
+      data-lcd-loading-layer=""
+      {...overlayEventBlockers}
+    >
       <div
-        ref={layerRef}
-        className={styles.layer}
-        data-lcd-loading-layer=""
-        {...overlayEventBlockers}
+        ref={cardRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={labelId}
+        tabIndex={-1}
+        className={styles.card}
       >
-        <div
-          ref={cardRef}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby={labelId}
-          tabIndex={-1}
-          className={styles.card}
-        >
-          <span role="progressbar" aria-labelledby={labelId} className={styles.spinner} />
-          <span id={labelId} className={styles.label}>
-            {label}
-          </span>
-        </div>
+        <span role="progressbar" aria-labelledby={labelId} className={styles.spinner} />
+        <span id={labelId} className={styles.label}>
+          {label}
+        </span>
       </div>
-    </OverlayPortal>
+    </div>
   );
 }
 
 export function ModernLoadingOverlay({ open, label }: ModernLoadingOverlayProps) {
   const { messages } = useModernUI();
   if (!open) return null;
-  return <ActiveLoadingOverlay label={label ?? messages.loading} />;
+  // Mount the ref/effect owner inside OverlayPortal so it runs after hydration
+  // when `open` is already true on the initial server render.
+  return (
+    <OverlayPortal>
+      <LoadingOverlayLayer label={label ?? messages.loading} />
+    </OverlayPortal>
+  );
 }

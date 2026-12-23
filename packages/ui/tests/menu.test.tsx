@@ -181,6 +181,28 @@ describe("ModernMenu", () => {
       "false",
     );
   });
+
+  it("keeps notifying onOpenChange on separate Escape presses when controlled open stays true", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+
+    render(
+      <ModernMenu
+        open
+        onOpenChange={onOpenChange}
+        trigger={<button type="button">Mở menu</button>}
+        items={[{ key: "a", label: "Mục A" }]}
+      />,
+    );
+
+    await user.keyboard("{Escape}");
+    await Promise.resolve();
+    await user.keyboard("{Escape}");
+
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange).toHaveBeenNthCalledWith(1, false);
+    expect(onOpenChange).toHaveBeenNthCalledWith(2, false);
+  });
 });
 
 describe("ModernImportButton", () => {

@@ -14,6 +14,7 @@ import {
 import { flushSync } from "react-dom";
 import CheckIcon from "../../icons/CheckIcon";
 import panelStyles from "../../internal/FloatingPanel.module.css";
+import { hasContent } from "../../internal/hasContent";
 import { overlayEventBlockers } from "../../internal/overlayEvents";
 import { useTriggerId } from "../../internal/useTriggerId";
 import { useModernUI } from "../../provider/ModernUIProvider";
@@ -143,7 +144,9 @@ export function ModernMenu({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const isOpen = openProp !== undefined ? openProp : uncontrolledOpen;
   const openRef = useRef(isOpen);
+  const latestOpenRef = useRef(isOpen);
   openRef.current = isOpen;
+  latestOpenRef.current = isOpen;
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -152,6 +155,11 @@ export function ModernMenu({
   const setOpen = (next: boolean) => {
     if (openRef.current === next) return;
     openRef.current = next;
+    // Sync back after the current tick so controlled callers that reject the
+    // change still receive subsequent requests while same-tick duplicates dedupe.
+    queueMicrotask(() => {
+      openRef.current = latestOpenRef.current;
+    });
     if (openProp === undefined) {
       setUncontrolledOpen(next);
     }
@@ -176,6 +184,7 @@ export function ModernMenu({
   };
 
   const blocks = buildMenuBlocks(items);
+  const showHeader = hasContent(header);
 
   const renderActionItem = (key: string, item: ActionMenuItem) => {
     const isLink = Boolean(item.href) && !item.disabled;
@@ -197,7 +206,7 @@ export function ModernMenu({
 
     const innerContent = (
       <>
-        {item.icon !== undefined ? <span className={styles.icon}>{item.icon}</span> : null}
+        {hasContent(item.icon) ? <span className={styles.icon}>{item.icon}</span> : null}
         <span className={styles.label}>{item.label}</span>
         {item.selected ? (
           <span className={styles.check}>
@@ -267,7 +276,7 @@ export function ModernMenu({
           loop
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
-          aria-describedby={header !== undefined ? headerId : undefined}
+          aria-describedby={showHeader ? headerId : undefined}
           className={contentClassName}
           style={{ minWidth, ...style }}
           onCloseAutoFocus={(event) => {
@@ -283,7 +292,7 @@ export function ModernMenu({
           }}
           {...overlayEventBlockers}
         >
-          {header !== undefined ? (
+          {showHeader ? (
             <div id={headerId} className={styles.header}>
               {header}
             </div>
