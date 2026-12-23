@@ -137,16 +137,6 @@ export function isPresetDisabled(
   return false;
 }
 
-export function isRangePresetDisabled(
-  range: [Date, Date | null],
-  min?: Date | null,
-  max?: Date | null,
-): boolean {
-  if (isDayDisabled(range[0], min, max)) return true;
-  if (range[1] !== null && isDayDisabled(range[1], min, max)) return true;
-  return false;
-}
-
 export function monthDays(monthDate: Date): Date[] {
   const start = startOfWeek(startOfMonth(monthDate), { weekStartsOn: WEEK_STARTS_ON });
   return Array.from({ length: 42 }, (_, i) => addDays(start, i));

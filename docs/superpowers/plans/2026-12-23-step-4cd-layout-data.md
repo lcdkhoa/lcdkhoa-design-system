@@ -397,6 +397,13 @@ interface ModernFilterProps {
 - MarginRow dưới 600px: hàng nút có thêm 10px phía dưới, để nút không dính vào đường kẻ.
 - Nhãn GroupCard dùng màu chữ của tone chính, đậm hơn LH một bậc.
 - Bảng: góc bo 18px thay cho 27px; đầu bảng không đổi cỡ khi đang tải.
+- Bảng có `basePath` luôn vẽ thanh phân trang khi `total` lớn hơn 0, kể cả lúc tải và lúc trang không có hàng nào. LH ẩn nó, nên người ở trang quá số không có đường quay lại.
+- Bảng bỏ qua cả sự kiện từ menu hoặc dialog mở trong hàng: React chuyển nó về hàng qua portal.
+- Pagination có ô chọn số dòng mà không có `defaultPageSize` thì link luôn mang `pageSize`. Ở LH, link của trang sau làm mất số dòng vừa chọn.
+- Tabs `size="medium"` lớn hơn `small` một bậc (15px, đệm 10/20). Ở LH prop này không đổi gì, và không nơi nào truyền `medium`.
+- Ô tìm trong nhóm của bộ lọc bỏ qua dấu: gõ "dai so" ra "Đại số". LH chỉ bỏ qua hoa thường.
+- Đầu bảng dính (`stickyHeader`) giữ tiêu đề trên một dòng, để hàng đang focus không bị che khi lùi bằng Shift+Tab.
+- Mốc khoảng ngày ("7 ngày qua"…) của `ModernDateTimePicker` không bị `minDateTime`/`maxDateTime` khoá, giống LH. Bản ở bước 3 có khoá, làm bộ lọc không đổi được từ "Hôm qua" sang "7 ngày qua".
 
 ## Chưa làm ở bước này
 

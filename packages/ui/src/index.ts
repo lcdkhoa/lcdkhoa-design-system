@@ -119,3 +119,22 @@ export {
   type ModernAppPageVariant,
 } from "./components/ModernAppPage";
 export { ModernLazyBoundary, type ModernLazyBoundaryProps } from "./components/ModernLazyBoundary";
+export { ModernTabs, type ModernTabItem, type ModernTabsProps } from "./components/ModernTabs";
+export {
+  ModernPagination,
+  type ModernPaginationMessages,
+  type ModernPaginationProps,
+} from "./components/ModernPagination";
+export {
+  ModernTable,
+  type ModernTableColumn,
+  type ModernTableProps,
+} from "./components/ModernTable";
+export {
+  ModernFilter,
+  type ModernFilterGroup,
+  type ModernFilterMessages,
+  type ModernFilterOption,
+  type ModernFilterProps,
+  type ModernFilterValues,
+} from "./components/ModernFilter";

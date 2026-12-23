@@ -60,6 +60,10 @@ const ENTRIES: Record<string, string> = {
   ),
   "components/ModernAppPage/index": resolve(srcDir, "components/ModernAppPage/index.tsx"),
   "components/ModernLazyBoundary/index": resolve(srcDir, "components/ModernLazyBoundary/index.tsx"),
+  "components/ModernTabs/index": resolve(srcDir, "components/ModernTabs/index.tsx"),
+  "components/ModernPagination/index": resolve(srcDir, "components/ModernPagination/index.tsx"),
+  "components/ModernTable/index": resolve(srcDir, "components/ModernTable/index.tsx"),
+  "components/ModernFilter/index": resolve(srcDir, "components/ModernFilter/index.tsx"),
 };
 
 /**

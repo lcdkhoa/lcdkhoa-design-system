@@ -2,6 +2,10 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { ModernAlert } from "../ModernAlert";
 import { ModernButton } from "../ModernButton";
 import { ModernCopyButton } from "../ModernCopyButton";
+import { ModernFilter } from "../ModernFilter";
+import { ModernPagination } from "../ModernPagination";
+import { ModernTable } from "../ModernTable";
+import { ModernTabs } from "../ModernTabs";
 import { ModernStubCard } from "./index";
 
 const meta: Meta<typeof ModernStubCard> = {
@@ -117,6 +121,114 @@ export const FoilWithAlertCopyAndDisabled: Story = {
         }
       >
         Kiểm tra độ tương phản của cảnh báo, nút sao chép và nút secondary bị khoá trên nền foil.
+      </ModernStubCard>
+      <ModernStubCard
+        tone="foil"
+        foilTone="primary"
+        stubWidth={480}
+        aria-label="Thẻ foil primary với các component dữ liệu"
+        stub={
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <ModernFilter
+              config={[
+                {
+                  name: "subject",
+                  label: "Môn học",
+                  type: "single",
+                  options: [{ value: "math", label: "Toán" }],
+                },
+              ]}
+              value={{}}
+              onApply={() => {}}
+            />
+            <ModernTabs
+              aria-label="Chế độ xem"
+              value="a"
+              onChange={() => {}}
+              items={[
+                { value: "a", label: "Đang chọn" },
+                { value: "b", label: "Khác" },
+                { value: "c", label: "Khoá", disabled: true },
+              ]}
+            />
+            <ModernPagination
+              page={1}
+              pageSize={10}
+              total={30}
+              pageSizeOptions={[10, 20]}
+              onPageChange={() => {}}
+            />
+            <ModernTable
+              aria-label="Bảng có khung trên foil primary"
+              rowKey="id"
+              data={[
+                { id: "1", name: "Nguyễn An", role: "Học viên" },
+                { id: "2", name: "Trần Bình", role: "Trợ giảng" },
+              ]}
+              columns={[
+                { key: "name", title: "Tên" },
+                { key: "role", title: "Vai trò" },
+              ]}
+            />
+          </div>
+        }
+      >
+        Nội dung chính trên nền thẻ thường; bộ lọc, tab, phân trang và bảng có khung nằm trên nền
+        foil primary.
+      </ModernStubCard>
+      <ModernStubCard
+        tone="foil"
+        foilTone="warning"
+        stubWidth={480}
+        aria-label="Thẻ foil warning với các component dữ liệu"
+        stub={
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <ModernFilter
+              config={[
+                {
+                  name: "subject",
+                  label: "Môn học",
+                  type: "single",
+                  options: [{ value: "math", label: "Toán" }],
+                },
+              ]}
+              value={{}}
+              onApply={() => {}}
+            />
+            <ModernTabs
+              aria-label="Chế độ xem cảnh báo"
+              value="a"
+              onChange={() => {}}
+              items={[
+                { value: "a", label: "Đang chọn" },
+                { value: "b", label: "Khác" },
+                { value: "c", label: "Khoá", disabled: true },
+              ]}
+            />
+            <ModernPagination
+              page={1}
+              pageSize={10}
+              total={30}
+              pageSizeOptions={[10, 20]}
+              onPageChange={() => {}}
+            />
+            <ModernTable
+              aria-label="Bảng có khung trên foil warning"
+              rowKey="id"
+              data={[
+                { id: "1", name: "Nguyễn An", role: "Học viên" },
+                { id: "2", name: "Trần Bình", role: "Trợ giảng" },
+              ]}
+              columns={[
+                { key: "name", title: "Tên" },
+                { key: "role", title: "Vai trò" },
+              ]}
+            />
+          </div>
+        }
+      >
+        Nội dung chính trên nền thẻ thường; bộ lọc, tab, phân trang và bảng có khung nằm trên nền
+        foil warning.
       </ModernStubCard>
     </div>
   ),

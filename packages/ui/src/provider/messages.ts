@@ -1,4 +1,6 @@
 import type { ModernDateTimePickerMessages } from "../components/ModernDateTimePicker/messages";
+import type { ModernFilterMessages } from "../components/ModernFilter/messages";
+import type { ModernPaginationMessages } from "../components/ModernPagination/messages";
 
 export type ModernLocale = "vi" | "en";
 
@@ -24,6 +26,8 @@ export interface ModernMessages {
   loadFailed: string;
   reloadPage: string;
   dateTimePicker?: Partial<ModernDateTimePickerMessages>;
+  pagination?: Partial<ModernPaginationMessages>;
+  filter?: Partial<ModernFilterMessages>;
 }
 
 export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {

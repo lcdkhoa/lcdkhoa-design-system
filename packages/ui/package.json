@@ -131,6 +131,18 @@
       ],
       "ModernLazyBoundary": [
         "./dist/components/ModernLazyBoundary/index.d.ts"
+      ],
+      "ModernTabs": [
+        "./dist/components/ModernTabs/index.d.ts"
+      ],
+      "ModernPagination": [
+        "./dist/components/ModernPagination/index.d.ts"
+      ],
+      "ModernTable": [
+        "./dist/components/ModernTable/index.d.ts"
+      ],
+      "ModernFilter": [
+        "./dist/components/ModernFilter/index.d.ts"
       ]
     }
   },
@@ -555,6 +567,46 @@
         "default": "./dist/components/ModernLazyBoundary/index.cjs"
       }
     },
+    "./ModernTabs": {
+      "import": {
+        "types": "./dist/components/ModernTabs/index.d.ts",
+        "default": "./dist/components/ModernTabs/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernTabs/index.d.cts",
+        "default": "./dist/components/ModernTabs/index.cjs"
+      }
+    },
+    "./ModernPagination": {
+      "import": {
+        "types": "./dist/components/ModernPagination/index.d.ts",
+        "default": "./dist/components/ModernPagination/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPagination/index.d.cts",
+        "default": "./dist/components/ModernPagination/index.cjs"
+      }
+    },
+    "./ModernTable": {
+      "import": {
+        "types": "./dist/components/ModernTable/index.d.ts",
+        "default": "./dist/components/ModernTable/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernTable/index.d.cts",
+        "default": "./dist/components/ModernTable/index.cjs"
+      }
+    },
+    "./ModernFilter": {
+      "import": {
+        "types": "./dist/components/ModernFilter/index.d.ts",
+        "default": "./dist/components/ModernFilter/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernFilter/index.d.cts",
+        "default": "./dist/components/ModernFilter/index.cjs"
+      }
+    },
     "./styles.css": {
       "types": "./dist/css.d.ts",
       "default": "./dist/styles.css"
@@ -588,6 +640,7 @@
     "@radix-ui/react-popover": "^1.4.1",
     "@radix-ui/react-select": "^2.5.1",
     "@radix-ui/react-slot": "^1.2.4",
+    "@radix-ui/react-tabs": "^1.2.6",
     "@radix-ui/react-toast": "^1.3.6",
     "@radix-ui/react-tooltip": "^1.5.1",
     "date-fns": "^4.4.0"

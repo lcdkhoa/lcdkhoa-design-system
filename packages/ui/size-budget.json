@@ -1,5 +1,5 @@
 {
-  "ModernUIProvider": 1338,
+  "ModernUIProvider": 1539,
   "ModernButton": 4785,
   "ModernIconButton": 4144,
   "ModernChip": 2310,
@@ -40,5 +40,9 @@
   "ModernAppPage": 2689,
   "ModernLazyBoundary": 6357,
   "SingleIcon(ArrowIcon)": 590,
-  "AllIcons": 8333
+  "AllIcons": 8333,
+  "ModernTabs": 11125,
+  "ModernPagination": 53098,
+  "ModernTable": 55034,
+  "ModernFilter": 72820
 }

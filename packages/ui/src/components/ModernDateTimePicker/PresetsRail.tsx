@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  isPresetDisabled,
-  isRangePresetDisabled,
-  type DateTimePickerMode,
-  type InternalDefaultPreset,
-} from "./calendar";
+import { isPresetDisabled, type DateTimePickerMode, type InternalDefaultPreset } from "./calendar";
 import type { ModernDateTimePickerMessages } from "./messages";
 import styles from "./ModernDateTimePicker.module.css";
 
@@ -48,21 +43,16 @@ export function PresetsRail({
     <div className={styles.presetsRail}>
       <span className={styles.presetsHeading}>{messages.quickPick}</span>
       {hasRangePresets
-        ? rangePresets!.map((rp) => {
-            const range = rp.getRange();
-            const disabled = isRangePresetDisabled(range, minDateTime, maxDateTime);
-            return (
-              <button
-                key={rp.label}
-                type="button"
-                disabled={disabled}
-                className={styles.presetButton}
-                onClick={() => onApplyRangePreset(rp.getRange())}
-              >
-                {rp.label}
-              </button>
-            );
-          })
+        ? rangePresets!.map((rp) => (
+            <button
+              key={rp.label}
+              type="button"
+              className={styles.presetButton}
+              onClick={() => onApplyRangePreset(rp.getRange())}
+            >
+              {rp.label}
+            </button>
+          ))
         : customPresets
           ? customPresets.map((p) => {
               const target = p.get();

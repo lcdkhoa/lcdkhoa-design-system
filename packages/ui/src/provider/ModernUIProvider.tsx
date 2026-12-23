@@ -9,6 +9,7 @@ import {
   type ReactNode,
   type Ref,
 } from "react";
+import { mergeMessages } from "../internal/mergeMessages";
 import {
   DEFAULT_MESSAGES,
   resolveLocale,
@@ -26,6 +27,7 @@ export interface ModernUIProviderProps {
   locale?: ModernLocale;
   messages?: Partial<ModernMessages>;
   LinkComponent?: ModernLinkComponent;
+  navigate?: (href: string) => void;
   portalContainer?: HTMLElement | null;
   children: ReactNode;
 }
@@ -34,13 +36,26 @@ interface ModernUIContextValue {
   locale: ModernLocale;
   messages: ModernMessages;
   LinkComponent: ModernLinkComponent | "a";
+  navigate: (href: string) => void;
   portalContainer: HTMLElement | null;
+}
+
+function defaultNavigate(href: string) {
+  window.location.assign(href);
+}
+
+const GROUPED_MESSAGE_KEYS = ["dateTimePicker", "pagination", "filter"] as const;
+type GroupedMessageKey = (typeof GROUPED_MESSAGE_KEYS)[number];
+
+function isGroupedMessageKey(key: keyof ModernMessages): key is GroupedMessageKey {
+  return (GROUPED_MESSAGE_KEYS as readonly string[]).includes(key);
 }
 
 const DEFAULT_CONTEXT: ModernUIContextValue = {
   locale: "vi",
   messages: DEFAULT_MESSAGES.vi,
   LinkComponent: "a",
+  navigate: defaultNavigate,
   portalContainer: null,
 };
 
@@ -50,6 +65,7 @@ export function ModernUIProvider({
   locale,
   messages,
   LinkComponent,
+  navigate,
   portalContainer,
   children,
 }: ModernUIProviderProps) {
@@ -68,11 +84,10 @@ export function ModernUIProvider({
       for (const key of Object.keys(messages) as Array<keyof ModernMessages>) {
         const override = messages[key];
         if (override === undefined) continue;
-        if (key === "dateTimePicker") {
-          mergedMessages.dateTimePicker = {
-            ...baseMessages.dateTimePicker,
-            ...(override as ModernMessages["dateTimePicker"]),
-          };
+        if (isGroupedMessageKey(key) && typeof override === "object") {
+          Object.assign(mergedMessages, {
+            [key]: mergeMessages(baseMessages[key] ?? {}, override),
+          });
         } else {
           Object.assign(mergedMessages, { [key]: override });
         }
@@ -83,9 +98,10 @@ export function ModernUIProvider({
       locale: resolvedLocale,
       messages: mergedMessages,
       LinkComponent: LinkComponent ?? parent.LinkComponent,
+      navigate: navigate ?? parent.navigate,
       portalContainer: portalContainer !== undefined ? portalContainer : parent.portalContainer,
     };
-  }, [locale, messages, LinkComponent, portalContainer, parent]);
+  }, [locale, messages, LinkComponent, navigate, portalContainer, parent]);
 
   return <ModernUIContext.Provider value={value}>{children}</ModernUIContext.Provider>;
 }
