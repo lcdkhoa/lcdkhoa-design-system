@@ -49,7 +49,6 @@ describe("ModernDropzone drag and rejection behaviour", () => {
     const root = container.firstElementChild as HTMLElement;
     const big = new File(["1234567890"], "big.txt", { type: "text/plain" });
     const ok = new File(["ok"], "ok.txt", { type: "text/plain" });
-    const extra = new File(["x"], "extra.txt", { type: "text/plain" });
 
     fireEvent.drop(root, { dataTransfer: { files: [ok] } });
     expect(onFiles).not.toHaveBeenCalled();
@@ -58,16 +57,18 @@ describe("ModernDropzone drag and rejection behaviour", () => {
       <ModernUIProvider locale="vi">
         <ModernDropzone
           label="Tải tệp"
-          maxSize={5}
+          accept=".pdf"
           multiple={false}
           onFiles={onFiles}
           onReject={onReject}
         />
       </ModernUIProvider>,
     );
-    fireEvent.drop(root, { dataTransfer: { files: [big, ok, extra] } });
-    expect(onFiles).toHaveBeenCalledWith([ok]);
-    expect(onReject).toHaveBeenCalledWith([big, extra]);
+    const pdf = new File(["ok"], "ok.pdf", { type: "application/pdf" });
+    const pdf2 = new File(["x"], "extra.pdf", { type: "application/pdf" });
+    fireEvent.drop(root, { dataTransfer: { files: [big, pdf, pdf2] } });
+    expect(onFiles).toHaveBeenCalledWith([pdf]);
+    expect(onReject).toHaveBeenCalledWith([big, pdf2]);
   });
 });
 
@@ -159,7 +160,7 @@ describe("YearGrid keyboard and bounds behaviour", () => {
       <YearGrid
         decadeStart={2020}
         viewedYear={2026}
-        mode="single"
+        mode="date"
         single={new Date(2026, 5, 1)}
         range={[null, null]}
         onSelectYear={onSelectYear}
