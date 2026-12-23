@@ -1362,7 +1362,7 @@ describe("ModernDateTimePicker", () => {
     expect(result.getMinutes()).toBe(24);
   });
 
-  it("re-aligns wheel with zero onChange when clicking item matching old index after scroll", async () => {
+  it("re-aligns wheel and commits once with clicked index when clicking item matching old index after scroll", async () => {
     const onChange = vi.fn();
     render(
       <ModernUIProvider locale="vi">
@@ -1402,7 +1402,10 @@ describe("ModernDateTimePicker", () => {
       vi.advanceTimersByTime(150);
     });
 
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const result = onChange.mock.calls[0]![0] as Date;
+    expect(result.getHours()).toBe(10);
+    expect(result.getMinutes()).toBe(20);
     expect(mTop).toBe(44 * (120 + 20 - 2));
   });
 
@@ -1429,5 +1432,65 @@ describe("ModernDateTimePicker", () => {
       expect(stops).toHaveLength(1);
       expect(stops[0]!.getAttribute("data-day")).toBe("2010-12-31");
     });
+  });
+
+  it("commits the shown row on item click, Home at first row, and typing shown minute when value is empty", async () => {
+    const onHourClick = vi.fn();
+    const { unmount: u1 } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="time" label="Empty click" onChange={onHourClick} />
+      </ModernUIProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Empty click/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const item02 = Array.from(hourSpin.querySelectorAll<HTMLElement>("[data-wheel-item]")).find(
+      (el) => el.textContent === "02",
+    )!;
+    fireEvent.click(item02);
+    expect(onHourClick).toHaveBeenCalledTimes(1);
+    const d1 = onHourClick.mock.calls[0]![0] as Date;
+    expect(d1.getHours()).toBe(14);
+    expect(d1.getMinutes()).toBe(30);
+    u1();
+
+    vi.setSystemTime(new Date(2026, 5, 15, 14, 0, 0, 0));
+    const onHome = vi.fn();
+    const { unmount: u2 } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="time" label="Empty home" onChange={onHome} />
+      </ModernUIProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Empty home/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const minSpinHome = screen.getByRole("spinbutton", { name: "Minute" });
+    fireEvent.keyDown(minSpinHome, { key: "Home" });
+    expect(onHome).toHaveBeenCalledTimes(1);
+    const d2 = onHome.mock.calls[0]![0] as Date;
+    expect(d2.getHours()).toBe(14);
+    expect(d2.getMinutes()).toBe(0);
+    u2();
+
+    vi.setSystemTime(REF);
+    const onType = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="time" label="Empty type" onChange={onType} />
+      </ModernUIProvider>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Empty type/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const minSpinType = screen.getByRole("spinbutton", { name: "Minute" });
+    fireEvent.keyDown(minSpinType, { key: "3" });
+    fireEvent.keyDown(minSpinType, { key: "0" });
+    const last = onType.mock.calls.at(-1)?.[0] as Date;
+    expect(last.getHours()).toBe(14);
+    expect(last.getMinutes()).toBe(30);
   });
 });

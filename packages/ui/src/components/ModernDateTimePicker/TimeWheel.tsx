@@ -151,16 +151,16 @@ export function TimeWheel({
     onScrollActivity?.();
   };
 
-  const selectExplicit = (next: number) => {
+  const selectExplicit = (next: number, alwaysCommit = true) => {
     pendingIndexRef.current = null;
     setLocalAlignTick((n) => n + 1);
-    if (next !== index) onIndex(next);
+    if (alwaysCommit || next !== index) onIndex(next);
   };
 
   const step = (delta: number) => {
     const base = pendingIndexRef.current ?? index;
     const next = cyclic ? wrap(base + delta) : clamp(base + delta);
-    selectExplicit(next);
+    selectExplicit(next, false);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
