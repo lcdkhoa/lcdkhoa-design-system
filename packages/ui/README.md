@@ -144,6 +144,11 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
 - `ModernSelect` — `@lcdkhoa/ui/ModernSelect`
 - `ModernDateTimePicker` — `@lcdkhoa/ui/ModernDateTimePicker`
+- `ModernMenu` — `@lcdkhoa/ui/ModernMenu`
+- `ModernImportButton` — `@lcdkhoa/ui/ModernImportButton`
+- `ModernPopover` — `@lcdkhoa/ui/ModernPopover`
+- `ModernSnackbar` — `@lcdkhoa/ui/ModernSnackbar`
+- `ModernLoadingOverlay` — `@lcdkhoa/ui/ModernLoadingOverlay`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -202,3 +207,41 @@ import { ModernButton } from "@lcdkhoa/ui/ModernButton";
 When `disabled` or `loading` is set with `asChild`, `onClick` is always removed; `href` is removed only from HTML elements such as `<a>`, `aria-disabled="true"` and `tabIndex={-1}` are applied, and `<a>` children receive `role="link"`. Component children (such as `next/link`) keep `href` and receive `pointer-events: none` via CSS.
 
 If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the input visually with `position: absolute` (not `fixed` or `display: none`) so it stays reachable by keyboard and the page scrolls to the button on Tab; the button root displays the focus ring via `:has(:focus-visible)`.
+
+## Overlays
+
+Overlay layers follow a fixed z-index order: drawer `1200`, popup `1300`, overlay `1301`, toast `1400`, tooltip `1500`.
+
+Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã khoá" / "Locked") and `messages.notifications` ("Thông báo" / "Notifications").
+
+- **`ModernMenu`** — takes `trigger` and `items`. Items with `href` render as real links (`LinkComponent` when set). React events inside the menu do not reach the opener's parents, but the trigger button's own click still bubbles, so call `event.stopPropagation()` on the trigger inside a clickable table row. An app may safely open a dialog from `onSelect`.
+
+```tsx
+<ModernMenu
+  trigger={<ModernButton onClick={(e) => e.stopPropagation()}>Actions</ModernButton>}
+  items={[
+    { key: "edit", label: "Edit", onSelect: () => openEditDialog() },
+    { key: "docs", label: "Docs", href: "/docs" },
+  ]}
+/>
+```
+
+- **`ModernPopover`** — non-modal floating panel anchored to a `trigger`, ideal for filters, pickers, and notifications. An outside click whose propagation is stopped does not close an open popover; in a clickable row that has popovers, let the row handler ignore clicks from buttons (`(event.target as Element).closest("button")`) instead of calling `stopPropagation`.
+
+```tsx
+<ModernPopover trigger={<ModernButton>Filters</ModernButton>} width={300}>
+  <FilterForm />
+</ModernPopover>
+```
+
+- **`ModernSnackbar`** — controlled toast notification (`open` + `onClose` owned by the app). Changing a string `message` or `severity` restarts the countdown and re-announces the toast. A click elsewhere does not close it, so with `autoHideDuration={null}` also set `showClose`.
+
+```tsx
+<ModernSnackbar open={saved} severity="success" message="Saved." onClose={() => setSaved(false)} />
+```
+
+- **`ModernLoadingOverlay`** — blocks mouse and keyboard interaction behind it (`inert` plus capture-phase key handling) and restores focus when it closes.
+
+```tsx
+<ModernLoadingOverlay open={saving} label="Saving…" />
+```

@@ -657,6 +657,24 @@
             "Approved by the owner on 2026-12-23. A standalone radio serves options laid out by the app. The import button is a trigger for `ModernMenu`. No call site in Little House passes the four dropped props; the week starts on Monday. The date picker also takes the text field's height and border, and stacks below 600px, where Little House's cuts off the minute and AM/PM columns.",
           tags: ["Components"],
         },
+        {
+          id: "D-21",
+          date: "2026-12-23",
+          decision:
+            "**Step 4 adds three Radix dependencies (dropdown-menu, toast, dialog) and a new `ModernPopover`, and ships as two pull requests.** `ModernMenu` takes `trigger` and `items`; the loading overlay also blocks the keyboard.",
+          notes:
+            "Approved by the owner on 2026-12-23 with the step 4 plan. All three packages are MIT. A menu cannot hold buttons, inputs or the notification list, and Little House has six popovers. PR 4a: tokens, menu, import button, popover, snackbar, loading overlay; PR 4b: dialog and drawer. Differences from Little House: the selected menu item has a check mark, a locked item is announced, the error toast uses an exclamation mark instead of a cross, `anchorOrigin` becomes `position`, `contentSx` becomes `contentClassName`, `DrawerSection` becomes `ModernDrawerSection`. Little House's overlay blocks only the mouse, so Enter could submit twice. Layers follow MUI's scale (1200, 1300, 1301, 1400, 1500) because both apps mix MUI and the library during the move. The backdrop uses the existing `--lh-scrim`. Not in this step: navigation drawers, an app-wide toast function, nested and context menus.",
+          tags: ["Components", "Dependencies"],
+        },
+        {
+          id: "D-22",
+          date: "2026-12-23",
+          decision:
+            "**Two toast points of step 4a.** `ModernMessages` gets a required key `notifications` (Thông báo / Notifications), and `ModernSnackbar` does not close when the user clicks elsewhere on the page.",
+          notes:
+            "Neither was in the plan approved in D-21; the owner agreed to both after the review of 4a. Radix needs a name for the region that holds the toast. Little House closes the toast on an outside click because its `onClose` also receives MUI's `clickaway`; here a stray click must not remove a message that was not read yet. A toast with `autoHideDuration={null}` therefore needs `showClose`. An app that passes a full `ModernMessages` object must add `notifications` and `locked`.",
+          tags: ["Components"],
+        },
       ];
 
       // <</DECISIONS>>

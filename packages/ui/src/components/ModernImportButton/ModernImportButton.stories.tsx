@@ -1,0 +1,86 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import FileIcon from "../../icons/FileIcon";
+import TableIcon from "../../icons/TableIcon";
+import { ModernImportButton } from ".";
+
+const meta: Meta<typeof ModernImportButton> = {
+  title: "UI/ModernImportButton",
+  component: ModernImportButton,
+  tags: ["autodocs"],
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ModernImportButton>;
+
+const baseOptions = [
+  {
+    id: "word",
+    label: "Nhập từ tệp Word",
+    icon: <FileIcon size={18} />,
+    onClick: () => {},
+  },
+  {
+    id: "excel",
+    label: "Nhập từ bảng tính",
+    icon: <TableIcon size={18} />,
+    onClick: () => {},
+  },
+];
+
+export const Default: Story = {
+  render: () => <ModernImportButton label="Nhập câu hỏi" options={baseOptions} />,
+};
+
+export const Locked: Story = {
+  render: () => (
+    <ModernImportButton
+      label="Nhập câu hỏi"
+      options={[
+        baseOptions[0]!,
+        {
+          ...baseOptions[1]!,
+          locked: true,
+        },
+      ]}
+    />
+  ),
+};
+
+export const Disabled: Story = {
+  render: () => <ModernImportButton label="Nhập câu hỏi" options={baseOptions} disabled />,
+};
+
+export const Empty: Story = {
+  render: () => <ModernImportButton label="Nhập câu hỏi" options={[]} />,
+};
+
+export const WithoutIcons: Story = {
+  render: () => (
+    <ModernImportButton
+      label="Nhập dữ liệu"
+      options={[
+        { id: "csv", label: "Tệp CSV", onClick: () => {} },
+        { id: "json", label: "Tệp JSON", onClick: () => {} },
+      ]}
+    />
+  ),
+};
+
+export const CustomTriggerAndDisabledOption: Story = {
+  render: () => (
+    <ModernImportButton
+      label="Tải tệp"
+      buttonVariant="primary"
+      startIcon={<FileIcon size={18} />}
+      aria-label="Chọn định dạng tệp để nhập"
+      options={[
+        baseOptions[0]!,
+        {
+          ...baseOptions[1]!,
+          disabled: true,
+        },
+      ]}
+    />
+  ),
+};

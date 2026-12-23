@@ -1,0 +1,14 @@
+.popover {
+  padding: 0;
+  box-sizing: border-box;
+  max-width: calc(100vw - 32px);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: auto;
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-body2-leading);
+}
+
+.popover:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: -2px;
+}

@@ -95,8 +95,31 @@ describe("contrast matrix", () => {
         const primaryText = v["--lh-tone-primary-text"]!;
         const successFill = v["--lh-tone-success-fill"]!;
         const errorFill = v["--lh-tone-error-fill"]!;
+        const textPrimary = v["--lh-text-primary"]!;
         const textSecondary = v["--lh-text-secondary"]!;
         const stateHover = v["--lh-state-hover"]!;
+        const stateSelected = v["--lh-state-selected"]!;
+        const cardBg = v["--lh-surface-card"]!;
+
+        // Overlay menu item contrast pairs on card (minimum 4.5:1)
+        check(
+          `${prefix}/overlay/text-primary@selected-card`,
+          textPrimary,
+          blendColor(stateSelected, cardBg),
+          4.5,
+        );
+        check(
+          `${prefix}/overlay/text-primary@hover-card`,
+          textPrimary,
+          blendColor(stateHover, cardBg),
+          4.5,
+        );
+        check(
+          `${prefix}/overlay/error-text@hover-card`,
+          v["--lh-tone-error-text"]!,
+          blendColor(stateHover, cardBg),
+          4.5,
+        );
 
         for (const [surfaceName, surfaceVar] of [
           ["page", "--lh-surface-page"],

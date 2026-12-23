@@ -137,11 +137,11 @@ skin và cả hai chế độ.
 
 Kèm bộ icon của LH (một nguồn hình học duy nhất). Logo Google, Facebook, Messenger và bảng icon môn học ở lại LH. **[Owner]**
 
-### 5.2 Làm mới: 6 `Modern*` **[Owner]**
+### 5.2 Làm mới: 7 `Modern*` **[Owner]**
 
 Cả hai app đang dùng thẳng MUI cho các control này, nên thiếu chúng thì lib chưa phủ được form:
 `ModernSelect`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernMenu`, `ModernIconButton`. `ModernRadio` đứng riêng dành cho
-chỗ mỗi lựa chọn có bố cục của app.
+chỗ mỗi lựa chọn có bố cục của app. `ModernPopover` thêm ở bước 4 (D-21) cho khung nổi không phải menu.
 
 `ModernSelect` nhận `options`, thay cho `ModernTextField select` + `MenuItem` (31 chỗ ở LH).
 
@@ -241,7 +241,7 @@ chỗ mỗi lựa chọn có bố cục của app.
 2. Icon và component không có lớp phủ: Button, IconButton, Chip, NumberBadge, Alert, EmptyState, SaveStatus, CopyButton,
    ShareButton.
 3. HelpTooltip, vì Field và TextField cần nó, rồi control form. Hai PR: ô nhập trước, Select và DateTimePicker sau.
-4. Menu, ImportButton, Snackbar, LoadingOverlay, Dialog, FormDrawer, rồi dữ liệu và bố cục. Trước bước 3 phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
+4. Menu, ImportButton, Popover, Snackbar, LoadingOverlay (PR 4a), Dialog, FormDrawer (PR 4b), rồi dữ liệu và bố cục theo plan riêng. Trước bước 3 phải chốt biến bóng cho lớp nổi: gói mới có `--lh-card-shadow`, còn LH
    dựng bóng tooltip và menu từ `shadowStrength` trong theme MUI.
 5. Bổ sung test cho đủ mức ở mục 9, rồi phát hành `0.1.0`. Quy trình phát hành phải build trước
    khi đóng gói và theo luật nhánh `release/publish` ở mục 9.
