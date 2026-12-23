@@ -125,3 +125,8 @@ export {
   type ModernPaginationMessages,
   type ModernPaginationProps,
 } from "./components/ModernPagination";
+export {
+  ModernTable,
+  type ModernTableColumn,
+  type ModernTableProps,
+} from "./components/ModernTable";

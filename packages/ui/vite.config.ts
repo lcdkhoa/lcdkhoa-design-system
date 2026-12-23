@@ -62,6 +62,7 @@ const ENTRIES: Record<string, string> = {
   "components/ModernLazyBoundary/index": resolve(srcDir, "components/ModernLazyBoundary/index.tsx"),
   "components/ModernTabs/index": resolve(srcDir, "components/ModernTabs/index.tsx"),
   "components/ModernPagination/index": resolve(srcDir, "components/ModernPagination/index.tsx"),
+  "components/ModernTable/index": resolve(srcDir, "components/ModernTable/index.tsx"),
 };
 
 /**

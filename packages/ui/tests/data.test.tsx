@@ -7,6 +7,8 @@ import { resolvePaginationMessages } from "../src/components/ModernPagination/me
 import { resolveFilterMessages } from "../src/provider/filterMessages";
 import { ModernTabs } from "../src/components/ModernTabs";
 import { ModernPagination } from "../src/components/ModernPagination";
+import { ModernTable } from "../src/components/ModernTable";
+import { ModernMenu } from "../src/components/ModernMenu";
 
 afterEach(cleanup);
 
@@ -212,5 +214,75 @@ describe("ModernPagination", () => {
     expect(nextBtn.getAttribute("aria-disabled")).toBe("true");
     expect(nav.contains(document.activeElement)).toBe(true);
     expect(screen.getByRole("button", { name: "Trang 2, đang xem" })).toBeTruthy();
+  });
+});
+
+describe("ModernTable", () => {
+  it("ignores clicks and Enter on buttons and menu items inside a clickable row, activates on row Enter once", async () => {
+    const user = userEvent.setup();
+    const onRowClick = vi.fn();
+    const onView = vi.fn();
+    const onEdit = vi.fn();
+
+    render(
+      <ModernTable
+        aria-label="Thành viên"
+        rowKey="id"
+        data={[{ id: "1", name: "An" }]}
+        onRowClick={onRowClick}
+        columns={[
+          { key: "name", title: "Tên" },
+          {
+            key: "actions",
+            title: "Thao tác",
+            renderFn: (row) => (
+              <>
+                <button type="button" onClick={onView}>
+                  Xem {row.name}
+                </button>
+                <ModernMenu
+                  trigger={<button type="button">Menu</button>}
+                  items={[{ label: "Sửa", onSelect: onEdit }]}
+                />
+              </>
+            ),
+          },
+        ]}
+      />,
+    );
+
+    const viewBtn = screen.getByRole("button", { name: "Xem An" });
+    await user.click(viewBtn);
+    expect(onView).toHaveBeenCalledTimes(1);
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    viewBtn.focus();
+    await user.keyboard("{Enter}");
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    await user.click(screen.getByRole("button", { name: "Menu" }));
+    await user.click(screen.getByRole("menuitem", { name: "Sửa" }));
+    expect(onEdit).toHaveBeenCalledTimes(1);
+    expect(onRowClick).not.toHaveBeenCalled();
+
+    const row = screen.getByRole("row", { name: /An/ });
+    row.focus();
+    await user.keyboard("{Enter}");
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+    expect(onRowClick).toHaveBeenCalledWith({ id: "1", name: "An" });
+  });
+
+  it("keeps its header and shows noData when empty", () => {
+    render(
+      <ModernTable
+        aria-label="Bảng rỗng"
+        rowKey="id"
+        data={[]}
+        columns={[{ key: "name", title: "Tên" }]}
+      />,
+    );
+
+    expect(screen.getByRole("columnheader", { name: "Tên" })).toBeTruthy();
+    expect(screen.getByText("Chưa có dữ liệu")).toBeTruthy();
   });
 });

@@ -124,6 +124,8 @@ const MUST_BE_CLIENT = [
   "components/ModernTabs/index.cjs",
   "components/ModernPagination/index.js",
   "components/ModernPagination/index.cjs",
+  "components/ModernTable/index.js",
+  "components/ModernTable/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
