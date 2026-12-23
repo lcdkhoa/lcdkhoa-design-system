@@ -13,7 +13,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
 - Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) đã vào `main` (PR #2).
 - Bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a đã vào `main` (PR #3);
-  3b (Select, DateTimePicker) ở nhánh `feat/step-3b-select-date`. Sau đó là bước 4 (menu, toast, dialog, drawer).
+  3b (Select, DateTimePicker) đã vào `main` (PR #4).
+- Bước 4 (menu, toast, dialog, drawer), plan `docs/superpowers/plans/2026-12-23-step-4-overlays.md`, chờ owner duyệt.
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
