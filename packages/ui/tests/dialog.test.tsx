@@ -689,6 +689,63 @@ describe("ModernDialog", () => {
     await user.keyboard("{Shift>}{Tab}{/Shift}");
     expect(document.activeElement).toBe(visibleAfter);
   });
+
+  it("removes capture focusin/focusout listeners after opening and does not re-add them on rerender", async () => {
+    const active = new Map<string, Set<EventListenerOrEventListenerObject>>();
+    const addSpy = vi.spyOn(document, "addEventListener").mockImplementation(function (
+      this: Document,
+      type,
+      listener,
+      options,
+    ) {
+      if ((type === "focusin" || type === "focusout") && options === true && listener) {
+        let set = active.get(type);
+        if (!set) {
+          set = new Set();
+          active.set(type, set);
+        }
+        set.add(listener);
+      }
+      return Document.prototype.addEventListener.call(this, type, listener, options);
+    });
+    const removeSpy = vi.spyOn(document, "removeEventListener").mockImplementation(function (
+      this: Document,
+      type,
+      listener,
+      options,
+    ) {
+      if ((type === "focusin" || type === "focusout") && options === true && listener) {
+        active.get(type)?.delete(listener);
+      }
+      return Document.prototype.removeEventListener.call(this, type, listener, options);
+    });
+
+    try {
+      const { rerender } = render(
+        <ModernUIProvider locale="en">
+          <ModernDialog open onClose={() => {}} title="Count 1">
+            <p>Body</p>
+          </ModernDialog>
+        </ModernUIProvider>,
+      );
+
+      rerender(
+        <ModernUIProvider locale="en">
+          <ModernDialog open onClose={() => {}} title="Count 2">
+            <p>Body updated</p>
+          </ModernDialog>
+        </ModernUIProvider>,
+      );
+
+      await waitFor(() => {
+        expect(active.get("focusin")?.size ?? 0).toBe(0);
+        expect(active.get("focusout")?.size ?? 0).toBe(0);
+      });
+    } finally {
+      addSpy.mockRestore();
+      removeSpy.mockRestore();
+    }
+  });
 });
 
 describe("ModernFormDrawer", () => {

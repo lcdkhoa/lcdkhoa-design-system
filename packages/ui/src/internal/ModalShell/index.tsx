@@ -3,6 +3,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -164,39 +165,42 @@ function ModalContentStart({
   const sentinelRef = useRef<HTMLSpanElement | null>(null);
   const removeFocusInRef = useRef<(() => void) | null>(null);
 
-  const attachSentinel = (node: HTMLSpanElement | null) => {
-    sentinelRef.current = node;
-    removeFocusInRef.current?.();
-    if (!node) return;
-    const content = node.parentElement;
-    if (!content) return;
+  const attachSentinel = useCallback(
+    (node: HTMLSpanElement | null) => {
+      sentinelRef.current = node;
+      removeFocusInRef.current?.();
+      if (!node) return;
+      const content = node.parentElement;
+      if (!content) return;
 
-    // Attach in the ref callback (mutation phase) so we catch React autoFocus even if
-    // it fires before useLayoutEffect runs and an outer Radix FocusScope pulls focus back.
-    const recordIfInside = (target: EventTarget | null) => {
-      if (
-        target instanceof HTMLElement &&
-        target !== content &&
-        content.contains(target) &&
-        !target.hasAttribute("data-lcd-focus-sentinel")
-      ) {
-        autoFocusedRef.current = target;
-      }
-    };
-    const onFocusIn = (event: FocusEvent) => recordIfInside(event.target);
-    // An outer FocusScope may reclaim focus during focusout before focusin fires (e.g. jsdom).
-    const onFocusOut = (event: FocusEvent) => recordIfInside(event.relatedTarget);
-    document.addEventListener("focusin", onFocusIn, true);
-    document.addEventListener("focusout", onFocusOut, true);
-    const removeFocusIn = () => {
-      document.removeEventListener("focusin", onFocusIn, true);
-      document.removeEventListener("focusout", onFocusOut, true);
-      if (removeFocusInRef.current === removeFocusIn) {
-        removeFocusInRef.current = null;
-      }
-    };
-    removeFocusInRef.current = removeFocusIn;
-  };
+      // Attach in the ref callback (mutation phase) so we catch React autoFocus even if
+      // it fires before useLayoutEffect runs and an outer Radix FocusScope pulls focus back.
+      const recordIfInside = (target: EventTarget | null) => {
+        if (
+          target instanceof HTMLElement &&
+          target !== content &&
+          content.contains(target) &&
+          !target.hasAttribute("data-lcd-focus-sentinel")
+        ) {
+          autoFocusedRef.current = target;
+        }
+      };
+      const onFocusIn = (event: FocusEvent) => recordIfInside(event.target);
+      // An outer FocusScope may reclaim focus during focusout before focusin fires (e.g. jsdom).
+      const onFocusOut = (event: FocusEvent) => recordIfInside(event.relatedTarget);
+      document.addEventListener("focusin", onFocusIn, true);
+      document.addEventListener("focusout", onFocusOut, true);
+      const removeFocusIn = () => {
+        document.removeEventListener("focusin", onFocusIn, true);
+        document.removeEventListener("focusout", onFocusOut, true);
+        if (removeFocusInRef.current === removeFocusIn) {
+          removeFocusInRef.current = null;
+        }
+      };
+      removeFocusInRef.current = removeFocusIn;
+    },
+    [autoFocusedRef],
+  );
 
   useLayoutEffect(() => {
     const content = sentinelRef.current?.parentElement;
