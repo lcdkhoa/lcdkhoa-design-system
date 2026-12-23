@@ -37,6 +37,12 @@ const MUST_BE_SERVER = [
   "components/ModernText/index.cjs",
   "components/ModernSkeleton/index.js",
   "components/ModernSkeleton/index.cjs",
+  "components/ModernPanel/index.js",
+  "components/ModernPanel/index.cjs",
+  "components/ModernGroupCard/index.js",
+  "components/ModernGroupCard/index.cjs",
+  "components/ModernMarginRow/index.js",
+  "components/ModernMarginRow/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [

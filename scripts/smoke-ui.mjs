@@ -43,6 +43,9 @@ const COMPONENTS = [
   "ModernFormDrawer",
   "ModernText",
   "ModernSkeleton",
+  "ModernPanel",
+  "ModernGroupCard",
+  "ModernMarginRow",
 ];
 
 function run(cmd, args, cwd) {

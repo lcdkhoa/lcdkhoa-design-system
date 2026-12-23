@@ -101,6 +101,15 @@
       ],
       "ModernSkeleton": [
         "./dist/components/ModernSkeleton/index.d.ts"
+      ],
+      "ModernPanel": [
+        "./dist/components/ModernPanel/index.d.ts"
+      ],
+      "ModernGroupCard": [
+        "./dist/components/ModernGroupCard/index.d.ts"
+      ],
+      "ModernMarginRow": [
+        "./dist/components/ModernMarginRow/index.d.ts"
       ]
     }
   },
@@ -423,6 +432,36 @@
       "require": {
         "types": "./dist/components/ModernSkeleton/index.d.cts",
         "default": "./dist/components/ModernSkeleton/index.cjs"
+      }
+    },
+    "./ModernPanel": {
+      "import": {
+        "types": "./dist/components/ModernPanel/index.d.ts",
+        "default": "./dist/components/ModernPanel/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPanel/index.d.cts",
+        "default": "./dist/components/ModernPanel/index.cjs"
+      }
+    },
+    "./ModernGroupCard": {
+      "import": {
+        "types": "./dist/components/ModernGroupCard/index.d.ts",
+        "default": "./dist/components/ModernGroupCard/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernGroupCard/index.d.cts",
+        "default": "./dist/components/ModernGroupCard/index.cjs"
+      }
+    },
+    "./ModernMarginRow": {
+      "import": {
+        "types": "./dist/components/ModernMarginRow/index.d.ts",
+        "default": "./dist/components/ModernMarginRow/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernMarginRow/index.d.cts",
+        "default": "./dist/components/ModernMarginRow/index.cjs"
       }
     },
     "./styles.css": {

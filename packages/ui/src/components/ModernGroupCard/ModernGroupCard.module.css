@@ -1,0 +1,26 @@
+.root {
+  background-color: var(--lh-card-bg, var(--lh-surface-card));
+  border: var(--lh-card-border-w, 1px) solid var(--lh-card-border-c, var(--lh-border-subtle));
+  box-shadow: var(--lh-card-shadow, none);
+  border-radius: var(--lh-radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lh-tone-primary-text);
+  overflow-wrap: anywhere;
+}

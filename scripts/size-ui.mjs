@@ -47,6 +47,9 @@ const ENTRIES = [
   { name: "ModernFormDrawer", file: resolve(distDir, "components/ModernFormDrawer/index.js") },
   { name: "ModernText", file: resolve(distDir, "components/ModernText/index.js") },
   { name: "ModernSkeleton", file: resolve(distDir, "components/ModernSkeleton/index.js") },
+  { name: "ModernPanel", file: resolve(distDir, "components/ModernPanel/index.js") },
+  { name: "ModernGroupCard", file: resolve(distDir, "components/ModernGroupCard/index.js") },
+  { name: "ModernMarginRow", file: resolve(distDir, "components/ModernMarginRow/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

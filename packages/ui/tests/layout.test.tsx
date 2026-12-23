@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
 
 describe("ModernText", () => {
@@ -38,5 +39,25 @@ describe("ModernText", () => {
     expect(screen.getByText("Body1").tagName).toBe("P");
     expect(screen.getByText("Override").tagName).toBe("DIV");
     expect(container).toBeTruthy();
+  });
+});
+
+describe("ModernPanel", () => {
+  it("names the section by its title unless the app supplies a label or changes the element", () => {
+    render(
+      <div>
+        <ModernPanel title="Gói học">Nội dung</ModernPanel>
+        <ModernPanel title="Khác" aria-label="Nhãn riêng">
+          Nội dung
+        </ModernPanel>
+        <ModernPanel title="Div" as="div">
+          Nội dung
+        </ModernPanel>
+      </div>,
+    );
+
+    expect(screen.getByRole("region", { name: "Gói học" })).toBeTruthy();
+    expect(screen.getByRole("region", { name: "Nhãn riêng" })).toBeTruthy();
+    expect(screen.getByText("Div").closest("div[aria-labelledby]")).toBeNull();
   });
 });

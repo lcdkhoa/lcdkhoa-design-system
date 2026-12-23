@@ -91,3 +91,6 @@ export {
   type ModernTextVariant,
 } from "./components/ModernText";
 export { ModernSkeleton, type ModernSkeletonProps } from "./components/ModernSkeleton";
+export { ModernPanel, type ModernPanelProps } from "./components/ModernPanel";
+export { ModernGroupCard, type ModernGroupCardProps } from "./components/ModernGroupCard";
+export { ModernMarginRow, type ModernMarginRowProps } from "./components/ModernMarginRow";

@@ -153,6 +153,9 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernFormDrawer` — `@lcdkhoa/ui/ModernFormDrawer`
 - `ModernText` — `@lcdkhoa/ui/ModernText` (Server Component safe)
 - `ModernSkeleton` — `@lcdkhoa/ui/ModernSkeleton` (Server Component safe)
+- `ModernPanel` — `@lcdkhoa/ui/ModernPanel` (Server Component safe)
+- `ModernGroupCard` — `@lcdkhoa/ui/ModernGroupCard` (Server Component safe)
+- `ModernMarginRow` — `@lcdkhoa/ui/ModernMarginRow` (Server Component safe)
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
