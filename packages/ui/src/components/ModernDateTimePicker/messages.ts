@@ -1,3 +1,4 @@
+import { mergeMessages } from "../../internal/mergeMessages";
 import type { ModernLocale } from "../../provider/messages";
 
 export interface ModernDateTimePickerMessages {
@@ -135,12 +136,5 @@ export function resolveDateTimePickerMessages(
   locale: ModernLocale,
   overrides?: Partial<ModernDateTimePickerMessages>,
 ): ModernDateTimePickerMessages {
-  const base = DEFAULT_DATETIME_PICKER_MESSAGES[locale];
-  if (!overrides) return base;
-  const merged = { ...base };
-  for (const key of Object.keys(overrides) as Array<keyof ModernDateTimePickerMessages>) {
-    const val = overrides[key];
-    if (val !== undefined) merged[key] = val;
-  }
-  return merged;
+  return mergeMessages(DEFAULT_DATETIME_PICKER_MESSAGES[locale], overrides);
 }
