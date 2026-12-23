@@ -151,6 +151,18 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernLoadingOverlay` — `@lcdkhoa/ui/ModernLoadingOverlay`
 - `ModernDialog` — `@lcdkhoa/ui/ModernDialog`
 - `ModernFormDrawer` — `@lcdkhoa/ui/ModernFormDrawer`
+- `ModernText` — `@lcdkhoa/ui/ModernText` (Server Component safe)
+- `ModernSkeleton` — `@lcdkhoa/ui/ModernSkeleton` (Server Component safe)
+- `ModernPanel` — `@lcdkhoa/ui/ModernPanel` (Server Component safe)
+- `ModernGroupCard` — `@lcdkhoa/ui/ModernGroupCard` (Server Component safe)
+- `ModernMarginRow` — `@lcdkhoa/ui/ModernMarginRow` (Server Component safe)
+- `ModernStubCard` — `@lcdkhoa/ui/ModernStubCard` (Server Component safe)
+- `ModernStatStrip` — `@lcdkhoa/ui/ModernStatStrip` (Server Component safe; also exports `ModernStat`)
+- `ModernBreadcrumb` — `@lcdkhoa/ui/ModernBreadcrumb` (also exports `ModernCrumb`)
+- `ModernPageHeader` — `@lcdkhoa/ui/ModernPageHeader` (Server Component safe)
+- `ModernPageContainer` — `@lcdkhoa/ui/ModernPageContainer` (Server Component safe)
+- `ModernAppPage` — `@lcdkhoa/ui/ModernAppPage` (Server Component safe)
+- `ModernLazyBoundary` — `@lcdkhoa/ui/ModernLazyBoundary`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -193,6 +205,15 @@ const { register, control, handleSubmit } = useForm({
   <ModernCheckbox label="Agree" {...register("agree")} />
 </form>;
 ```
+
+## Collapsed button labels
+
+`ModernButton` accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name, a 36px minimum width, and the full line height of its size.
+
+## Layout notes
+
+- Inside a foil `ModernStubCard`, unfilled buttons (`secondary`, `ghost`), icon buttons, `ModernCopyButton`, and the focus ring adopt the foil's text colour. Nesting a `ModernStubCard` inside another `ModernStubCard` is not supported.
+- Pass multiple actions to `ModernPanel` or `ModernPageHeader` as a fragment (`<>...</>`) so individual controls can wrap on narrow widths.
 
 ## `asChild`
 

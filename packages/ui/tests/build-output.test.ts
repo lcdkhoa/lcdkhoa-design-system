@@ -33,6 +33,26 @@ const MUST_BE_SERVER = [
   "components/ModernNumberBadge/index.cjs",
   "components/ModernEmptyState/index.js",
   "components/ModernEmptyState/index.cjs",
+  "components/ModernText/index.js",
+  "components/ModernText/index.cjs",
+  "components/ModernSkeleton/index.js",
+  "components/ModernSkeleton/index.cjs",
+  "components/ModernPanel/index.js",
+  "components/ModernPanel/index.cjs",
+  "components/ModernGroupCard/index.js",
+  "components/ModernGroupCard/index.cjs",
+  "components/ModernMarginRow/index.js",
+  "components/ModernMarginRow/index.cjs",
+  "components/ModernStubCard/index.js",
+  "components/ModernStubCard/index.cjs",
+  "components/ModernStatStrip/index.js",
+  "components/ModernStatStrip/index.cjs",
+  "components/ModernPageHeader/index.js",
+  "components/ModernPageHeader/index.cjs",
+  "components/ModernPageContainer/index.js",
+  "components/ModernPageContainer/index.cjs",
+  "components/ModernAppPage/index.js",
+  "components/ModernAppPage/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [
@@ -96,6 +116,10 @@ const MUST_BE_CLIENT = [
   "components/ModernDialog/index.cjs",
   "components/ModernFormDrawer/index.js",
   "components/ModernFormDrawer/index.cjs",
+  "components/ModernBreadcrumb/index.js",
+  "components/ModernBreadcrumb/index.cjs",
+  "components/ModernLazyBoundary/index.js",
+  "components/ModernLazyBoundary/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -199,8 +223,8 @@ describe.skipIf(!hasDist)("ui build output", () => {
         const depCss = resolve(componentsDir, dep, `${dep}.module.css`);
         if (!existsSync(depCss)) continue;
 
-        const compIdx = css.indexOf(`.lcd-${comp}-`);
-        const depIdx = css.indexOf(`.lcd-${dep}-`);
+        const compIdx = css.search(new RegExp(`^\\.lcd-${comp}-`, "m"));
+        const depIdx = css.search(new RegExp(`^\\.lcd-${dep}-`, "m"));
         expect(depIdx, `First rule for ${dep} missing in styles.css`).toBeGreaterThanOrEqual(0);
         expect(compIdx, `First rule for ${comp} missing in styles.css`).toBeGreaterThanOrEqual(0);
         expect(

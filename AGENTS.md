@@ -4,7 +4,7 @@ This file provides guidance to Codex, Antigravity and other coding agents when w
 
 Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse-project` (LH, "Nhà Nhỏ" look, light only) and `mayguy_onethreefive_nextgen_nextjs` (MG, "Ink & Mist" look, light and dark). Components are named `Modern*`.
 
-> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer) exist. Data and layout components do not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
+> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer, text, skeleton, panels and cards, page layout, lazy boundary) exist. Data components (tabs, pagination, table, filter) do not yet. Nothing is published. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
 
 ## Commands
 
@@ -36,6 +36,7 @@ CI runs every gate above (all but the Storybook dev server) on every pull reques
 - A control that can be a link, take `asChild` or show `loading` renders through `src/internal/ActionElement.tsx`. Do not write that logic again. A plain `<button>` is fine for anything simpler.
 - Layers go through `src/internal`: dialogs and drawers through `ModalShell`, event blocking through `overlayEvents.ts` (never `stopPropagation()` on a layer: Radix needs the native event).
 - `dist/styles.css` puts a component after the ones it imports, so its overrides win. Storybook uses import order instead, so check overrides on the built file.
+- On a foil (`ModernStubCard`), a control without a fill reads `--lcd-on-foil`, and a component with its own card background joins the reset list in `ModernStubCard.module.css` (D-25).
 - Class names are fixed (`lcd-<Component>-<class>`) but are not public API; apps style through `className` and tokens.
 - Default strings live in `src/provider` in `vi` and `en`.
 

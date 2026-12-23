@@ -1,0 +1,135 @@
+.root {
+  margin-bottom: 32px;
+}
+
+.breadcrumbs {
+  margin-bottom: 12px;
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.alignStart {
+  align-items: flex-start;
+}
+
+.alignEnd {
+  align-items: flex-end;
+}
+
+.main {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-mono);
+  font-size: var(--lh-text-2xs);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lh-tone-accent-text);
+  overflow-wrap: anywhere;
+}
+
+.iconRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.icon {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--lh-h3);
+  font-weight: var(--lh-heading-wt);
+  line-height: var(--lh-type-h3-leading);
+  letter-spacing: var(--lh-type-h3-tracking);
+  color: var(--lh-text-primary);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.titleFlex {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: nowrap;
+}
+
+.clampedTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lcd-line-clamp, 1);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.clampedFlex {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.count {
+  margin-left: 2px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  overflow-wrap: normal;
+}
+
+.titleFlex .count {
+  margin-left: 8px;
+  white-space: nowrap;
+}
+
+.adornment {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-left: 2px;
+}
+
+.adornmentFlex {
+  margin-left: 0;
+  flex-shrink: 0;
+}
+
+.action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-height: calc(var(--lh-type-body1-size) * var(--lh-type-body1-leading));
+  flex-shrink: 0;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.subtitle {
+  margin: 8px 0 0;
+  max-width: 68ch;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-body2-leading);
+  color: var(--lh-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin-top: 10px;
+}

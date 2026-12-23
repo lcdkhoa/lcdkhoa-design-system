@@ -684,6 +684,24 @@
             "Radix needs the native event: React's `stopPropagation()` also stops it, and a nested popover then stays open. The only exception is the two focus sentinels in `ModalShell`, which stop their own `focusin` so that Radix does not remember them as the last focused element. `accent` is Little House's secondary colour (`#96311B`). Accepted limits: a popover that is already `open` when its dialog mounts is painted under the dialog (open it afterwards), and in a dialog opened over another one a `focus()` call in a child's `useEffect` is lost (use `autoFocus`). The reviewer found no use of the second in Little House or MayGuy; nobody searched for the first. The review took three rounds and most defects were about focus, which jsdom did not show: check any change to `ModalShell` in a real browser.",
           tags: ["Components", "Architecture"],
         },
+        {
+          id: "D-24",
+          date: "2026-12-23",
+          decision:
+            "**Steps 4c and 4d: the last 15 components of the spec.** Layout (4c) and data (4d) go in two PRs. New: `ModernSkeleton`, `collapseLabel` on `ModernButton`, `children` as the panel of `ModernTabs`, `maxHeight` on `ModernTable`, `navigate` in `ModernUIProvider`, two foil tokens, and the dependency `@radix-ui/react-tabs`. Props that nobody uses are dropped, and `ModernStubCard` takes `foilTone` instead of `plan`.",
+          notes:
+            "Plan: `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`; the owner approved it with its seven points. Dropped after counting uses in Little House: Table `groupBy` and `renderGroupHeader`; Pagination `hideLabel` and `pageSizeParam`; Filter `label` and `presets`; MarginRow `marginWidth`; StubCard `tone=\"stamp\"` and `stampColor`; PageContainer `component`. `plan` named Little House's paid plans, which is business. The primary foil is darker than Little House's because white on its light end (`#5C9C7C`) has a contrast of only 3.23:1. The URL and API helpers of the filter stay in Little House. Not covered, so Little House still needs MUI for them: `ToggleButtonGroup`, `CircularProgress` and `LinearProgress`; to be discussed in the plan that brings the library into Little House.",
+          tags: ["Components", "Dependencies", "Tokens"],
+        },
+        {
+          id: "D-25",
+          date: "2026-12-23",
+          decision:
+            "**What sits on a foil follows the foil.** Inside a foil stub of `ModernStubCard`, unfilled buttons (`secondary`, `ghost`, icon and copy buttons) and the focus ring take the foil's text colour, and `ModernAlert` gets a solid background. Filled buttons keep their own colours. Library cards placed on the foil go back to the normal colours.",
+          notes:
+            "Measured in Chromium: with Little House's colours an outlined button on the primary foil had a contrast of 1:1 in `nha-nho`, and alert text on it 1.0 to 1.7:1. Little House puts its plan expiry warning and a \"change plan\" button there. How it works: the foil classes set private variables (`--lcd-on-foil`, `--lcd-on-foil-disabled`, `--lcd-alert-base`) that the buttons and the alert read with today's token as the fallback, so nothing changes outside a foil. A new control without a fill must read `--lcd-on-foil` too, and a new component that paints its own card background must be added to the reset list in `ModernStubCard.module.css`. That list uses the fixed class names through `:global(...)`, which is why Storybook now generates the same class names as the build. A `ModernStubCard` inside another one is not supported. Not changed: in `ink-mist` light the focus ring on an alert is 2.84 to 2.96:1 everywhere, which comes from the skin.",
+          tags: ["Components", "Tokens"],
+        },
       ];
 
       // <</DECISIONS>>

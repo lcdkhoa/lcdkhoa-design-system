@@ -105,20 +105,20 @@
 }
 
 .secondary {
-  --lcd-btn-fg: var(--lh-tone-primary-fill);
-  color: var(--lh-tone-primary-fill);
+  --lcd-btn-fg: var(--lcd-on-foil, var(--lh-tone-primary-fill));
+  color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
   background-color: transparent;
-  border: 1.5px solid var(--lh-tone-primary-fill);
+  border: 1.5px solid var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--lh-state-hover);
-  border-color: var(--lh-tone-primary-fill-hover);
+  border-color: var(--lcd-on-foil, var(--lh-tone-primary-fill-hover));
 }
 
 .ghost {
-  --lcd-btn-fg: var(--lh-text-primary);
-  color: var(--lh-text-primary);
+  --lcd-btn-fg: var(--lcd-on-foil, var(--lh-text-primary));
+  color: var(--lcd-on-foil, var(--lh-text-primary));
   background-color: transparent;
 }
 
@@ -147,7 +147,12 @@
 .secondary[aria-disabled="true"],
 .ghost:disabled,
 .ghost[aria-disabled="true"] {
-  color: var(--lh-text-disabled);
+  color: var(--lcd-on-foil-disabled, var(--lh-text-disabled));
+}
+
+.secondary:disabled,
+.secondary[aria-disabled="true"] {
+  border-color: var(--lcd-on-foil-disabled, var(--lh-tone-primary-fill));
 }
 
 /* Icons */
@@ -221,6 +226,38 @@
 
   .root:hover:not(:disabled):not([aria-disabled="true"]) .arrow {
     transform: translateX(3px);
+  }
+}
+
+@media (max-width: 599.95px) {
+  .collapseLabel {
+    min-width: 36px;
+    padding-inline: 8px;
+  }
+
+  .collapseLabel::after {
+    content: "";
+    display: inline-block;
+    width: 0;
+    height: 1.4em;
+    height: 1lh;
+  }
+
+  .collapseLabel .startIcon {
+    margin: 0;
+  }
+
+  .collapseLabel .label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 

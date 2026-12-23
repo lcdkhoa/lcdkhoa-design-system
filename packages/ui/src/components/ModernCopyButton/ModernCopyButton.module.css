@@ -5,15 +5,15 @@
 }
 
 .iconButton:hover:not(:disabled) {
-  color: var(--lh-tone-primary-fill);
+  color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .copiedIcon {
-  color: var(--lh-tone-success-fill);
+  color: var(--lcd-on-foil, var(--lh-tone-success-fill));
 }
 
 .copiedIcon:hover:not(:disabled) {
-  color: var(--lh-tone-success-text);
+  color: var(--lcd-on-foil, var(--lh-tone-success-text));
 }
 
 .labeledButton {
@@ -24,10 +24,11 @@
   min-width: 64px;
   margin: 0;
   padding: 3px 18px;
-  border: 1px solid color-mix(in srgb, var(--lh-tone-primary-fill) 50%, transparent);
+  border: 1px solid
+    color-mix(in srgb, var(--lcd-on-foil, var(--lh-tone-primary-fill)) 50%, transparent);
   border-radius: var(--lh-radius-sm);
   background-color: transparent;
-  color: var(--lh-tone-primary-fill);
+  color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
   font-family: var(--font-body);
   font-size: var(--lh-type-caption-size);
   font-weight: 600;
@@ -43,7 +44,7 @@
 
 .labeledButton:hover:not(:disabled) {
   background-color: var(--lh-state-hover);
-  border-color: var(--lh-tone-primary-fill);
+  border-color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .labeledButton:focus-visible {

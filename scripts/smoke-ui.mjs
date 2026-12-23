@@ -41,6 +41,18 @@ const COMPONENTS = [
   "ModernLoadingOverlay",
   "ModernDialog",
   "ModernFormDrawer",
+  "ModernText",
+  "ModernSkeleton",
+  "ModernPanel",
+  "ModernGroupCard",
+  "ModernMarginRow",
+  "ModernStubCard",
+  "ModernStatStrip",
+  "ModernBreadcrumb",
+  "ModernPageHeader",
+  "ModernPageContainer",
+  "ModernAppPage",
+  "ModernLazyBoundary",
 ];
 
 function run(cmd, args, cwd) {

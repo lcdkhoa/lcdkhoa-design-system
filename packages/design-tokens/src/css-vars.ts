@@ -1,4 +1,4 @@
-import { hexToRgb } from "./oklch";
+import { blend, contrast, hexToRgb } from "./oklch";
 import { buildPagePattern } from "./page-pattern";
 import { shapeCssVars, type ShapePatch } from "./shape";
 import { resolveScheme } from "./skins/index";
@@ -21,6 +21,20 @@ function buildElevation(level: number, strength: number, rgb: string): string {
   const a1 = ((0.04 + level * 0.012) * strength).toFixed(3);
   const a2 = ((0.03 + level * 0.006) * strength).toFixed(3);
   return `0px ${level}px ${blur1}px rgba(${rgb},${a1}), 0px ${y2}px ${level}px rgba(${rgb},${a2})`;
+}
+
+/**
+ * Builds a 160deg foil gradient from the tone's `light` stop to `main`,
+ * mixing `light` toward `main` in steps until `contrastText` reaches 4.5:1.
+ */
+function foilGradient(c: SemanticColor): string {
+  let start = c.light;
+  for (let step = 0; step <= 20; step++) {
+    const candidate = step === 0 ? c.light : blend(c.main, c.light, step / 20);
+    start = candidate;
+    if (contrast(c.contrastText, candidate) >= 4.5) break;
+  }
+  return `linear-gradient(160deg, ${start}, ${c.main})`;
 }
 
 /** Projects a skin (with optional scheme and shape overrides) into CSS custom properties. */
@@ -102,6 +116,8 @@ export function skinCssVars(
     "--lh-auth-gradient": isDark
       ? `linear-gradient(155deg, ${ramps.primary[200]} 0%, ${ramps.primary[300]} 45%, ${ramps.primary[400]} 100%)`
       : `linear-gradient(155deg, ${ramps.primary[700]} 0%, ${ramps.primary[600]} 45%, ${ramps.primary[500]} 100%)`,
+    "--lh-foil-primary": foilGradient(s.primary),
+    "--lh-foil-warning": foilGradient(s.warning),
     "--lh-card-glass": neutral[0],
     "--lh-page-pattern": pattern.image,
     "--lh-page-pattern-size": pattern.size,

@@ -1,0 +1,101 @@
+.strip {
+  background-color: var(--lh-card-bg, var(--lh-surface-card));
+  color: var(--lh-text-primary);
+  border: var(--lh-card-border-w, 1px) solid var(--lh-card-border-c, var(--lh-border-subtle));
+  box-shadow: var(--lh-card-shadow, none);
+  border-radius: var(--lh-radius-md);
+  padding: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+  align-items: center;
+}
+
+.stat {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.iconBox {
+  width: 38px;
+  height: 38px;
+  border-radius: var(--lh-radius-sm);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.iconBox svg {
+  width: 20px;
+  height: 20px;
+}
+
+.primary {
+  background-color: var(--lh-tone-primary-soft);
+  color: var(--lh-tone-primary-text);
+}
+
+.accent {
+  background-color: var(--lh-tone-accent-soft);
+  color: var(--lh-tone-accent-text);
+}
+
+.success {
+  background-color: var(--lh-tone-success-soft);
+  color: var(--lh-tone-success-text);
+}
+
+.error {
+  background-color: var(--lh-tone-error-soft);
+  color: var(--lh-tone-error-text);
+}
+
+.warning {
+  background-color: var(--lh-tone-warning-soft);
+  color: var(--lh-tone-warning-text);
+}
+
+.info {
+  background-color: var(--lh-tone-info-soft);
+  color: var(--lh-tone-info-text);
+}
+
+.text {
+  min-width: 0;
+}
+
+.value {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-h6-size);
+  font-weight: var(--lh-type-h6-weight);
+  line-height: 1.1;
+  color: var(--lh-text-primary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.label {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-caption-size);
+  font-weight: var(--lh-type-caption-weight);
+  line-height: var(--lh-type-caption-leading);
+  min-height: calc(var(--lh-type-body1-size) * var(--lh-type-body1-leading));
+  display: flex;
+  align-items: center;
+  color: var(--lh-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.labelText {
+  min-width: 0;
+}
+
+@media (max-width: 599.95px) {
+  .strip {
+    padding: 16px;
+    gap: 20px;
+  }
+}

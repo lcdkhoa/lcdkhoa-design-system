@@ -32,7 +32,11 @@
 
 .success {
   border-color: color-mix(in srgb, var(--lh-tone-success-fill) 30%, transparent);
-  background-color: color-mix(in srgb, var(--lh-tone-success-fill) 10%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--lh-tone-success-fill) 10%,
+    var(--lcd-alert-base, transparent)
+  );
   color: var(--lh-tone-success-text);
 }
 
@@ -42,7 +46,11 @@
 
 .error {
   border-color: color-mix(in srgb, var(--lh-tone-error-fill) 30%, transparent);
-  background-color: color-mix(in srgb, var(--lh-tone-error-fill) 10%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--lh-tone-error-fill) 10%,
+    var(--lcd-alert-base, transparent)
+  );
   color: var(--lh-tone-error-text);
 }
 
@@ -52,7 +60,11 @@
 
 .warning {
   border-color: color-mix(in srgb, var(--lh-tone-warning-fill) 30%, transparent);
-  background-color: color-mix(in srgb, var(--lh-tone-warning-fill) 10%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--lh-tone-warning-fill) 10%,
+    var(--lcd-alert-base, transparent)
+  );
   color: var(--lh-tone-warning-text);
 }
 
@@ -62,7 +74,11 @@
 
 .info {
   border-color: color-mix(in srgb, var(--lh-tone-info-fill) 30%, transparent);
-  background-color: color-mix(in srgb, var(--lh-tone-info-fill) 10%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--lh-tone-info-fill) 10%,
+    var(--lcd-alert-base, transparent)
+  );
   color: var(--lh-tone-info-text);
 }
 

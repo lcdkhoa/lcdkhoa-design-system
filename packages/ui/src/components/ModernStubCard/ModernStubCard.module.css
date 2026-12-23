@@ -1,0 +1,97 @@
+.root {
+  --lcd-card-ring: var(--lh-focus-ring);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--lcd-stub-w, 280px);
+  border-radius: var(--lh-radius-lg);
+  overflow: hidden;
+  background-color: var(--lh-card-bg, var(--lh-surface-card));
+  color: var(--lh-text-primary);
+  border: 1px solid var(--lh-border-subtle);
+  box-shadow: var(--lh-elevation-3);
+}
+
+.body {
+  padding: 24px;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.stub {
+  padding: 20px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-left: 2px dashed currentColor;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.foilPrimary {
+  background-image: var(--lh-foil-primary);
+  color: var(--lh-tone-primary-on);
+  --lh-focus-ring: var(--lh-tone-primary-on);
+  --lcd-on-foil: var(--lh-tone-primary-on);
+  --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-primary-on) 55%, transparent);
+  --lcd-alert-base: var(--lh-surface-card);
+}
+
+.foilWarning {
+  background-image: var(--lh-foil-warning);
+  color: var(--lh-tone-warning-on);
+  --lh-focus-ring: var(--lh-tone-warning-on);
+  --lcd-on-foil: var(--lh-tone-warning-on);
+  --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-warning-on) 55%, transparent);
+  --lcd-alert-base: var(--lh-surface-card);
+}
+
+.foilPrimary :global(.lcd-ModernPanel-root),
+.foilWarning :global(.lcd-ModernPanel-root),
+.foilPrimary :global(.lcd-ModernGroupCard-root),
+.foilWarning :global(.lcd-ModernGroupCard-root),
+.foilPrimary :global(.lcd-ModernStatStrip-strip),
+.foilWarning :global(.lcd-ModernStatStrip-strip) {
+  --lcd-on-foil: initial;
+  --lcd-on-foil-disabled: initial;
+  --lcd-alert-base: initial;
+  --lh-focus-ring: var(--lcd-card-ring);
+}
+
+.foilPrimary :global(.lcd-ModernAlert-root),
+.foilWarning :global(.lcd-ModernAlert-root) {
+  --lcd-on-foil: initial;
+  --lcd-on-foil-disabled: initial;
+  --lh-focus-ring: var(--lcd-card-ring);
+}
+
+.plain {
+  background-color: var(--lh-surface-page);
+  color: var(--lh-text-primary);
+}
+
+@media (max-width: 599.95px) {
+  .root {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .body {
+    padding: 20px;
+  }
+
+  .stub {
+    order: -1;
+    border-left: 0;
+    border-bottom: 2px dashed currentColor;
+  }
+}
+
+@media (forced-colors: active) {
+  .foilPrimary,
+  .foilWarning {
+    background-image: none;
+  }
+
+  .stub {
+    border-color: CanvasText;
+  }
+}

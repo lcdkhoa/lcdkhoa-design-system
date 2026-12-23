@@ -45,6 +45,21 @@ const ENTRIES: Record<string, string> = {
   ),
   "components/ModernDialog/index": resolve(srcDir, "components/ModernDialog/index.tsx"),
   "components/ModernFormDrawer/index": resolve(srcDir, "components/ModernFormDrawer/index.tsx"),
+  "components/ModernText/index": resolve(srcDir, "components/ModernText/index.tsx"),
+  "components/ModernSkeleton/index": resolve(srcDir, "components/ModernSkeleton/index.tsx"),
+  "components/ModernPanel/index": resolve(srcDir, "components/ModernPanel/index.tsx"),
+  "components/ModernGroupCard/index": resolve(srcDir, "components/ModernGroupCard/index.tsx"),
+  "components/ModernMarginRow/index": resolve(srcDir, "components/ModernMarginRow/index.tsx"),
+  "components/ModernStubCard/index": resolve(srcDir, "components/ModernStubCard/index.tsx"),
+  "components/ModernStatStrip/index": resolve(srcDir, "components/ModernStatStrip/index.tsx"),
+  "components/ModernBreadcrumb/index": resolve(srcDir, "components/ModernBreadcrumb/index.tsx"),
+  "components/ModernPageHeader/index": resolve(srcDir, "components/ModernPageHeader/index.tsx"),
+  "components/ModernPageContainer/index": resolve(
+    srcDir,
+    "components/ModernPageContainer/index.tsx",
+  ),
+  "components/ModernAppPage/index": resolve(srcDir, "components/ModernAppPage/index.tsx"),
+  "components/ModernLazyBoundary/index": resolve(srcDir, "components/ModernLazyBoundary/index.tsx"),
 };
 
 /**

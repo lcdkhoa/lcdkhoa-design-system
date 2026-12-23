@@ -19,6 +19,10 @@ export interface ModernMessages {
   clearSearch: string;
   locked: string;
   notifications: string;
+  breadcrumb: string;
+  noData: string;
+  loadFailed: string;
+  reloadPage: string;
   dateTimePicker?: Partial<ModernDateTimePickerMessages>;
 }
 
@@ -40,6 +44,10 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     clearSearch: "Xoá nội dung tìm kiếm",
     locked: "Đã khoá",
     notifications: "Thông báo",
+    breadcrumb: "Đường dẫn",
+    noData: "Chưa có dữ liệu",
+    loadFailed: "Chưa tải được phần này. Hãy kiểm tra kết nối rồi tải lại trang.",
+    reloadPage: "Tải lại trang",
   },
   en: {
     close: "Close",
@@ -58,6 +66,10 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     clearSearch: "Clear search",
     locked: "Locked",
     notifications: "Notifications",
+    breadcrumb: "Breadcrumb",
+    noData: "No data yet",
+    loadFailed: "This part could not be loaded. Check your connection, then reload the page.",
+    reloadPage: "Reload page",
   },
 };
 
