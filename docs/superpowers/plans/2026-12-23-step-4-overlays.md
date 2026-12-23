@@ -229,7 +229,7 @@ interface ModernDrawerSectionProps {
 ```
 
 - [ ] Từ mép phải, đệm 24px, bóng `--lh-elevation-16`, tiêu đề `h5`, nút đóng luôn có. Đầu và chân đứng yên, thân cuộn.
-- [ ] `DrawerSection` đổi tên thành `ModernDrawerSection`; tiêu đề nhóm kiểu `overline` màu `text` của tông secondary, vạch ngăn giữa các nhóm, nhóm cuối không có.
+- [ ] `DrawerSection` đổi tên thành `ModernDrawerSection`; tiêu đề nhóm kiểu `overline` màu `--lh-tone-accent-text`, vạch ngăn giữa các nhóm, nhóm cuối không có.
 - [ ] Commit `feat(ui): ModernFormDrawer`.
 
 ### Task 8: Cổng của PR 4b
