@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -202,6 +202,55 @@ describe("ModernMenu", () => {
     expect(onOpenChange).toHaveBeenCalledTimes(2);
     expect(onOpenChange).toHaveBeenNthCalledWith(1, false);
     expect(onOpenChange).toHaveBeenNthCalledWith(2, false);
+  });
+
+  it("defers touch outside dismissal until click and ignores scrolled taps", async () => {
+    const createTouchPointerDown = () => {
+      const event = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 });
+      Object.defineProperty(event, "pointerType", { value: "touch" });
+      return event;
+    };
+
+    const { unmount } = render(
+      <ModernMenu
+        trigger={<button type="button">Mở menu</button>}
+        items={[{ key: "a", label: "Mục A" }]}
+      />,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Mở menu" }));
+    // Radix attaches its outside pointerdown listener in a timeout.
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    act(() => {
+      document.documentElement.dispatchEvent(createTouchPointerDown());
+    });
+    expect(screen.queryByRole("menu")).not.toBeNull();
+
+    act(() => {
+      document.documentElement.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    unmount();
+
+    render(
+      <ModernMenu
+        trigger={<button type="button">Mở lại</button>}
+        items={[{ key: "a", label: "Mục A" }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mở lại" }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    act(() => {
+      document.documentElement.dispatchEvent(createTouchPointerDown());
+      document.documentElement.dispatchEvent(new Event("pointercancel", { bubbles: true }));
+      document.documentElement.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    });
+    expect(screen.queryByRole("menu")).not.toBeNull();
   });
 });
 

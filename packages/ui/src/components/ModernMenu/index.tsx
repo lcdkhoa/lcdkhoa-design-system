@@ -16,6 +16,7 @@ import CheckIcon from "../../icons/CheckIcon";
 import panelStyles from "../../internal/FloatingPanel.module.css";
 import { hasContent } from "../../internal/hasContent";
 import { overlayEventBlockers } from "../../internal/overlayEvents";
+import { useTapDismiss } from "../../internal/useTapDismiss";
 import { useTriggerId } from "../../internal/useTriggerId";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernMenu.module.css";
@@ -185,6 +186,7 @@ export function ModernMenu({
 
   const blocks = buildMenuBlocks(items);
   const showHeader = hasContent(header);
+  const handlePointerDownOutside = useTapDismiss(() => setOpen(false));
 
   const renderActionItem = (key: string, item: ActionMenuItem) => {
     const isLink = Boolean(item.href) && !item.disabled;
@@ -279,6 +281,7 @@ export function ModernMenu({
           aria-describedby={showHeader ? headerId : undefined}
           className={contentClassName}
           style={{ minWidth, ...style }}
+          onPointerDownOutside={handlePointerDownOutside}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             const active = document.activeElement;

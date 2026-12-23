@@ -18,6 +18,7 @@ import ChevronIcon from "../../icons/ChevronIcon";
 import { FieldShell } from "../../internal/FieldShell";
 import { hasContent } from "../../internal/hasContent";
 import { mergeRefs } from "../../internal/mergeRefs";
+import { useTapDismiss } from "../../internal/useTapDismiss";
 import { ValidationProxy } from "../../internal/ValidationProxy";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernHelpTooltip } from "../ModernHelpTooltip";
@@ -196,6 +197,8 @@ export function ModernSelect({
     }
   };
 
+  const handleTapOutside = useTapDismiss(() => handleOpenChange(false));
+
   const handleValueChange = (encoded: string) => {
     const option = optionByEncoded.get(encoded);
     if (!option) return;
@@ -360,8 +363,9 @@ export function ModernSelect({
                 sideOffset={4}
                 collisionPadding={8}
                 className={styles.content}
-                onPointerDownOutside={() => {
+                onPointerDownOutside={(event) => {
                   dismissedByOutsideRef.current = true;
+                  handleTapOutside(event);
                 }}
                 onEscapeKeyDown={() => {
                   dismissedByOutsideRef.current = false;
