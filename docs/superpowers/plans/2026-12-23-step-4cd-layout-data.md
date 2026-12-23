@@ -40,7 +40,8 @@ Owner đồng ý cả bảy điểm (D-24).
 ## Global Constraints
 
 - Giữ mọi ràng buộc của plan bước 4.
-- Component bố cục không có state thì không cần `useModernUI`, nhưng vẫn đánh dấu `"use client"` như cả gói. Mọi prop của chúng truyền được từ Server Component (không nhận hàm), trừ `onClick` của Breadcrumb.
+- Component chỉ hiển thị, không cần `useModernUI` hay state, thì không gắn `"use client"`, như `ModernEmptyState`: Text, Skeleton, Panel, GroupCard, MarginRow, StubCard, StatStrip, PageHeader, PageContainer, AppPage. Breadcrumb, LazyBoundary và cả nhóm dữ liệu thì gắn.
+- Component bố cục nhận thêm mọi thuộc tính HTML của thẻ ngoài cùng và `ref`, như `ModernEmptyState`; các interface dưới đây chỉ ghi prop riêng.
 - `className` và `style` vào thẻ ngoài cùng của component. Bỏ `sx`, `component`.
 - Điểm gãy: 600px (`sm`), 900px (`md`), 1200px (`lg`). Mọi component dùng được ở 320px, không làm trang cuộn ngang.
 - Chuỗi mới có đủ `vi` và `en`. Hai nhóm `pagination` và `filter` là khoá tuỳ chọn, ghi đè từng phần, theo mẫu `dateTimePicker`. Bốn khoá phẳng bắt buộc: `breadcrumb` (Đường dẫn / Breadcrumb), `noData` (Chưa có dữ liệu / No data yet), `loadFailed` (Chưa tải được phần này. Hãy kiểm tra kết nối rồi tải lại trang. / This part could not be loaded. Check your connection, then reload the page.), `reloadPage` (Tải lại trang / Reload page).
