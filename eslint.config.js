@@ -9,6 +9,8 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/coverage/**",
       "storybook-static/**",
+      "test-results/**",
+      "playwright-report/**",
       ".superpowers/**",
     ],
   },
@@ -16,7 +18,7 @@ export default tseslint.config(
   ...tseslint.configs.recommended,
   prettier,
   {
-    files: ["scripts/**/*.mjs"],
+    files: ["scripts/**/*.mjs", "tests/browser/**/*.mjs"],
     languageOptions: {
       globals: {
         console: "readonly",

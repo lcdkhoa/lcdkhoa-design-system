@@ -73,7 +73,7 @@ export const CustomTriggerAndDisabledOption: Story = {
       label="Tải tệp"
       buttonVariant="primary"
       startIcon={<FileIcon size={18} />}
-      aria-label="Chọn định dạng tệp để nhập"
+      aria-label="Tải tệp: chọn định dạng để nhập"
       options={[
         baseOptions[0]!,
         {

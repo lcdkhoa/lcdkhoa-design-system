@@ -1,0 +1,185 @@
+import fs from "node:fs";
+import path from "node:path";
+import { expect, type Page } from "@playwright/test";
+
+export type Theme = {
+  skin: string;
+  scheme: "light" | "dark";
+};
+
+export const THEMES: Theme[] = [
+  { skin: "nha-nho", scheme: "light" },
+  { skin: "ink-mist", scheme: "light" },
+  { skin: "ink-mist", scheme: "dark" },
+];
+
+export interface StoryEntry {
+  id: string;
+  title: string;
+  name: string;
+  tags: string[];
+}
+
+interface StorybookIndex {
+  entries: Record<
+    string,
+    {
+      type: string;
+      id: string;
+      title: string;
+      name: string;
+      tags?: string[];
+    }
+  >;
+}
+
+const INDEX_PATH = path.resolve(process.cwd(), "storybook-static/index.json");
+
+export function listStories(): StoryEntry[] {
+  if (!fs.existsSync(INDEX_PATH)) {
+    throw new Error(`Missing ${INDEX_PATH}. Run npm run build-storybook first.`);
+  }
+  const index = JSON.parse(fs.readFileSync(INDEX_PATH, "utf8")) as StorybookIndex;
+  const stories = Object.values(index.entries)
+    .filter((entry) => entry.type === "story")
+    .map((entry) => ({
+      id: entry.id,
+      title: entry.title,
+      name: entry.name,
+      tags: entry.tags ?? [],
+    }));
+
+  if (stories.length === 0) {
+    throw new Error(`No stories found in ${INDEX_PATH}.`);
+  }
+  return stories;
+}
+
+const DISABLE_MOTION_CSS = `
+*, *::before, *::after {
+  transition: none !important;
+  animation: none !important;
+}
+`;
+
+export interface OpenStoryOptions {
+  theme?: Theme;
+  locale?: "vi" | "en";
+}
+
+export interface StoryA11yParameter {
+  disable?: boolean;
+  test?: string;
+  config?: {
+    rules?: Array<{
+      id: string;
+      enabled?: boolean;
+      selector?: string;
+    }>;
+  };
+}
+
+export async function openStory(
+  page: Page,
+  id: string,
+  options: OpenStoryOptions = {},
+): Promise<() => void> {
+  const theme = options.theme ?? THEMES[0]!;
+  const locale = options.locale ?? "vi";
+  const pageErrors: string[] = [];
+
+  const onPageError = (err: Error) => {
+    pageErrors.push(err.message);
+  };
+  page.on("pageerror", onPageError);
+
+  const globals = [
+    `skin:${theme.skin}`,
+    `scheme:${theme.scheme}`,
+    `locale:${locale}`,
+    "a11y.manual:!true",
+  ].join(";");
+  const url = `/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=${globals}`;
+
+  await page.goto(url, { waitUntil: "domcontentloaded" });
+
+  await page.addStyleTag({ content: DISABLE_MOTION_CSS });
+
+  await page.waitForFunction(
+    ({ skin, scheme }) => {
+      const html = document.documentElement;
+      if (html.getAttribute("data-lh-skin") !== skin) return false;
+      if (html.getAttribute("data-lh-scheme") !== scheme) return false;
+
+      const root = document.getElementById("storybook-root");
+      const hasRootContent = Boolean(root && root.childElementCount > 0);
+      const hasBodyLayer = Array.from(document.body.children).some(
+        (el) =>
+          el.id !== "storybook-root" &&
+          el.id !== "storybook-docs" &&
+          el.tagName !== "SCRIPT" &&
+          el.tagName !== "STYLE" &&
+          el.textContent?.trim(),
+      );
+      return hasRootContent || hasBodyLayer;
+    },
+    theme,
+    { timeout: 15_000 },
+  );
+
+  // Check Storybook error screen
+  const errorScreen = await page.evaluate(() => {
+    const errorEl = document.querySelector(".sb-errordisplay, #error-message");
+    if (!errorEl) return null;
+    const style = window.getComputedStyle(errorEl);
+    if (style.display === "none" || style.visibility === "hidden") return null;
+    return errorEl.textContent?.trim() || "Storybook error display visible";
+  });
+
+  if (errorScreen) {
+    throw new Error(`Story "${id}" rendered Storybook error screen: ${errorScreen}`);
+  }
+
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+
+  expect(pageErrors, `Uncaught page errors in story "${id}"`).toEqual([]);
+
+  return () => {
+    page.off("pageerror", onPageError);
+    expect(pageErrors, `Uncaught page errors in story "${id}"`).toEqual([]);
+  };
+}
+
+export async function readStoryA11yParameter(page: Page): Promise<StoryA11yParameter | undefined> {
+  return page.evaluate(async () => {
+    const store = (
+      window as unknown as {
+        __STORYBOOK_PREVIEW__?: {
+          storyStore?: {
+            loadStory?: (args: { storyId: string }) => Promise<{
+              parameters?: { a11y?: StoryA11yParameter };
+            }>;
+          };
+          currentRender?: {
+            story?: {
+              parameters?: { a11y?: StoryA11yParameter };
+            };
+          };
+        };
+      }
+    ).__STORYBOOK_PREVIEW__;
+
+    if (store?.currentRender?.story?.parameters?.a11y) {
+      return store.currentRender.story.parameters.a11y;
+    }
+    const id = new URLSearchParams(window.location.search).get("id");
+    if (id && store?.storyStore?.loadStory) {
+      const loaded = await store.storyStore.loadStory({ storyId: id });
+      return loaded?.parameters?.a11y;
+    }
+    return undefined;
+  });
+}

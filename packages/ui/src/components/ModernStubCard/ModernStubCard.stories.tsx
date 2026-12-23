@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ModernUIProvider } from "../../provider/ModernUIProvider";
 import { ModernAlert } from "../ModernAlert";
 import { ModernButton } from "../ModernButton";
 import { ModernCopyButton } from "../ModernCopyButton";
@@ -151,13 +152,15 @@ export const FoilWithAlertCopyAndDisabled: Story = {
                 { value: "c", label: "Khoá", disabled: true },
               ]}
             />
-            <ModernPagination
-              page={1}
-              pageSize={10}
-              total={30}
-              pageSizeOptions={[10, 20]}
-              onPageChange={() => {}}
-            />
+            <ModernUIProvider messages={{ pagination: { label: "Phân trang foil primary" } }}>
+              <ModernPagination
+                page={1}
+                pageSize={10}
+                total={30}
+                pageSizeOptions={[10, 20]}
+                onPageChange={() => {}}
+              />
+            </ModernUIProvider>
             <ModernTable
               aria-label="Bảng có khung trên foil primary"
               rowKey="id"
@@ -205,13 +208,15 @@ export const FoilWithAlertCopyAndDisabled: Story = {
                 { value: "c", label: "Khoá", disabled: true },
               ]}
             />
-            <ModernPagination
-              page={1}
-              pageSize={10}
-              total={30}
-              pageSizeOptions={[10, 20]}
-              onPageChange={() => {}}
-            />
+            <ModernUIProvider messages={{ pagination: { label: "Phân trang foil warning" } }}>
+              <ModernPagination
+                page={1}
+                pageSize={10}
+                total={30}
+                pageSizeOptions={[10, 20]}
+                onPageChange={() => {}}
+              />
+            </ModernUIProvider>
             <ModernTable
               aria-label="Bảng có khung trên foil warning"
               rowKey="id"

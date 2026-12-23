@@ -67,7 +67,7 @@ const preview: Preview = {
 
       return (
         <ModernUIProvider locale={locale}>
-          <main
+          <div
             style={{
               minHeight: "100vh",
               padding: "var(--lh-page-pad)",
@@ -77,7 +77,7 @@ const preview: Preview = {
             }}
           >
             <Story />
-          </main>
+          </div>
         </ModernUIProvider>
       );
     },
