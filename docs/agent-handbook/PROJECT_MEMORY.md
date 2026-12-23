@@ -1,6 +1,6 @@
 # PROJECT_MEMORY.md — Trí nhớ dự án cho agent không dùng Claude Code
 
-> Ảnh chụp ngày **2026-12-22**, từ kết quả khảo sát và đo trong phiên đó. Đây là nguồn thứ cấp: code,
+> Ảnh chụp ngày **2026-12-23**, từ kết quả khảo sát và đo trong phiên đó. Đây là nguồn thứ cấp: code,
 > `AGENTS.md` và `docs/changelogs.html` thắng khi mâu thuẫn. Phiên Claude nào làm trạng thái dự án thay
 > đổi thì cập nhật file này.
 
@@ -12,8 +12,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Plan bước 1:
   `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
 - Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) đã vào `main` (PR #2).
-- Đang làm bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a trên nhánh
-  `feat/step-3-form-controls`, 3b (Select, DateTimePicker) sau khi 3a merge.
+- Bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a đã vào `main` (PR #3);
+  3b (Select, DateTimePicker) ở nhánh `feat/step-3b-select-date`. Sau đó là bước 4 (menu, toast, dialog, drawer).
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
@@ -49,6 +49,10 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 | Escape trong dialog Radix       | Radix nghe Escape ở `document`, pha capture; `stopPropagation` của ô bên trong không chặn được, một lần Escape vừa xoá ô vừa đóng dialog | Bước 4: dialog bỏ qua Escape khi `ModernSearchBar` còn chữ hoặc popup con đang mở           |
 | Đo chiều cao textarea           | Đặt `height: auto` trên ô thật làm khung cuộn nhảy                                                                                       | Dùng `field-sizing: content`; đường dự phòng phải giữ `scrollTop` của khung cha             |
 | Bề rộng textarea                | `field-sizing: content` kéo cả bề rộng theo chữ; đặt `width` theo `em` lại khoá vùng gõ khi app tự đặt bề rộng                           | `contain: inline-size` với `contain-intrinsic-inline-size`, đo cả lúc app đặt `style.width` |
+| Radix Select và `required`      | Radix dựng một `<select>` ẩn trong form; truyền `required` thì trình duyệt đưa focus vào thẻ ẩn đó, người dùng không thấy ô nào thiếu    | Không truyền `required` cho Radix; dùng `src/internal/ValidationProxy`                      |
+| Bề rộng nút mở trong vỏ ô       | `<button>` co giãn theo chữ đang chọn, từ 59px tới 764px                                                                                 | `contain: inline-size` ở `FieldShell.module.css`; nhớ trừ 28px đệm vì nút là `border-box`   |
+| Hai tháng cạnh nhau             | Mũi tên sang tháng thứ hai không đổi `view`, nên effect dời focus theo `view` không chạy                                                 | Dời focus theo ngày đang chọn, không theo tháng đang xem                                    |
+| forced-colors                   | Trình duyệt bỏ nền và bóng, trạng thái chỉ vẽ bằng nền sẽ biến mất                                                                       | Thêm viền hoặc `Highlight` cho mỗi trạng thái; chụp ảnh với `forcedColors: "active"`        |
 | Lỗi bố cục và focus             | jsdom không tính bố cục, không chạy Tab qua portal như trình duyệt; test xanh vẫn lọt lỗi                                                | Đo bằng trình duyệt trước khi báo xong; test giữ lại selector trong `dist/styles.css`       |
 
 ## 4. Nguồn để đọc
