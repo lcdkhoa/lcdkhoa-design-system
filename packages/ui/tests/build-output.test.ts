@@ -44,6 +44,8 @@ const MUST_BE_CLIENT = [
   "internal/Tooltip.cjs",
   "internal/FieldShell.js",
   "internal/FieldShell.cjs",
+  "internal/ValidationProxy.js",
+  "internal/ValidationProxy.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -76,6 +78,10 @@ const MUST_BE_CLIENT = [
   "components/ModernSearchBar/index.cjs",
   "components/ModernDropzone/index.js",
   "components/ModernDropzone/index.cjs",
+  "components/ModernSelect/index.js",
+  "components/ModernSelect/index.cjs",
+  "components/ModernDateTimePicker/index.js",
+  "components/ModernDateTimePicker/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -194,13 +200,28 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(checkedPairs.length).toBeGreaterThan(0);
   });
 
-  it("never leaks @radix-ui into public .d.ts or .d.cts files", () => {
+  it("never leaks @radix-ui or date-fns into public .d.ts or .d.cts files", () => {
     const dtsFiles = walk(distDir).filter((f) => f.endsWith(".d.ts") || f.endsWith(".d.cts"));
     expect(dtsFiles.length).toBeGreaterThan(0);
     for (const file of dtsFiles) {
       const content = readFileSync(file, "utf8");
       const rel = relative(distDir, file).replaceAll("\\", "/");
       expect(content, `${rel} leaks @radix-ui`).not.toContain("@radix-ui");
+      expect(content, `${rel} leaks date-fns`).not.toContain("date-fns");
+    }
+  });
+
+  it("imports only date-fns/locale/vi and date-fns/locale/en-US in built JS", () => {
+    const jsFiles = walk(distDir).filter((f) => f.endsWith(".js") || f.endsWith(".cjs"));
+    for (const file of jsFiles) {
+      const content = readFileSync(file, "utf8");
+      const matches = content.matchAll(/date-fns\/locale(?:\/([^"']+))?/g);
+      for (const m of matches) {
+        const sub = m[1];
+        expect(sub === "vi" || sub === "en-US", `unexpected date-fns locale import: ${m[0]}`).toBe(
+          true,
+        );
+      }
     }
   });
 
@@ -227,5 +248,27 @@ describe.skipIf(!hasDist)("ui build output", () => {
         /\bwidth\s*:\s*[\d.]+em\b/,
       );
     }
+  });
+
+  it("sizes FieldShell buttons with contain: inline-size and styles :has(> button:disabled)", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const btnRuleMatch = /\.lcd-FieldShell-root\s*>\s*button\s*\{([^}]*)\}/.exec(css);
+    expect(btnRuleMatch, "missing .lcd-FieldShell-root > button rule").not.toBeNull();
+    expect(btnRuleMatch![1]).toContain("contain: inline-size");
+    expect(btnRuleMatch![1]).toContain("contain-intrinsic-inline-size: calc(13.176em - 28px)");
+    expect(css).toContain(":has(> button:disabled)");
+    expect(css).toMatch(/\.lcd-ModernSelect-trigger:disabled\s*\{/);
+  });
+
+  it("includes mobile full-width day grid and non-wrapping date picker footer buttons in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    expect(css).toContain("grid-template-columns: repeat(7, 1fr)");
+    expect(css).toContain("flex: 1 1 0");
+    expect(css).toContain("white-space: nowrap");
+    expect(css).toContain("padding-inline: 10px");
+    expect(css).toContain("forced-color-adjust: none");
+    expect(css).toContain("border-block: 2px solid Highlight");
+    expect(css).toContain("outline: 2px solid Highlight");
+    expect(css).toContain("border-color: Highlight");
   });
 });

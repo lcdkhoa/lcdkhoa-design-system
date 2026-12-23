@@ -5,7 +5,9 @@ import { Controller, useForm } from "react-hook-form";
 import { afterEach, describe, expect, it } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernCheckbox } from "../src/components/ModernCheckbox";
+import { ModernDateTimePicker } from "../src/components/ModernDateTimePicker";
 import { ModernRadioGroup } from "../src/components/ModernRadioGroup";
+import { ModernSelect } from "../src/components/ModernSelect";
 import { ModernTextField } from "../src/components/ModernTextField";
 import { ModernToggle } from "../src/components/ModernToggle";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
@@ -268,5 +270,80 @@ describe("Form patterns: plain state vs react-hook-form", () => {
 
     await user.click(screen.getByRole("button", { name: "Send" }));
     expect(submitted).toEqual({ note: "line1\nline2\nline3\nline4", q: "from-reset" });
+  });
+
+  it("focuses ModernSelect and ModernDateTimePicker via Controller ref on validation error", async () => {
+    const user = userEvent.setup();
+    function SelectAndDateFirstForm() {
+      const {
+        control,
+        handleSubmit,
+        formState: { errors },
+      } = useForm<{ subject: string; dueDate: Date | null }>({
+        defaultValues: { subject: "", dueDate: null },
+      });
+      return (
+        <form onSubmit={(e) => void handleSubmit(() => {})(e)}>
+          <Controller
+            name="subject"
+            control={control}
+            rules={{ required: "Pick a subject" }}
+            render={({ field }) => (
+              <ModernSelect
+                ref={field.ref}
+                name={field.name}
+                label="Subject"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={Boolean(errors.subject)}
+                helperText={errors.subject?.message}
+                options={[{ value: "math", label: "Math" }]}
+              />
+            )}
+          />
+          <Controller
+            name="dueDate"
+            control={control}
+            rules={{ required: "Pick a due date" }}
+            render={({ field }) => (
+              <ModernDateTimePicker
+                ref={field.ref}
+                mode="date"
+                name={field.name}
+                label="Due date"
+                value={field.value}
+                onChange={field.onChange}
+                onBlur={field.onBlur}
+                error={Boolean(errors.dueDate)}
+                helperText={errors.dueDate?.message}
+                presets={false}
+              />
+            )}
+          />
+          <ModernButton type="submit">Check</ModernButton>
+        </form>
+      );
+    }
+
+    render(
+      <ModernUIProvider locale="en">
+        <SelectAndDateFirstForm />
+      </ModernUIProvider>,
+    );
+
+    // First error lands on ModernSelect combobox.
+    await user.click(screen.getByRole("button", { name: "Check" }));
+    const subjectBtn = screen.getByRole("combobox", { name: "Subject" });
+    expect(document.activeElement).toBe(subjectBtn);
+    expect(screen.getByText("Pick a subject")).toBeTruthy();
+
+    // Pick a subject, submit again -> error focus lands on ModernDateTimePicker trigger.
+    await user.click(subjectBtn);
+    await user.click(await screen.findByRole("option", { name: "Math" }));
+    await user.click(screen.getByRole("button", { name: "Check" }));
+    const dateBtn = screen.getByRole("button", { name: /Due date/i });
+    expect(document.activeElement).toBe(dateBtn);
+    expect(screen.getByText("Pick a due date")).toBeTruthy();
   });
 });

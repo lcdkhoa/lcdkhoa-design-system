@@ -1,0 +1,285 @@
+/* Popover dialog, header, range endpoints, presets rail, and footer */
+.popover {
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  z-index: var(--lh-z-popup);
+  max-width: calc(100vw - 16px);
+  max-height: var(--radix-popover-content-available-height, 90vh);
+  overflow: hidden;
+  border: 1px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-md);
+  background-color: var(--lh-surface-card);
+  color: var(--lh-text-primary);
+  box-shadow: var(--lh-elevation-8);
+  font-family: var(--font-body);
+}
+
+.popoverBody {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.popoverBodyStacked {
+  flex-direction: column;
+}
+
+.rangeSection,
+.calendarColumn {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.rangeEndpoints {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px 0;
+}
+
+.rangeEndpoint {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1.5px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-xs);
+  background-color: var(--lh-surface-card);
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  cursor: pointer;
+}
+
+.rangeEndpointFilled {
+  color: var(--lh-text-primary);
+  font-weight: 700;
+}
+
+.rangeEndpointActive {
+  border-color: var(--lh-tone-primary-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lh-tone-primary-fill) 12%, transparent);
+}
+
+.presetsRail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: 156px;
+  flex-shrink: 0;
+  padding: 10px 8px;
+  border-right: 1px solid var(--lh-border-subtle);
+  background-color: var(--lh-surface-page);
+}
+
+.popoverBodyStacked .presetsRail {
+  width: 100%;
+  flex-direction: row;
+  flex-wrap: wrap;
+  border-right: 0;
+  border-top: 1px solid var(--lh-border-subtle);
+}
+
+.presetsHeading {
+  padding: 0 10px 6px;
+  font-family: var(--font-mono);
+  font-size: var(--lh-text-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--lh-text-secondary);
+}
+
+.popoverBodyStacked .presetsHeading {
+  width: 100%;
+  padding-bottom: 2px;
+}
+
+.presetButton {
+  padding: 7px 10px;
+  border: 0;
+  border-radius: var(--lh-radius-xs);
+  background: transparent;
+  color: var(--lh-text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.presetButton:hover:not(:disabled) {
+  color: var(--lh-text-primary);
+  background-color: var(--lh-state-hover);
+}
+
+.presetButton:disabled {
+  color: var(--lh-text-disabled);
+  cursor: not-allowed;
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  box-sizing: border-box;
+  min-height: 50px;
+  padding: 10px 16px 4px;
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.navGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.headerButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--lh-radius-sm);
+  background: transparent;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-md);
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.headerButton:hover {
+  background-color: var(--lh-state-hover);
+}
+
+.headerButtonActive {
+  background-color: color-mix(in srgb, var(--lh-tone-primary-fill) 12%, transparent);
+  color: var(--lh-tone-primary-text);
+}
+
+.yearInput {
+  box-sizing: border-box;
+  width: 72px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--lh-input-border);
+  border-radius: var(--lh-radius-xs);
+  background-color: var(--lh-surface-card);
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.yearInput:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
+}
+
+.decadeLabel {
+  font-size: var(--lh-text-xs);
+  font-weight: 700;
+  color: var(--lh-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.monthTitle {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: var(--lh-text-md);
+  font-weight: 700;
+  color: var(--lh-text-primary);
+}
+
+.gridsRow {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.gridDivider {
+  width: 1px;
+  align-self: stretch;
+  background-color: var(--lh-border-subtle);
+}
+
+.chevronLeft {
+  transform: rotate(90deg);
+}
+
+.chevronRight {
+  transform: rotate(-90deg);
+}
+
+/* Footer */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--lh-border-subtle);
+  background-color: var(--lh-surface-page);
+}
+
+.footerSummary {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--lh-text-xs);
+  color: var(--lh-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.footerValue {
+  color: var(--lh-text-primary);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.footerActions button {
+  white-space: nowrap;
+}
+
+@media (max-width: 340px) {
+  .footerActions {
+    width: 100%;
+    gap: 2px;
+  }
+
+  .footerActions button {
+    padding-inline: 10px;
+  }
+}
+
+@media (forced-colors: active) {
+  .rangeEndpointActive {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

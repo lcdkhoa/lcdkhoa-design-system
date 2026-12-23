@@ -59,21 +59,9 @@ const IMPORT_FROM_RE = /(?:import|export)\s+(?:type\s+)?(?:[\s\S]*?\s+from\s+)?[
 function getCompanionSources(cssFile: string): string[] {
   const dir = dirname(cssFile);
   const stem = basename(cssFile).replace(/\.module\.css$/, "");
-  const candidates = [
-    join(dir, `${stem}.tsx`),
-    join(dir, `${stem}.ts`),
-    join(dir, "index.tsx"),
-    join(dir, "index.ts"),
-  ];
-  const seen = new Set<string>();
-  const out: string[] = [];
-  for (const file of candidates) {
-    if (!seen.has(file) && existsSync(file)) {
-      seen.add(file);
-      out.push(file);
-    }
-  }
-  return out;
+  const exact = [join(dir, `${stem}.tsx`), join(dir, `${stem}.ts`)].filter((f) => existsSync(f));
+  if (exact.length > 0) return exact;
+  return [join(dir, "index.tsx"), join(dir, "index.ts")].filter((f) => existsSync(f));
 }
 
 function sortCssModulesByDependency(files: string[]): string[] {

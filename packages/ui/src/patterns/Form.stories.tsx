@@ -3,10 +3,12 @@ import { useRef, useState } from "react";
 import { ModernAlert } from "../components/ModernAlert";
 import { ModernButton } from "../components/ModernButton";
 import { ModernCheckbox } from "../components/ModernCheckbox";
+import { ModernDateTimePicker } from "../components/ModernDateTimePicker";
 import { ModernDropzone } from "../components/ModernDropzone";
 import { ModernField } from "../components/ModernField";
 import { ModernRadioGroup } from "../components/ModernRadioGroup";
 import { ModernSearchBar } from "../components/ModernSearchBar";
+import { ModernSelect } from "../components/ModernSelect";
 import { ModernTextField } from "../components/ModernTextField";
 import { ModernToggle } from "../components/ModernToggle";
 
@@ -20,6 +22,8 @@ type Story = StoryObj;
 
 function FormExample() {
   const [title, setTitle] = useState("");
+  const [subject, setSubject] = useState("");
+  const [dueDate, setDueDate] = useState<Date | null>(null);
   const [search, setSearch] = useState("");
   const [visibility, setVisibility] = useState("public");
   const [notify, setNotify] = useState(true);
@@ -63,6 +67,28 @@ function FormExample() {
         onChange={(e) => setTitle(e.target.value)}
         error={titleMissing}
         helperText={titleMissing ? "Tầng lỗi ô: Tên khoá học không được để trống." : undefined}
+      />
+
+      <ModernSelect
+        label="Môn học"
+        placeholder="Chọn môn học"
+        value={subject}
+        onChange={setSubject}
+        fullWidth
+        options={[
+          { value: "", label: "Tất cả" },
+          { value: "math", label: "Toán học" },
+          { value: "lit", label: "Ngữ văn" },
+        ]}
+      />
+
+      <ModernDateTimePicker
+        mode="date"
+        label="Hạn nộp"
+        value={dueDate}
+        onChange={setDueDate}
+        presets={false}
+        fullWidth
       />
 
       <ModernSearchBar

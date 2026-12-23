@@ -1,0 +1,130 @@
+.root {
+  display: inline-flex;
+  flex-direction: column;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.fieldWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.aboveLabel {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-subtitle2-size);
+  font-weight: var(--lh-type-subtitle2-weight);
+  line-height: var(--lh-type-subtitle2-leading);
+  color: var(--lh-text-primary);
+}
+
+.aboveLabelError {
+  color: var(--lh-tone-error-text);
+}
+
+.asterisk {
+  margin-left: 2px;
+  color: var(--lh-tone-error-text);
+}
+
+.helperText {
+  margin: 3px 14px 0;
+  font-family: var(--font-body);
+  font-size: var(--lh-type-caption-size);
+  font-weight: var(--lh-type-caption-weight);
+  line-height: var(--lh-type-caption-leading);
+  color: var(--lh-text-secondary);
+}
+
+.helperError {
+  color: var(--lh-tone-error-text);
+}
+
+/* Match ModernTextField / ModernSelect outer height, padding, radius and text baseline. */
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: calc(1.4375em + 33px);
+  margin: 0;
+  padding: 16.5px 14px;
+  border: 0;
+  border-radius: var(--lh-input-radius);
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.4375;
+  text-align: left;
+  cursor: pointer;
+}
+
+.triggerSmall {
+  height: calc(1.4375em + 17px);
+  padding: 8.5px 14px;
+}
+
+.triggerDisabled,
+.trigger:disabled {
+  cursor: not-allowed;
+}
+
+.value {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4375;
+}
+
+.placeholder {
+  color: var(--lh-text-secondary);
+}
+
+.triggerFloating:not(.triggerHasValue):not(.triggerOpen):not(:focus) .placeholder {
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.triggerDisabled .placeholder,
+.trigger:disabled .placeholder {
+  color: var(--lh-text-disabled);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: var(--lh-text-secondary);
+}
+
+.triggerOpen .icon {
+  color: var(--lh-tone-primary-text);
+}
+
+.triggerDisabled .icon,
+.trigger:disabled .icon {
+  color: var(--lh-text-disabled);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .triggerFloating:not(.triggerHasValue):not(.triggerOpen):not(:focus) .placeholder {
+    transition: none;
+  }
+}

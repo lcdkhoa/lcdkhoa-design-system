@@ -3,6 +3,7 @@
   display: inline-flex;
   align-items: center;
   box-sizing: border-box;
+  max-width: 100%;
   border-radius: var(--lh-input-radius);
   font-family: var(--font-body);
   font-size: var(--lh-type-body1-size);
@@ -125,6 +126,12 @@
   contain-intrinsic-inline-size: calc(13.176em - 28px);
 }
 
+/* Same default width (224px at 17px font) for button-backed controls (Select, DateTimePicker). */
+.root > button {
+  contain: inline-size;
+  contain-intrinsic-inline-size: calc(13.176em - 28px);
+}
+
 /* Pure-CSS auto-growing textarea when supported */
 @supports (field-sizing: content) {
   .root > textarea[data-auto-grow="true"] {
@@ -203,35 +210,50 @@
 }
 
 /* Hover */
-.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(.error):not(
-    :focus-within
-  ):hover
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    :has(> button:disabled)
+  ):not(.error):not(:focus-within):not([data-active="true"]):hover
   .outline {
   border-color: var(--lh-text-primary);
 }
 
-/* Focus */
-.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):focus-within
+/* Focus (or active while a portaled popup is open) */
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    :has(> button:disabled)
+  ):focus-within
+  .outline,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    :has(> button:disabled)
+  )[data-active="true"]
   .outline {
   border-width: var(--lh-input-bw-focus);
 }
 
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
-    .error
-  ):focus-within
+    :has(> button:disabled)
+  ):not(.error):focus-within
+  .outline,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    :has(> button:disabled)
+  ):not(.error)[data-active="true"]
   .outline {
   border-color: var(--lh-tone-primary-fill);
 }
 
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
-    .error
-  ):focus-within
+    :has(> button:disabled)
+  ):not(.error):focus-within
+  .label,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    :has(> button:disabled)
+  ):not(.error)[data-active="true"]
   .label {
   color: var(--lh-tone-primary-text);
 }
 
 /* Pure-CSS floating label trigger states (SSR & uncontrolled safe, direct child only) */
 .root:focus-within .label,
+.root[data-active="true"] .label,
 .root:has(> input:not(:placeholder-shown)) .label,
 .root:has(> textarea:not(:placeholder-shown)) .label,
 .root:has(> input:-webkit-autofill) .label,
@@ -243,6 +265,7 @@
 }
 
 .root:focus-within .legend,
+.root[data-active="true"] .legend,
 .root:has(> input:not(:placeholder-shown)) .legend,
 .root:has(> textarea:not(:placeholder-shown)) .legend,
 .root:has(> input:-webkit-autofill) .legend,
@@ -254,6 +277,8 @@
 
 .withFloatingLabel:focus-within > input::placeholder,
 .withFloatingLabel:focus-within > textarea::placeholder,
+.withFloatingLabel[data-active="true"] > input::placeholder,
+.withFloatingLabel[data-active="true"] > textarea::placeholder,
 .withFloatingLabel[data-has-start="true"] > input::placeholder,
 .withFloatingLabel[data-has-start="true"] > textarea::placeholder,
 .withFloatingLabel[data-floated="true"] > input::placeholder,
@@ -263,33 +288,39 @@
 
 /* Error */
 .error .outline,
-.error:focus-within .outline {
+.error:focus-within .outline,
+.error[data-active="true"] .outline {
   border-color: var(--lh-tone-error-fill);
 }
 
 .error .label,
-.error:focus-within .label {
+.error:focus-within .label,
+.error[data-active="true"] .label {
   color: var(--lh-tone-error-text);
 }
 
 /* Disabled (direct prop or <fieldset disabled> ancestor) */
 .disabled,
 .root:has(> input:disabled),
-.root:has(> textarea:disabled) {
+.root:has(> textarea:disabled),
+.root:has(> button:disabled) {
   color: var(--lh-text-disabled);
   cursor: not-allowed;
 }
 
 .disabled .label,
 .root:has(> input:disabled) .label,
-.root:has(> textarea:disabled) .label {
+.root:has(> textarea:disabled) .label,
+.root:has(> button:disabled) .label {
   color: var(--lh-text-disabled);
 }
 
 .disabled > input,
 .disabled > textarea,
+.disabled > button,
 .root > input:disabled,
-.root > textarea:disabled {
+.root > textarea:disabled,
+.root > button:disabled {
   cursor: not-allowed;
 }
 
@@ -298,7 +329,9 @@
 .root:has(> input:disabled) > .startAdornment,
 .root:has(> input:disabled) > .endAdornment,
 .root:has(> textarea:disabled) > .startAdornment,
-.root:has(> textarea:disabled) > .endAdornment {
+.root:has(> textarea:disabled) > .endAdornment,
+.root:has(> button:disabled) > .startAdornment,
+.root:has(> button:disabled) > .endAdornment {
   color: var(--lh-text-disabled);
 }
 

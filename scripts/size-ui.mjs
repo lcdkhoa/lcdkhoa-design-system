@@ -30,6 +30,11 @@ const ENTRIES = [
   { name: "ModernToggle", file: resolve(distDir, "components/ModernToggle/index.js") },
   { name: "ModernSearchBar", file: resolve(distDir, "components/ModernSearchBar/index.js") },
   { name: "ModernDropzone", file: resolve(distDir, "components/ModernDropzone/index.js") },
+  { name: "ModernSelect", file: resolve(distDir, "components/ModernSelect/index.js") },
+  {
+    name: "ModernDateTimePicker",
+    file: resolve(distDir, "components/ModernDateTimePicker/index.js"),
+  },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

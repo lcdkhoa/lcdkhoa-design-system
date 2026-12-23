@@ -32,6 +32,8 @@ const COMPONENTS = [
   "ModernToggle",
   "ModernSearchBar",
   "ModernDropzone",
+  "ModernSelect",
+  "ModernDateTimePicker",
 ];
 
 function run(cmd, args, cwd) {
@@ -198,6 +200,8 @@ try {
       'import { useState } from "react";',
       'import { ModernButton } from "@lcdkhoa/ui/ModernButton";',
       'import { ModernCheckbox } from "@lcdkhoa/ui/ModernCheckbox";',
+      'import { ModernDateTimePicker } from "@lcdkhoa/ui/ModernDateTimePicker";',
+      'import { ModernSelect } from "@lcdkhoa/ui/ModernSelect";',
       'import { ModernTextField } from "@lcdkhoa/ui/ModernTextField";',
       'import { ModernToggle } from "@lcdkhoa/ui/ModernToggle";',
       "",
@@ -206,6 +210,8 @@ try {
       "  return (",
       "    <form onSubmit={(e) => { e.preventDefault(); setCount((c) => c + 1); }}>",
       '      <ModernTextField name="title" label="Course title" />',
+      '      <ModernSelect name="subject" label="Subject" options={[{ value: "", label: "All" }, { value: "math", label: "Math" }]} />',
+      '      <ModernDateTimePicker mode="date" name="dueDate" label="Due date" presets={false} />',
       '      <ModernCheckbox name="agree" label="Agree" />',
       '      <ModernToggle name="notify" label="Notify" />',
       '      <ModernButton type="submit">',
