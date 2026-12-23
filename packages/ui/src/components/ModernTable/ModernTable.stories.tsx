@@ -125,6 +125,18 @@ export const CustomEmptyMessage: Story = {
   },
 };
 
+export const WithoutPagination: Story = {
+  args: {
+    columns: COLUMNS,
+    data: ROWS,
+    rowKey: "id",
+    paginated: false,
+    total: 42,
+    basePath: "/teach/students",
+    "aria-label": "Bảng không phân trang",
+  },
+};
+
 export const StickyHeader: Story = {
   args: {
     columns: COLUMNS,

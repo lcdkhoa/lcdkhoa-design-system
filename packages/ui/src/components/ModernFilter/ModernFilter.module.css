@@ -6,21 +6,21 @@
   gap: 8px;
   height: 34px;
   padding: 0 12px;
-  border: 1px solid var(--lh-border-subtle);
+  border: 1px solid var(--lcd-on-foil, var(--lh-border-subtle));
   border-radius: var(--lh-radius-sm);
   background-color: transparent;
-  color: var(--lh-text-primary);
+  color: var(--lcd-on-foil, var(--lh-text-primary));
   font-family: var(--font-body);
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .trigger:hover {
-  border-color: var(--lh-tone-primary-fill);
+  border-color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .trigger[data-state="open"] {
-  border-color: var(--lh-tone-primary-fill);
+  border-color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
   background-color: var(--lh-state-hover);
 }
 
@@ -90,6 +90,7 @@
   font-size: var(--lh-text-base);
   line-height: var(--lh-type-body2-leading);
   color: var(--lh-text-primary);
+  overflow-wrap: anywhere;
 }
 
 .divider {
@@ -198,7 +199,7 @@
   }
 
   .chipSelected:focus-visible {
-    outline: 2px solid CanvasText;
+    outline: 2px solid HighlightText;
     outline-offset: -3px;
   }
 }

@@ -81,3 +81,13 @@ export const UnknownPageSize: Story = {
     pageSizeOptions: [10, 20, 50],
   },
 };
+
+export const CustomPageParam: Story = {
+  args: {
+    page: 2,
+    pageSize: 10,
+    total: 50,
+    basePath: "/lessons",
+    pageParam: "p",
+  },
+};

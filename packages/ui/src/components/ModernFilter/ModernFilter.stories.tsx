@@ -70,7 +70,7 @@ function LongLabelsFilter() {
   const config: ModernFilterGroup[] = [
     {
       name: "group",
-      label: "Nhóm nhãn rất dài",
+      label: "NhomNhanRatDaiKhongCoKhoangTrangDeKiemTraXuongDongTrongTieuDePopupLoc",
       type: "multiselect",
       options: [
         {

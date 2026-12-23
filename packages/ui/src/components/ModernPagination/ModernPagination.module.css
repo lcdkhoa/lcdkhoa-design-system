@@ -17,13 +17,13 @@
 
 .showing {
   margin: 0;
-  color: var(--lh-text-secondary);
+  color: var(--lcd-on-foil, var(--lh-text-secondary));
   font-size: var(--lh-type-body2-size);
   line-height: var(--lh-type-body2-leading);
 }
 
 .bold {
-  color: var(--lh-text-primary);
+  color: var(--lcd-on-foil, var(--lh-text-primary));
   font-weight: 600;
 }
 
@@ -63,7 +63,7 @@
   border: 0;
   border-radius: var(--lh-radius-sm);
   background-color: transparent;
-  color: var(--lh-text-primary);
+  color: var(--lcd-on-foil, var(--lh-text-primary));
   font-family: var(--font-body);
   font-size: var(--lh-text-sm);
   line-height: 1;
@@ -85,7 +85,7 @@
 }
 
 .edge {
-  border: 1px solid var(--lh-border-subtle);
+  border: 1px solid var(--lcd-on-foil, var(--lh-border-subtle));
 }
 
 .current {
@@ -99,7 +99,8 @@
 }
 
 .disabled {
-  color: var(--lh-text-disabled);
+  color: var(--lcd-on-foil-disabled, var(--lh-text-disabled));
+  border-color: var(--lcd-on-foil-disabled, var(--lh-border-subtle));
   cursor: default;
 }
 
@@ -110,14 +111,14 @@
 .gap {
   min-width: 30px;
   text-align: center;
-  color: var(--lh-text-secondary);
+  color: var(--lcd-on-foil, var(--lh-text-secondary));
   font-size: var(--lh-text-sm);
 }
 
 .mobilePageOf {
   display: none;
   align-items: center;
-  color: var(--lh-text-secondary);
+  color: var(--lcd-on-foil, var(--lh-text-secondary));
   font-size: var(--lh-text-sm);
   padding: 0 8px;
 }
@@ -152,7 +153,12 @@
   }
 
   .current:focus-visible {
-    outline: 2px solid CanvasText;
+    outline: 2px solid HighlightText;
     outline-offset: -3px;
+  }
+
+  .disabled {
+    color: GrayText;
+    border-color: GrayText;
   }
 }

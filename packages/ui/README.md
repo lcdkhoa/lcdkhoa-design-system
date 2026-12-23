@@ -34,14 +34,17 @@ Declare the cascade layer order **before** importing Tailwind so utility classes
 
 ## `ModernUIProvider`
 
-Wrap your app to configure `locale` (`"vi" | "en"`, default `"vi"`), message overrides, and a custom `LinkComponent`:
+Wrap your app to configure `locale` (`"vi" | "en"`, default `"vi"`), message overrides (including the optional `messages.pagination` and `messages.filter` groups, merged key by key across nested providers), `LinkComponent`, and `navigate` (default `window.location.assign`, used by link-mode `ModernPagination` when changing page size):
 
 ```tsx
 import { ModernUIProvider } from "@lcdkhoa/ui";
 
 export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
-    <ModernUIProvider locale="en" messages={{ close: "Dismiss" }}>
+    <ModernUIProvider
+      locale="en"
+      messages={{ close: "Dismiss", pagination: { next: "Next page" }, filter: { apply: "Done" } }}
+    >
       {children}
     </ModernUIProvider>
   );
@@ -241,11 +244,11 @@ Overlay layers follow a fixed z-index order: drawer `1200`, popup `1300`, overla
 
 Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã khoá" / "Locked") and `messages.notifications` ("Thông báo" / "Notifications").
 
-- **`ModernMenu`** — takes `trigger` and `items`. Items with `href` render as real links (`LinkComponent` when set). React events inside the menu do not reach the opener's parents, but the trigger button's own click still bubbles, so call `event.stopPropagation()` on the trigger inside a clickable table row. An app may safely open a dialog from `onSelect`.
+- **`ModernMenu`** — takes `trigger` and `items`. Items with `href` render as real links (`LinkComponent` when set). React events inside the menu do not reach the opener's parents; inside a clickable `ModernTable` row, the table already ignores clicks on interactive descendants and portals, so you do not need to call `event.stopPropagation()`. An app may safely open a dialog from `onSelect`.
 
 ```tsx
 <ModernMenu
-  trigger={<ModernButton onClick={(e) => e.stopPropagation()}>Actions</ModernButton>}
+  trigger={<ModernButton>Actions</ModernButton>}
   items={[
     { key: "edit", label: "Edit", onSelect: () => openEditDialog() },
     { key: "docs", label: "Docs", href: "/docs" },
@@ -253,7 +256,7 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 />
 ```
 
-- **`ModernPopover`** — non-modal floating panel anchored to a `trigger`, ideal for filters, pickers, and notifications. An outside click whose propagation is stopped does not close an open popover; in a clickable row that has popovers, let the row handler ignore clicks from buttons (`(event.target as Element).closest("button")`) instead of calling `stopPropagation`.
+- **`ModernPopover`** — non-modal floating panel anchored to a `trigger`, ideal for filters, pickers, and notifications. An outside click whose propagation is stopped does not close an open popover; inside a clickable `ModernTable` row, the table already ignores clicks on interactive descendants and portals, so avoid calling `stopPropagation()`.
 
 ```tsx
 <ModernPopover trigger={<ModernButton>Filters</ModernButton>} width={300}>
@@ -314,7 +317,7 @@ Changes made inside the popup stay in a local draft until you click **Apply** (`
 
 ### `ModernTable`
 
-`stickyHeader` only sticks inside the table scroll frame when `maxHeight` is also set; without `maxHeight` the table expands with the page and `stickyHeader` has no effect.
+`stickyHeader` only sticks inside the table scroll frame when `maxHeight` is also set; without `maxHeight` the table expands with the page and `stickyHeader` has no effect. Clickable rows (`onRowClick`) ignore events from interactive descendants, React portals (menus, popovers, dialogs opened from a cell), repeated key presses, and clicks while text intersecting the row is selected. The built-in pager renders whenever `paginated` is true, `basePath` is provided, and `total` (defaulting to `data.length`) is above `0` — including during loading and empty pages.
 
 ### `ModernPagination` with Next.js (`scroll={false}` and `navigate`)
 
@@ -332,7 +335,10 @@ const NoScrollLink: ModernLinkComponent = (props) => <Link scroll={false} {...pr
 export function StudentsPager(props: { page: number; pageSize: number; total: number }) {
   const router = useRouter();
   return (
-    <ModernUIProvider LinkComponent={NoScrollLink} navigate={(href) => router.push(href)}>
+    <ModernUIProvider
+      LinkComponent={NoScrollLink}
+      navigate={(href) => router.push(href, { scroll: false })}
+    >
       <ModernPagination
         {...props}
         basePath="/teach/students"
