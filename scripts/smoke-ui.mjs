@@ -40,6 +40,7 @@ const COMPONENTS = [
   "ModernSnackbar",
   "ModernLoadingOverlay",
   "ModernDialog",
+  "ModernFormDrawer",
 ];
 
 function run(cmd, args, cwd) {

@@ -92,6 +92,9 @@
       ],
       "ModernDialog": [
         "./dist/components/ModernDialog/index.d.ts"
+      ],
+      "ModernFormDrawer": [
+        "./dist/components/ModernFormDrawer/index.d.ts"
       ]
     }
   },
@@ -384,6 +387,16 @@
       "require": {
         "types": "./dist/components/ModernDialog/index.d.cts",
         "default": "./dist/components/ModernDialog/index.cjs"
+      }
+    },
+    "./ModernFormDrawer": {
+      "import": {
+        "types": "./dist/components/ModernFormDrawer/index.d.ts",
+        "default": "./dist/components/ModernFormDrawer/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernFormDrawer/index.d.cts",
+        "default": "./dist/components/ModernFormDrawer/index.cjs"
       }
     },
     "./styles.css": {

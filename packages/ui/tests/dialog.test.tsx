@@ -4,6 +4,7 @@ import { StrictMode, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernDialog } from "../src/components/ModernDialog";
+import { ModernDrawerSection, ModernFormDrawer } from "../src/components/ModernFormDrawer";
 import { ModernMenu } from "../src/components/ModernMenu";
 import { ModernPopover } from "../src/components/ModernPopover";
 import { ModernSearchBar } from "../src/components/ModernSearchBar";
@@ -298,5 +299,30 @@ describe("ModernDialog", () => {
     });
     expect(onClose).toHaveBeenCalledTimes(0);
     expect(screen.getByRole("dialog", { name: "Host dialog" })).not.toBeNull();
+  });
+});
+
+describe("ModernFormDrawer", () => {
+  it("names the drawer and sections, and calls onClose from close button and Escape", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernFormDrawer open onClose={onClose} title="Course details">
+        <ModernDrawerSection title="Basic info">
+          <p>Fields</p>
+        </ModernDrawerSection>
+      </ModernFormDrawer>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "Course details" })).not.toBeNull();
+    expect(screen.getByRole("heading", { level: 3, name: "Basic info" })).not.toBeNull();
+    expect(screen.getByRole("region", { name: "Basic info" })).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Close" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(2);
   });
 });

@@ -78,3 +78,9 @@ export {
   type ModernLoadingOverlayProps,
 } from "./components/ModernLoadingOverlay";
 export { ModernDialog, type ModernDialogProps } from "./components/ModernDialog";
+export {
+  ModernDrawerSection,
+  ModernFormDrawer,
+  type ModernDrawerSectionProps,
+  type ModernFormDrawerProps,
+} from "./components/ModernFormDrawer";
