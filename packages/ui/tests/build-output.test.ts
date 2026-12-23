@@ -92,6 +92,8 @@ const MUST_BE_CLIENT = [
   "components/ModernSnackbar/index.cjs",
   "components/ModernLoadingOverlay/index.js",
   "components/ModernLoadingOverlay/index.cjs",
+  "components/ModernDialog/index.js",
+  "components/ModernDialog/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

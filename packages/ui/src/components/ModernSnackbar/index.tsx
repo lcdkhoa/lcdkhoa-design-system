@@ -65,6 +65,7 @@ function ActiveToast({
       open
       type={severity === "error" ? "foreground" : "background"}
       className={styles.toast}
+      style={{ pointerEvents: "auto" }}
       data-severity={severity}
       data-position={position}
       onOpenChange={(next) => {

@@ -77,3 +77,4 @@ export {
   ModernLoadingOverlay,
   type ModernLoadingOverlayProps,
 } from "./components/ModernLoadingOverlay";
+export { ModernDialog, type ModernDialogProps } from "./components/ModernDialog";
