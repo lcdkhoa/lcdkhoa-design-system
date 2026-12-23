@@ -7,6 +7,8 @@ const FORBIDDEN_SCRIPTS = ["preinstall", "install", "postinstall", "prepare"];
 const BASE_REQUIRED_FILES = ["README.md", "LICENSE", "CHANGELOG.md", "package.json"];
 const UI_EXTRA_REQUIRED_FILES = ["THIRD_PARTY_NOTICES.md"];
 
+const FORBIDDEN_BASENAME_PATTERNS = [/^\.env/, /^\.npmrc$/, /\.stories\./, /\.test\./, /\.spec\./];
+
 /**
  * Strip npm tarball `package/` prefix and normalize slashes.
  * @param {string} entry
@@ -47,6 +49,45 @@ function checkSinglePackage(label, rawFiles, manifest, requiredFiles) {
   const extras = files.filter((file) => !file.startsWith("dist/") && !allowedExact.has(file));
   if (extras.length > 0) {
     errors.push(`${label}: unexpected file(s): ${extras.join(", ")}.`);
+  }
+
+  const forbiddenInDist = files.filter((file) => {
+    if (!file.startsWith("dist/")) return false;
+    const base = path.posix.basename(file);
+    return FORBIDDEN_BASENAME_PATTERNS.some((pattern) => pattern.test(base));
+  });
+  if (forbiddenInDist.length > 0) {
+    errors.push(`${label}: forbidden file(s) inside dist/: ${forbiddenInDist.join(", ")}.`);
+  }
+
+  for (const field of ["main", "module", "types"]) {
+    const value = manifest[field];
+    if (typeof value === "string" && value) {
+      const normalized = normalizeEntry(value);
+      if (!normalized || !fileSet.has(normalized)) {
+        errors.push(`${label}: "${field}" points to missing file "${normalized ?? value}".`);
+      }
+    }
+  }
+
+  if (manifest.private === true) {
+    errors.push(`${label}: package must not have "private": true.`);
+  }
+
+  const pc = manifest.publishConfig;
+  const pcKeys = pc && typeof pc === "object" && !Array.isArray(pc) ? Object.keys(pc) : null;
+  if (
+    !pc ||
+    typeof pc !== "object" ||
+    Array.isArray(pc) ||
+    !pcKeys ||
+    pcKeys.length !== 2 ||
+    pc.access !== "public" ||
+    pc.provenance !== true
+  ) {
+    errors.push(
+      `${label}: "publishConfig" must be exactly { "access": "public", "provenance": true }.`,
+    );
   }
 
   const scripts = manifest.scripts;

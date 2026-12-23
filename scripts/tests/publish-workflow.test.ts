@@ -32,7 +32,6 @@ function findBash(): string | null {
     for (const line of whereGit.stdout.split(/\r?\n/)) {
       const gitPath = line.trim();
       if (!gitPath) continue;
-      // e.g. C:\Program Files\Git\cmd\git.exe -> C:\Program Files\Git\bin\bash.exe
       const gitRoot = path.resolve(path.dirname(gitPath), "..");
       candidates.unshift(path.join(gitRoot, "bin", "bash.exe"));
     }
@@ -116,16 +115,48 @@ function extractJobs(yml: string): Record<string, string> {
   return Object.fromEntries(Object.entries(jobs).map(([name, body]) => [name, body.join("\n")]));
 }
 
-function createTarball(workDir: string, tarballName: string, pkgName: string, version: string) {
-  const stagingName = `pkg-${pkgName.replace(/[^a-z0-9]/gi, "_")}`;
+function extractAllRunBlocks(yml: string): string[] {
+  const lines = yml.split(/\r?\n/);
+  const blocks: string[] = [];
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const inlineMatch = line.match(/^\s*run:\s*(.+)$/);
+    if (!inlineMatch) continue;
+    const value = inlineMatch[1].trim();
+    if (value !== "|" && value !== "|-") {
+      blocks.push(value);
+      continue;
+    }
+    const runIndent = line.match(/^(\s*)/)?.[1].length ?? 0;
+    const body: string[] = [];
+    for (let j = i + 1; j < lines.length; j++) {
+      const next = lines[j];
+      if (next.trim() === "") {
+        body.push("");
+        continue;
+      }
+      const indent = next.match(/^(\s*)/)?.[1].length ?? 0;
+      if (indent <= runIndent) break;
+      body.push(next);
+    }
+    blocks.push(body.join("\n"));
+  }
+
+  return blocks;
+}
+
+function createTarball(
+  workDir: string,
+  tarballName: string,
+  pkgJsonContent: string,
+  stagingTag: string,
+) {
+  const stagingName = `pkg-${stagingTag.replace(/[^a-z0-9]/gi, "_")}`;
   const staging = path.join(workDir, stagingName);
   const pkgDir = path.join(staging, "package");
   fs.mkdirSync(pkgDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(pkgDir, "package.json"),
-    JSON.stringify({ name: pkgName, version }, null, 2) + "\n",
-    "utf8",
-  );
+  fs.writeFileSync(path.join(pkgDir, "package.json"), pkgJsonContent, "utf8");
   const tarballsDir = path.join(workDir, "tarballs");
   fs.mkdirSync(tarballsDir, { recursive: true });
 
@@ -143,13 +174,22 @@ set -u
 LOG="$FAKE_NPM_LOG"
 SCENARIO="$FAKE_NPM_SCENARIO"
 
+if [ "\${1:-}" = "config" ] && [ "\${2:-}" = "get" ] && [ "\${3:-}" = "cache" ]; then
+  printf '%s\\n' "\${FAKE_NPM_CACHE:-}"
+  exit 0
+fi
+
 if [ "\${1:-}" = "view" ]; then
   spec="\${2:-}"
   printf 'VIEW %s\\n' "$spec" >> "$LOG"
   case "$SCENARIO" in
-    both_new|already_staged|dt_stage_fail)
+    both_new|already_staged|already_staged_ambiguous|dt_stage_fail|dt_stage_fail_no_log|dt_stage_403)
       printf 'npm error code E404\\nnpm error 404 Not Found - GET https://registry.npmjs.org/%s\\n' "$spec" >&2
       exit 1
+      ;;
+    both_published)
+      printf '0.1.0\\n'
+      exit 0
       ;;
     dt_published)
       if [[ "$spec" == @lcdkhoa/design-tokens@* ]]; then
@@ -167,6 +207,10 @@ if [ "\${1:-}" = "view" ]; then
       fi
       printf 'npm error code E404\\nnpm error 404 Not Found - GET https://registry.npmjs.org/%s\\n' "$spec" >&2
       exit 1
+      ;;
+    view_wrong_version)
+      printf '0.9.9\\n'
+      exit 0
       ;;
     network_error)
       printf 'npm error code ENETUNREACH\\nnpm error request to https://registry.npmjs.org/%s failed\\n' "$spec" >&2
@@ -199,9 +243,25 @@ if [ "\${1:-}" = "stage" ] && [ "\${2:-}" = "publish" ]; then
       printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-123)\\n'
       exit 0
       ;;
-    dt_stage_fail)
+    already_staged_ambiguous)
       if [[ "$tgz" == *design-tokens* ]]; then
-        printf 'npm error 500 Internal Server Error\\n' >&2
+        printf 'npm error Version 0.1.0 is already staged; cannot publish over previously published versions\\n' >&2
+        exit 1
+      fi
+      printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-123)\\n'
+      exit 0
+      ;;
+    dt_stage_403)
+      if [[ "$tgz" == *design-tokens* ]]; then
+        printf 'npm error 403 Forbidden - PUT https://registry.npmjs.org/@lcdkhoa%%2fdesign-tokens\\n' >&2
+        exit 1
+      fi
+      printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-403)\\n'
+      exit 0
+      ;;
+    dt_stage_fail|dt_stage_fail_no_log)
+      if [[ "$tgz" == *design-tokens* ]]; then
+        printf 'npm error code ENEEDAUTH\\n' >&2
         exit 1
       fi
       printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-456)\\n'
@@ -234,7 +294,14 @@ afterEach(() => {
   }
 });
 
-function runStageScript(scenario: string) {
+function runStageScript(
+  scenario: string,
+  options?: {
+    withOidcLog?: boolean;
+    extraTokensTarball?: boolean;
+    brokenTokensManifest?: boolean;
+  },
+) {
   if (!bashBin) {
     throw new Error("Git Bash not found");
   }
@@ -246,13 +313,52 @@ function runStageScript(scenario: string) {
   const fakeNpmPath = path.join(binDir, "npm");
   fs.writeFileSync(fakeNpmPath, FAKE_NPM_SCRIPT, { encoding: "utf8", mode: 0o755 });
 
+  const cacheDir = path.join(workDir, "npm-cache");
+  if (options?.withOidcLog) {
+    const logsDir = path.join(cacheDir, "_logs");
+    fs.mkdirSync(logsDir, { recursive: true });
+    const oldLog = path.join(logsDir, "2026-12-23T00_00_00_000Z-debug-0.log");
+    const newLog = path.join(logsDir, "2026-12-24T00_00_00_000Z-debug-0.log");
+    fs.writeFileSync(oldLog, "verbose oidc old stale message\n", "utf8");
+    fs.writeFileSync(
+      newLog,
+      [
+        "silly logfile start",
+        "verbose oidc Failed token exchange request with body message: Trusted publisher not configured eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxMjMifQ.sig npm_secretTokenValue",
+        "verbose stack unrelated line",
+      ].join("\n") + "\n",
+      "utf8",
+    );
+    const past = new Date("2026-12-23T00:00:00Z");
+    const now = new Date("2026-12-24T00:00:00Z");
+    fs.utimesSync(oldLog, past, past);
+    fs.utimesSync(newLog, now, now);
+  }
+
   const logFile = path.join(workDir, "npm.log");
   const summaryFile = path.join(workDir, "summary.md");
   fs.writeFileSync(logFile, "", "utf8");
   fs.writeFileSync(summaryFile, "", "utf8");
 
-  createTarball(workDir, "lcdkhoa-design-tokens-0.1.0.tgz", "@lcdkhoa/design-tokens", "0.1.0");
-  createTarball(workDir, "lcdkhoa-ui-0.1.0.tgz", "@lcdkhoa/ui", "0.1.0");
+  const tokensManifest = options?.brokenTokensManifest
+    ? "{not valid json"
+    : JSON.stringify({ name: "@lcdkhoa/design-tokens", version: "0.1.0" }, null, 2) + "\n";
+
+  createTarball(workDir, "lcdkhoa-design-tokens-0.1.0.tgz", tokensManifest, "tokens");
+  if (options?.extraTokensTarball) {
+    createTarball(
+      workDir,
+      "lcdkhoa-design-tokens-0.1.1.tgz",
+      JSON.stringify({ name: "@lcdkhoa/design-tokens", version: "0.1.1" }, null, 2) + "\n",
+      "tokens-extra",
+    );
+  }
+  createTarball(
+    workDir,
+    "lcdkhoa-ui-0.1.0.tgz",
+    JSON.stringify({ name: "@lcdkhoa/ui", version: "0.1.0" }, null, 2) + "\n",
+    "ui",
+  );
 
   const script = extractStageStepScript(publishYml);
   const pathSep = process.platform === "win32" ? ";" : ":";
@@ -266,6 +372,7 @@ function runStageScript(scenario: string) {
       [pathKey]: `${binDir}${pathSep}${process.env[pathKey] ?? ""}`,
       FAKE_NPM_LOG: logFile,
       FAKE_NPM_SCENARIO: scenario,
+      FAKE_NPM_CACHE: cacheDir,
       GITHUB_STEP_SUMMARY: summaryFile,
     },
   });
@@ -286,20 +393,41 @@ function runStageScript(scenario: string) {
 }
 
 describe("publish.yml structure", () => {
-  it("pins every uses: action to a 40-character commit SHA", () => {
+  it("pins every uses: and - uses: action to a 40-character commit SHA", () => {
     const usesLines = publishYml
       .split(/\r?\n/)
-      .filter((line) => /^\s*uses:\s*/.test(line))
+      .filter((line) => /^\s*(?:-\s*)?uses:\s*/.test(line))
       .map((line) => line.trim());
 
     expect(usesLines.length).toBeGreaterThan(0);
     for (const line of usesLines) {
-      expect(line).toMatch(/^uses:\s*[^@\s]+@[0-9a-f]{40}(\s+#.*)?$/);
+      expect(line).toMatch(/^(?:-\s*)?uses:\s*[^@\s]+@[0-9a-f]{40}(\s+#.*)?$/);
     }
   });
 
-  it("grants id-token: write only in job stage", () => {
+  it("triggers only on push.tags", () => {
+    const onSection = publishYml.match(/^on:\r?\n([\s\S]*?)^\S/m)?.[1] ?? "";
+    const topKeys = onSection
+      .split(/\r?\n/)
+      .filter((line) => /^ {2}[a-zA-Z0-9_-]+:/.test(line))
+      .map((line) => line.trim().replace(/:$/, ""));
+    expect(topKeys).toEqual(["push"]);
+    expect(onSection).toMatch(/^ {4}tags:/m);
+    expect(onSection).not.toMatch(/^ {4}branches:/m);
+  });
+
+  it("sets workflow permissions to exactly contents: read", () => {
+    const permSection = publishYml.match(/^permissions:\r?\n([\s\S]*?)^\S/m)?.[1] ?? "";
+    const entries = permSection
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter(Boolean);
+    expect(entries).toEqual(["contents: read"]);
+  });
+
+  it("grants id-token: write only in job stage and depends on build", () => {
     const jobs = extractJobs(publishYml);
+    expect(jobs.stage).toMatch(/needs:\s*build/);
     expect(jobs.stage).toMatch(/id-token:\s*write/);
 
     for (const [jobName, body] of Object.entries(jobs)) {
@@ -311,10 +439,35 @@ describe("publish.yml structure", () => {
     expect(beforeJobs).not.toMatch(/id-token:\s*write/);
   });
 
-  it("has no checkout and no npm ci in job stage", () => {
+  it("runs check-release before npm ci, check-tarballs before upload, and uses no continue-on-error", () => {
+    const jobs = extractJobs(publishYml);
+    expect(publishYml).not.toMatch(/continue-on-error/);
+
+    const checkReleaseIdx = jobs.build.indexOf("scripts/check-release.mjs");
+    const npmCiIdx = jobs.build.indexOf("npm ci");
+    expect(checkReleaseIdx).toBeGreaterThan(-1);
+    expect(npmCiIdx).toBeGreaterThan(checkReleaseIdx);
+
+    const checkTarballsIdx = jobs.build.indexOf("scripts/check-tarballs.mjs");
+    const uploadIdx = jobs.build.indexOf("actions/upload-artifact");
+    expect(checkTarballsIdx).toBeGreaterThan(-1);
+    expect(uploadIdx).toBeGreaterThan(checkTarballsIdx);
+  });
+
+  it("uses persist-credentials: false and never interpolates github.* inside run:", () => {
+    expect(publishYml).toMatch(/persist-credentials:\s*false/);
+    for (const block of extractAllRunBlocks(publishYml)) {
+      expect(block).not.toContain("${{ github.");
+    }
+  });
+
+  it("has no checkout, only npm@12.2.3 install, and removes placeholder auth token in job stage", () => {
     const jobs = extractJobs(publishYml);
     expect(jobs.stage).not.toMatch(/actions\/checkout/);
     expect(jobs.stage).not.toMatch(/\bnpm\s+ci\b/);
+    const installs = jobs.stage.match(/\bnpm\s+(?:install|i)\b[^\n]*/g) ?? [];
+    expect(installs).toEqual(["npm install -g npm@12.2.3 --ignore-scripts"]);
+    expect(jobs.stage).toContain("grep -v ':_authToken='");
   });
 });
 
@@ -335,6 +488,7 @@ describe.skipIf(Boolean(maybeSkipReason))(
       ]);
       expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (stage id: `stage-dt-001`)");
       expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-002`)");
+      expect(res.summary).toContain("Approve on npm with 2FA in order");
     });
 
     it("skips design-tokens when published and stages ui", () => {
@@ -345,6 +499,16 @@ describe.skipIf(Boolean(maybeSkipReason))(
       ]);
       expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (already published)");
       expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-002`)");
+      expect(res.summary).toContain("Approve on npm with 2FA in order");
+    });
+
+    it("omits the approve line when both packages are already published", () => {
+      const res = runStageScript("both_published");
+      expect(res.status, res.stderr).toBe(0);
+      expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([]);
+      expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (already published)");
+      expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (already published)");
+      expect(res.summary).not.toContain("Approve on npm");
     });
 
     it("treats design-tokens as published even when npm view prints a warning on stderr", () => {
@@ -357,34 +521,89 @@ describe.skipIf(Boolean(maybeSkipReason))(
       expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-002`)");
     });
 
-    it("skips design-tokens when staging reports it is already staged and still stages ui", () => {
+    it("reports an already staged version in its own waiting section and still stages ui", () => {
       const res = runStageScript("already_staged");
       expect(res.status, res.stderr).toBe(0);
       expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([
         "STAGE ./tarballs/lcdkhoa-design-tokens-0.1.0.tgz",
         "STAGE ./tarballs/lcdkhoa-ui-0.1.0.tgz",
       ]);
-      expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (already staged/exists)");
+      expect(res.summary).toContain("Already waiting on npm (not uploaded by this run)");
+      expect(res.summary).toContain("approve it only if you know");
+      expect(res.summary).toContain("reject it on npm and re-run the job");
       expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-123`)");
+      expect(res.summary).toContain("Approve on npm with 2FA in order");
     });
 
-    it("still tries ui and exits 1 when staging design-tokens fails with unknown text", () => {
-      const res = runStageScript("dt_stage_fail");
+    it("treats ambiguous staged+published error text as waiting", () => {
+      const res = runStageScript("already_staged_ambiguous");
+      expect(res.status, res.stderr).toBe(0);
+      expect(res.summary).toContain("Already waiting on npm (not uploaded by this run)");
+      expect(res.summary).not.toContain("@lcdkhoa/design-tokens@0.1.0 (already published)");
+    });
+
+    it("treats 403 from npm stage publish as a failure, not already staged", () => {
+      const res = runStageScript("dt_stage_403");
+      expect(res.status).toBe(1);
+      expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (stage failed)");
+      expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-403`)");
+    });
+
+    it("prints redacted oidc lines from the newest npm debug log when staging fails", () => {
+      const res = runStageScript("dt_stage_fail", { withOidcLog: true });
+      expect(res.status).toBe(1);
+      expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([
+        "STAGE ./tarballs/lcdkhoa-design-tokens-0.1.0.tgz",
+        "STAGE ./tarballs/lcdkhoa-ui-0.1.0.tgz",
+      ]);
+      expect(res.stderr).toContain("Trusted publisher not configured");
+      expect(res.stderr).not.toContain("old stale message");
+      expect(res.stderr).not.toContain("eyJhbGciOiJSUzI1NiJ9");
+      expect(res.stderr).not.toContain("npm_secretTokenValue");
+      expect(res.stderr).toContain("[REDACTED]");
+      expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (stage failed)");
+      expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-456`)");
+    });
+
+    it("does not fail when no npm debug log exists on stage failure", () => {
+      const res = runStageScript("dt_stage_fail_no_log", { withOidcLog: false });
       expect(res.status).toBe(1);
       expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([
         "STAGE ./tarballs/lcdkhoa-design-tokens-0.1.0.tgz",
         "STAGE ./tarballs/lcdkhoa-ui-0.1.0.tgz",
       ]);
       expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (stage failed)");
-      expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-456`)");
     });
 
-    it("stages nothing, writes summary, and exits 1 on network error from npm view", () => {
+    it("fails without staging when npm view exits 0 with another version", () => {
+      const res = runStageScript("view_wrong_version");
+      expect(res.status).toBe(1);
+      expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([]);
+      expect(res.stdout + res.stderr).toContain("0.9.9");
+      expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (registry check failed)");
+    });
+
+    it("fails and writes summary when two tarballs exist for one package", () => {
+      const res = runStageScript("both_new", { extraTokensTarball: true });
+      expect(res.status).toBe(1);
+      expect(res.logLines).toEqual([]);
+      expect(res.summary).toContain("expected exactly one tarball");
+    });
+
+    it("stages nothing, stops before asking ui, writes summary, and exits 1 on network error", () => {
       const res = runStageScript("network_error");
       expect(res.status).toBe(1);
       expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([]);
+      expect(res.logLines.some((l) => l.includes("@lcdkhoa/ui"))).toBe(false);
       expect(res.stderr).toContain("ENETUNREACH");
       expect(res.summary).toContain("@lcdkhoa/design-tokens@0.1.0 (registry check failed)");
+    });
+
+    it("writes a failure line to summary and exits 1 on a broken manifest", () => {
+      const res = runStageScript("both_new", { brokenTokensManifest: true });
+      expect(res.status).toBe(1);
+      expect(res.logLines).toEqual([]);
+      expect(res.summary).toContain("invalid manifest");
     });
   },
 );
