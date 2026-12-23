@@ -20,6 +20,8 @@ export interface PickerTriggerProps {
   isFilled?: boolean;
   open: boolean;
   required: boolean;
+  requiredId?: string;
+  requiredMessage?: string;
   disabled: boolean;
   size: "small" | "medium";
   fullWidth: boolean;
@@ -46,6 +48,8 @@ export function PickerTrigger({
   isFilled = hasValue,
   open,
   required,
+  requiredId,
+  requiredMessage,
   disabled,
   size,
   fullWidth,
@@ -79,6 +83,11 @@ export function PickerTrigger({
           {ariaLabel}
         </span>
       ) : null}
+      {required && requiredId && requiredMessage ? (
+        <span id={requiredId} className={srOnlyStyles.srOnly}>
+          {requiredMessage}
+        </span>
+      ) : null}
 
       <FieldShell
         id={fieldId}
@@ -103,7 +112,6 @@ export function PickerTrigger({
             aria-labelledby={ariaLabelledBy}
             aria-describedby={describedBy}
             aria-invalid={error ? true : undefined}
-            aria-required={required ? true : undefined}
             onBlur={onBlur}
           >
             <span

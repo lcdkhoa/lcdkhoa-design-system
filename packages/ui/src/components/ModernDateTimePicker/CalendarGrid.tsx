@@ -70,30 +70,32 @@ export function DayGrid({
     return out;
   }, [days]);
 
-  // Only match the roving tab stop inside this month's own cells (never dimmed overflow copies).
-  const activeKey = useMemo(() => {
+  // Prefer this month's own enabled cells; fall back to enabled dimmed overflow copies if none exist.
+  const activeKeyInfo = useMemo(() => {
     if (!isActiveGrid) return null;
     if (isSameMonth(focusedDate, month) && !isDayDisabled(focusedDate, minDateTime, maxDateTime)) {
-      return format(focusedDate, "yyyy-MM-dd");
+      return { key: format(focusedDate, "yyyy-MM-dd"), allowDim: false };
     }
-    const firstEnabled = days.find(
+    const firstOwn = days.find(
       (d) => isSameMonth(d, month) && !isDayDisabled(d, minDateTime, maxDateTime),
     );
-    return firstEnabled ? format(firstEnabled, "yyyy-MM-dd") : null;
+    if (firstOwn) return { key: format(firstOwn, "yyyy-MM-dd"), allowDim: false };
+    const firstAny = days.find((d) => !isDayDisabled(d, minDateTime, maxDateTime));
+    return firstAny ? { key: format(firstAny, "yyyy-MM-dd"), allowDim: true } : null;
   }, [isActiveGrid, focusedDate, month, days, minDateTime, maxDateTime]);
 
   useEffect(() => {
     if (!autoFocusCell || !isActiveGrid) return;
-    if (!activeKey) {
+    if (!activeKeyInfo) {
       onNoEnabledCell?.();
       return;
     }
-    const el = cellRefs.current.get(activeKey);
+    const el = cellRefs.current.get(activeKeyInfo.key);
     if (el) {
       el.focus();
       onAutoFocused?.();
     }
-  }, [autoFocusCell, isActiveGrid, activeKey, onAutoFocused, onNoEnabledCell]);
+  }, [autoFocusCell, isActiveGrid, activeKeyInfo, onAutoFocused, onNoEnabledCell]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, day: Date) => {
     const next = moveFocusedDay(day, event.key, event.shiftKey, minDateTime, maxDateTime);
@@ -123,7 +125,9 @@ export function DayGrid({
             const key = format(day, "yyyy-MM-dd");
             const s = dayState(day, month, mode, single, range);
             const dis = isDayDisabled(day, minDateTime, maxDateTime);
-            const isTabStop = !s.dim && activeKey === key;
+            const isTabStop = Boolean(
+              activeKeyInfo && activeKeyInfo.key === key && (activeKeyInfo.allowDim || !s.dim),
+            );
 
             const parts = [formatLocalized(day, "PPPP", locale)];
             if (s.today) parts.push(messages.todayState);
@@ -148,7 +152,7 @@ export function DayGrid({
               <button
                 key={key}
                 ref={(el) => {
-                  if (el && !s.dim) {
+                  if (el && (!s.dim || isTabStop)) {
                     cellRefs.current.set(key, el);
                   } else {
                     cellRefs.current.delete(key);

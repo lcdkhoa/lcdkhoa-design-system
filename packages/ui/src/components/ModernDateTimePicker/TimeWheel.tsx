@@ -4,6 +4,7 @@ import {
   useCallback,
   useEffect,
   useImperativeHandle,
+  useLayoutEffect,
   useRef,
   type KeyboardEvent,
   type Ref,
@@ -15,7 +16,7 @@ const VISIBLE = 5;
 const COPIES = 5;
 
 export interface TimeWheelHandle {
-  /** Consume and cancel any pending debounced scroll index so the parent commits once. */
+  /** Consume any pending scroll index so the parent commits once. */
   takePending: () => number | null;
   focus: () => void;
 }
@@ -31,7 +32,8 @@ export interface TimeWheelProps {
   ariaDecrease: string;
   pageStep?: number;
   cyclic?: boolean;
-  onScrollCommit?: () => void;
+  alignTick?: number;
+  onScrollActivity?: () => void;
   ref?: Ref<TimeWheelHandle>;
 }
 
@@ -52,26 +54,22 @@ export function TimeWheel({
   ariaDecrease,
   pageStep = 1,
   cyclic = false,
-  onScrollCommit,
+  alignTick = 0,
+  onScrollActivity,
   ref,
 }: TimeWheelProps) {
   const N = labels.length;
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const spinRef = useRef<HTMLDivElement | null>(null);
-  const commitTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pendingIndexRef = useRef<number | null>(null);
   const suppressScrollRef = useRef(false);
   const typeBufferRef = useRef("");
   const typeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indexRef = useRef(index);
-  const onIndexRef = useRef(onIndex);
-  const onScrollCommitRef = useRef(onScrollCommit);
 
   useEffect(() => {
     indexRef.current = index;
-    onIndexRef.current = onIndex;
-    onScrollCommitRef.current = onScrollCommit;
-  }, [index, onIndex, onScrollCommit]);
+  }, [index]);
 
   const clamp = useCallback((i: number) => Math.max(0, Math.min(N - 1, i)), [N]);
   const wrap = useCallback((i: number) => ((i % N) + N) % N, [N]);
@@ -107,22 +105,11 @@ export function TimeWheel({
   );
 
   const takePending = useCallback(() => {
-    if (commitTimerRef.current !== null) {
-      clearTimeout(commitTimerRef.current);
-      commitTimerRef.current = null;
-    }
     const logical = pendingIndexRef.current;
     pendingIndexRef.current = null;
     if (logical === null) return null;
-    const el = scrollRef.current;
-    if (el && cyclic) {
-      const target = topFor(logical);
-      if (Math.abs(el.scrollTop - target) > 0.5) {
-        setScrollProgrammatically(el, target);
-      }
-    }
     return logical !== indexRef.current ? logical : null;
-  }, [cyclic, topFor, setScrollProgrammatically]);
+  }, []);
 
   useImperativeHandle(
     ref,
@@ -133,7 +120,7 @@ export function TimeWheel({
     [takePending],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
     const target = topFor(index);
@@ -142,11 +129,10 @@ export function TimeWheel({
     } else {
       paint();
     }
-  }, [index, topFor, setScrollProgrammatically, paint]);
+  }, [index, alignTick, topFor, setScrollProgrammatically, paint]);
 
   useEffect(() => {
     return () => {
-      if (commitTimerRef.current !== null) clearTimeout(commitTimerRef.current);
       if (typeTimerRef.current !== null) clearTimeout(typeTimerRef.current);
     };
   }, []);
@@ -160,25 +146,7 @@ export function TimeWheel({
       ? wrap(Math.round(el.scrollTop / rowH) + pad)
       : clamp(Math.round(el.scrollTop / rowH));
     pendingIndexRef.current = logical;
-    if (commitTimerRef.current !== null) clearTimeout(commitTimerRef.current);
-    commitTimerRef.current = setTimeout(() => {
-      commitTimerRef.current = null;
-      if (onScrollCommitRef.current) {
-        onScrollCommitRef.current();
-      } else {
-        const next = takePending();
-        if (next !== null) onIndexRef.current(next);
-      }
-      // Always re-align scrollTop to the authoritative index (handles clamped/rejected values).
-      queueMicrotask(() => {
-        const currentEl = scrollRef.current;
-        if (!currentEl) return;
-        const target = topFor(indexRef.current);
-        if (Math.abs(currentEl.scrollTop - target) > 0.5) {
-          setScrollProgrammatically(currentEl, target);
-        }
-      });
-    }, 110);
+    onScrollActivity?.();
   };
 
   const step = (delta: number) => {

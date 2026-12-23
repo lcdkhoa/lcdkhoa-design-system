@@ -21,7 +21,8 @@ export interface TimeSectionProps {
   minWheelRef: RefObject<TimeWheelHandle | null>;
   ampmWheelRef: RefObject<TimeWheelHandle | null>;
   onChangeTime: (nextH24: number, nextMin: number) => void;
-  onScrollCommit?: () => void;
+  alignTick?: number;
+  onScrollActivity?: () => void;
 }
 
 export function TimeSection({
@@ -36,7 +37,8 @@ export function TimeSection({
   minWheelRef,
   ampmWheelRef,
   onChangeTime,
-  onScrollCommit,
+  alignTick,
+  onScrollActivity,
 }: TimeSectionProps) {
   const rowH = standalone ? 44 : 34;
   const wcol = standalone ? 60 : 48;
@@ -84,7 +86,8 @@ export function TimeSection({
           label={messages.hour}
           ariaIncrease={messages.increase.replace("{field}", messages.hour)}
           ariaDecrease={messages.decrease.replace("{field}", messages.hour)}
-          onScrollCommit={onScrollCommit}
+          alignTick={alignTick}
+          onScrollActivity={onScrollActivity}
           cyclic
         />
         <span className={styles.wheelColon} aria-hidden="true">
@@ -101,7 +104,8 @@ export function TimeSection({
           ariaIncrease={messages.increase.replace("{field}", messages.minute)}
           ariaDecrease={messages.decrease.replace("{field}", messages.minute)}
           pageStep={10}
-          onScrollCommit={onScrollCommit}
+          alignTick={alignTick}
+          onScrollActivity={onScrollActivity}
           cyclic
         />
         <span />
@@ -115,7 +119,8 @@ export function TimeSection({
           label={messages.ampm}
           ariaIncrease={messages.increase.replace("{field}", messages.ampm)}
           ariaDecrease={messages.decrease.replace("{field}", messages.ampm)}
-          onScrollCommit={onScrollCommit}
+          alignTick={alignTick}
+          onScrollActivity={onScrollActivity}
         />
       </div>
     </div>

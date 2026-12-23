@@ -19,13 +19,13 @@ import {
   isYearDisabled,
   MAX_YEAR,
   MIN_YEAR,
+  normalizeDate,
 } from "./calendar";
 import { resolveDateTimePickerMessages } from "./messages";
 import { PickerPopover } from "./PickerPopover";
 import { PickerTrigger } from "./PickerTrigger";
 import triggerStyles from "./PickerTrigger.module.css";
 import { PresetsRail } from "./PresetsRail";
-import type { TimeWheelHandle } from "./TimeWheel";
 import type {
   ModernDatePreset,
   ModernDateRange,
@@ -35,6 +35,7 @@ import type {
 } from "./types";
 import { usePickerPopup } from "./usePickerPopup";
 import { usePickerValue } from "./usePickerValue";
+import { useWheelFlush } from "./useWheelFlush";
 
 export type {
   ModernDatePreset,
@@ -83,6 +84,8 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     ...rest
   } = props;
 
+  const minLimit = normalizeDate(minDateTime);
+  const maxLimit = normalizeDate(maxDateTime);
   const { locale, messages: uiMessages, portalContainer } = useModernUI();
   const msg = useMemo(
     () => resolveDateTimePickerMessages(locale, uiMessages.dateTimePicker),
@@ -93,7 +96,9 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const labelId = hasContent(label) ? `${fieldId}-label` : undefined;
   const valueId = `${fieldId}-value`;
   const helperId = hasContent(helperText) ? `${fieldId}-helper-text` : undefined;
-  const describedBy = [ariaDescribedBy, helperId].filter(Boolean).join(" ") || undefined;
+  const requiredId = required ? `${fieldId}-required` : undefined;
+  const describedBy =
+    [ariaDescribedBy, helperId, requiredId].filter(Boolean).join(" ") || undefined;
   const isRange = mode === "range";
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
@@ -101,25 +106,11 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const yearInputRef = useRef<HTMLInputElement | null>(null);
   const prevArrowRef = useRef<HTMLButtonElement | null>(null);
   const nextArrowRef = useRef<HTMLButtonElement | null>(null);
-  const hourWheelRef = useRef<TimeWheelHandle | null>(null);
-  const minWheelRef = useRef<TimeWheelHandle | null>(null);
-  const ampmWheelRef = useRef<TimeWheelHandle | null>(null);
   const snapshotSingleRef = useRef<Date | null>(null);
   const openRef = useRef(false);
   const mergedRef = useMemo(() => mergeRefs(triggerRef, ref), [ref]);
 
   const [open, setOpen] = useState(false);
-
-  // Close immediately without calling onChange if disabled becomes true while open.
-  useEffect(() => {
-    if (disabled && open) {
-      hourWheelRef.current?.takePending();
-      minWheelRef.current?.takePending();
-      ampmWheelRef.current?.takePending();
-      openRef.current = false;
-      setOpen(false);
-    }
-  }, [disabled, open]);
   const { single, range, commitSingle, commitRange } = usePickerValue({
     isRange,
     value,
@@ -133,8 +124,8 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     open,
     single,
     range,
-    minDateTime,
-    maxDateTime,
+    minDateTime: minLimit,
+    maxDateTime: maxLimit,
     prevArrowRef,
     nextArrowRef,
     yearInputRef,
@@ -151,21 +142,29 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     base.setHours(nextH24, nextMin, 0, 0);
     commitSingle(
       mode === "time"
-        ? clampTimeOfDay(base, minDateTime, maxDateTime)
-        : clampDateTime(base, minDateTime, maxDateTime),
+        ? clampTimeOfDay(base, minLimit, maxLimit)
+        : clampDateTime(base, minLimit, maxLimit),
     );
   };
 
-  // Collect pending wheel indexes and commit ONCE so they never overwrite each other.
-  const flushWheels = () => {
-    const hIdx = hourWheelRef.current?.takePending() ?? null;
-    const mIdx = minWheelRef.current?.takePending() ?? null;
-    const apIdx = ampmWheelRef.current?.takePending() ?? null;
-    if (hIdx === null && mIdx === null && apIdx === null) return;
-    const nextPm = apIdx ?? pm;
-    const nextH12 = hIdx !== null ? hIdx + 1 : h12;
-    setTime((nextH12 % 12) + nextPm * 12, mIdx ?? minutes);
-  };
+  const {
+    hourWheelRef,
+    minWheelRef,
+    ampmWheelRef,
+    alignTick,
+    dropPending,
+    flushWheels,
+    scheduleWheelFlush,
+  } = useWheelFlush({ h12, minutes, pm, onCommit: setTime });
+
+  // Close immediately without calling onChange if disabled becomes true while open.
+  useEffect(() => {
+    if (disabled && open) {
+      dropPending();
+      openRef.current = false;
+      setOpen(false);
+    }
+  }, [disabled, open, dropPending]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && disabled) return;
@@ -184,9 +183,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const closePop = () => handleOpenChange(false);
 
   const handleCancelTime = () => {
-    hourWheelRef.current?.takePending();
-    minWheelRef.current?.takePending();
-    ampmWheelRef.current?.takePending();
+    dropPending();
     commitSingle(snapshotSingleRef.current);
     openRef.current = false;
     setOpen(false);
@@ -218,7 +215,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
       else base.setSeconds(0, 0);
     }
     base.setFullYear(day.getFullYear(), day.getMonth(), day.getDate());
-    commitSingle(mode === "datetime" ? clampDateTime(base, minDateTime, maxDateTime) : base);
+    commitSingle(mode === "datetime" ? clampDateTime(base, minLimit, maxLimit) : base);
   };
 
   const handleYearInput = (raw: string) => {
@@ -226,7 +223,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     popup.setYearDraft(digits);
     if (digits.length === 4) {
       const y = Number(digits);
-      if (y >= MIN_YEAR && y <= MAX_YEAR && !isYearDisabled(y, minDateTime, maxDateTime)) {
+      if (y >= MIN_YEAR && y <= MAX_YEAR && !isYearDisabled(y, minLimit, maxLimit)) {
         popup.setView(new Date(y, popup.view.getMonth(), 1));
         popup.setCalView("month");
         popup.setYearDraft("");
@@ -255,19 +252,19 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const ariaLabelId = ariaLabel ? `${fieldId}-aria-label` : undefined;
   const primaryLabelId = ariaLabelledBy ?? ariaLabelId ?? labelId;
   const triggerLabelledBy = primaryLabelId ? `${primaryLabelId} ${valueId}` : valueId;
-  const dialogLabelledBy = labelId ?? ariaLabelledBy ?? ariaLabelId ?? valueId;
+  const dialogLabelledBy = primaryLabelId ?? valueId;
 
   const presetsElement = showPresets ? (
     <PresetsRail
       mode={mode}
       messages={msg}
-      minDateTime={minDateTime}
-      maxDateTime={maxDateTime}
+      minDateTime={minLimit}
+      maxDateTime={maxLimit}
       rangePresets={activeRangePresets}
       customPresets={customPresets}
       defaultPresets={defaultPresets}
       onApplyDate={(d) => {
-        commitSingle(mode === "datetime" ? clampDateTime(d, minDateTime, maxDateTime) : d);
+        commitSingle(mode === "datetime" ? clampDateTime(d, minLimit, maxLimit) : d);
         popup.setView(startOfMonth(d));
         popup.setCalView("day");
         popup.setYearDraft("");
@@ -314,6 +311,8 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           isFilled={isFilled}
           open={open}
           required={required}
+          requiredId={requiredId}
+          requiredMessage={msg.required}
           disabled={disabled}
           size={size}
           fullWidth={fullWidth}
@@ -343,8 +342,8 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           displayText={displayText}
           single={single}
           range={range}
-          minDateTime={minDateTime}
-          maxDateTime={maxDateTime}
+          minDateTime={minLimit}
+          maxDateTime={maxLimit}
           h12={h12}
           h24={h24}
           minutes={minutes}
@@ -360,7 +359,8 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           minWheelRef={minWheelRef}
           ampmWheelRef={ampmWheelRef}
           onChangeTime={setTime}
-          onScrollCommit={flushWheels}
+          alignTick={alignTick}
+          onScrollActivity={scheduleWheelFlush}
           onPickDay={pickDay}
           onYearInput={handleYearInput}
           onClear={() => (isRange ? commitRange([null, null]) : commitSingle(null))}

@@ -848,4 +848,320 @@ describe("ModernDateTimePicker", () => {
     expect(result.getHours()).toBe(11);
     expect(result.getMinutes()).toBe(25);
   });
+
+  // Round 2 Item A tests
+  it("waits for both wheels scrolled 50ms apart and commits once at the end", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Shared timer"
+          value={new Date(2026, 5, 15, 14, 10)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Shared timer/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const minSpin = screen.getByRole("spinbutton", { name: "Minute" });
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => 44 * (24 + 3 - 2), // 04 PM = 16
+      set: () => {},
+    });
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => 44 * (120 + 25 - 2), // 25
+      set: () => {},
+    });
+
+    fireEvent.scroll(hourSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(50);
+    });
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(70); // t=120: past hour's 110ms, before min's 110ms
+    });
+    expect(onChange).not.toHaveBeenCalled();
+
+    await act(async () => {
+      vi.advanceTimersByTime(60); // t=180: timer fires once
+    });
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const d = onChange.mock.calls[0]![0] as Date;
+    expect(d.getHours()).toBe(16);
+    expect(d.getMinutes()).toBe(25);
+  });
+
+  it("snaps both wheels back to value when clamped to minDateTime", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Both clamped"
+          value={new Date(2026, 5, 15, 10, 0)}
+          minDateTime={new Date(2026, 5, 15, 10, 0)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Both clamped/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const minSpin = screen.getByRole("spinbutton", { name: "Minute" });
+
+    let hTop = 44 * (24 + 7 - 2); // 08 (-2h)
+    let mTop = 44 * (120 + 5 - 2); // 05 (+5m)
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => hTop,
+      set: (v: number) => {
+        hTop = v;
+      },
+    });
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => mTop,
+      set: (v: number) => {
+        mTop = v;
+      },
+    });
+
+    fireEvent.scroll(hourSpin);
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(hTop).toBe(44 * (24 + 9 - 2)); // 10
+    expect(mTop).toBe(44 * (120 + 0 - 2)); // 00
+  });
+
+  it("never sets scrollTop back to old row when accepted scroll commits", async () => {
+    const { rerender } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="No flash"
+          value={new Date(2026, 5, 15, 10, 0)}
+          onChange={(d) => {
+            rerender(
+              <ModernUIProvider locale="en">
+                <ModernDateTimePicker mode="time" label="No flash" value={d} onChange={() => {}} />
+              </ModernUIProvider>,
+            );
+          }}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /No flash/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const oldTop = 44 * (24 + 9 - 2); // 10
+    const newTop = 44 * (24 + 11 - 2); // 12
+    let hTop = newTop;
+    const writes: number[] = [];
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => hTop,
+      set: (v: number) => {
+        writes.push(v);
+        hTop = v;
+      },
+    });
+
+    fireEvent.scroll(hourSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(writes).not.toContain(oldTop);
+  });
+
+  it("does not call onChange after unmount while wheel settle timer is pending", async () => {
+    const onChange = vi.fn();
+    const { unmount } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Unmount wheel"
+          value={new Date(2026, 5, 15, 10, 0)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Unmount wheel/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => 44 * (24 + 11 - 2),
+      set: () => {},
+    });
+    fireEvent.scroll(hourSpin);
+    unmount();
+    await act(async () => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // Round 2 Item B test
+  it("omits aria-required on trigger button and describes required via sr-only text", () => {
+    const { unmount } = render(
+      <ModernUIProvider locale="vi">
+        <p id="ext-desc">Ghi chú ngoài</p>
+        <ModernDateTimePicker
+          mode="date"
+          label="Ngày hẹn"
+          required
+          helperText="Chọn ngày"
+          aria-describedby="ext-desc"
+        />
+      </ModernUIProvider>,
+    );
+    const btnVi = screen.getByRole("button", { name: /Ngày hẹn/i });
+    expect(btnVi.hasAttribute("aria-required")).toBe(false);
+    const idsVi = (btnVi.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    const textVi = idsVi.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    expect(textVi).toContain("Bắt buộc");
+    expect(textVi).toContain("Ghi chú ngoài");
+    expect(textVi).toContain("Chọn ngày");
+    unmount();
+
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="date" label="Due" required />
+      </ModernUIProvider>,
+    );
+    const btnEn = screen.getByRole("button", { name: /Due/i });
+    expect(btnEn.hasAttribute("aria-required")).toBe(false);
+    const idsEn = (btnEn.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    const textEn = idsEn.map((id) => document.getElementById(id)?.textContent ?? "").join(" ");
+    expect(textEn).toContain("Required");
+  });
+
+  // Round 2 Item C tests
+  it("keeps one tab stop in dual-month range when only the right month has enabled days", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="range"
+          label="Khoảng min"
+          value={[new Date(2027, 1, 10), new Date(2027, 1, 15)]}
+          minDateTime={new Date(2027, 2, 5)}
+        />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Khoảng min/i }));
+    await user.click(screen.getByRole("button", { name: "Tháng trước" })); // Feb | Mar 2027
+    await waitFor(() => {
+      const stops = Array.from(document.querySelectorAll('[role="gridcell"][tabindex="0"]'));
+      expect(stops).toHaveLength(1);
+      expect((stops[0] as HTMLButtonElement).disabled).toBe(false);
+    });
+  });
+
+  it("falls back tab stop to dimmed enabled day when month has only dimmed enabled days", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Ngày max"
+          value={new Date(2010, 11, 28)}
+          maxDateTime={new Date(2010, 11, 31)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Ngày max/i }));
+    await user.click(screen.getByRole("button", { name: "Tháng tiếp theo" })); // Jan 2011
+    await waitFor(() => {
+      const stops = Array.from(document.querySelectorAll('[role="gridcell"][tabindex="0"]'));
+      expect(stops).toHaveLength(1);
+      expect((stops[0] as HTMLButtonElement).disabled).toBe(false);
+      expect(stops[0]!.getAttribute("data-day")).toBe("2010-12-27");
+    });
+  });
+
+  // Round 2 Item D test
+  it("ignores Invalid Date limits when stepping year in month view", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Ngày invalid limit"
+          value={new Date(2026, 5, 15)}
+          minDateTime={new Date(NaN)}
+          maxDateTime={new Date(NaN)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    await user.click(screen.getByRole("button", { name: /Ngày invalid limit/i }));
+    await user.click(await screen.findByRole("button", { name: "Tháng 6" }));
+    await user.click(screen.getByRole("button", { name: "Năm sau" }));
+    expect(screen.getByRole("grid", { name: "2027" })).toBeTruthy();
+  });
+
+  // Round 2 Item E test
+  it("uses identical name priority (aria-labelledby > aria-label > label) for trigger and dialog", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const { unmount } = render(
+      <ModernUIProvider locale="vi">
+        <span id="ext-lbl">Ngoài</span>
+        <ModernDateTimePicker
+          mode="date"
+          label="Nhãn"
+          aria-label="Aria"
+          aria-labelledby="ext-lbl"
+          value={new Date(2026, 5, 15)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    const trigger1 = screen.getByRole("button", { name: /Ngoài.*15\/06\/2026/i });
+    await user.click(trigger1);
+    const dialog1 = await screen.findByRole("dialog");
+    expect(dialog1.getAttribute("aria-labelledby")).toBe("ext-lbl");
+    unmount();
+
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Nhãn"
+          aria-label="Aria"
+          value={new Date(2026, 5, 15)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    const trigger2 = screen.getByRole("button", { name: /Aria.*15\/06\/2026/i });
+    await user.click(trigger2);
+    const dialog2 = await screen.findByRole("dialog");
+    const dlgLabelId = dialog2.getAttribute("aria-labelledby");
+    expect(dlgLabelId ? document.getElementById(dlgLabelId)?.textContent : null).toBe("Aria");
+  });
 });

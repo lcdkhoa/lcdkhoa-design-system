@@ -40,6 +40,7 @@ export interface ModernDateTimePickerMessages {
   rangeStart: string;
   rangeEnd: string;
   inRange: string;
+  required: string;
 }
 
 export const DEFAULT_DATETIME_PICKER_MESSAGES: Record<ModernLocale, ModernDateTimePickerMessages> =
@@ -84,6 +85,7 @@ export const DEFAULT_DATETIME_PICKER_MESSAGES: Record<ModernLocale, ModernDateTi
       rangeStart: "bắt đầu khoảng",
       rangeEnd: "kết thúc khoảng",
       inRange: "trong khoảng",
+      required: "Bắt buộc",
     },
     en: {
       selectTime: "Select time",
@@ -125,6 +127,7 @@ export const DEFAULT_DATETIME_PICKER_MESSAGES: Record<ModernLocale, ModernDateTi
       rangeStart: "range start",
       rangeEnd: "range end",
       inRange: "in range",
+      required: "Required",
     },
   };
 

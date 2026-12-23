@@ -44,7 +44,8 @@ export interface PickerPopoverProps {
   minWheelRef: RefObject<TimeWheelHandle | null>;
   ampmWheelRef: RefObject<TimeWheelHandle | null>;
   onChangeTime: (nextH24: number, nextMin: number) => void;
-  onScrollCommit?: () => void;
+  alignTick?: number;
+  onScrollActivity?: () => void;
   onPickDay: (day: Date) => void;
   onYearInput: (raw: string) => void;
   onClear: () => void;
@@ -80,7 +81,8 @@ export function PickerPopover({
   minWheelRef,
   ampmWheelRef,
   onChangeTime,
-  onScrollCommit,
+  alignTick,
+  onScrollActivity,
   onPickDay,
   onYearInput,
   onClear,
@@ -128,7 +130,8 @@ export function PickerPopover({
               minWheelRef={minWheelRef}
               ampmWheelRef={ampmWheelRef}
               onChangeTime={onChangeTime}
-              onScrollCommit={onScrollCommit}
+              alignTick={alignTick}
+              onScrollActivity={onScrollActivity}
             />
           ) : (
             <CalendarPanel
@@ -162,7 +165,8 @@ export function PickerPopover({
               minWheelRef={minWheelRef}
               ampmWheelRef={ampmWheelRef}
               onChangeTime={onChangeTime}
-              onScrollCommit={onScrollCommit}
+              alignTick={alignTick}
+              onScrollActivity={onScrollActivity}
             />
           ) : null}
           {popup.isNarrow ? presetsElement : null}
