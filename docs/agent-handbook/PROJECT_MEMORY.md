@@ -18,7 +18,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã vào `main` (PR #6, D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã vào `main` (PR #8, D-26). Bộ component đã đủ theo spec.
-- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã xong trên nhánh `feat/step-5a-tests`, chờ review và merge; 5b (phát hành) chưa bắt đầu.
+- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã xong và qua review trên nhánh `feat/step-5a-tests`, chờ owner merge (D-28); 5b (phát hành) chưa bắt đầu.
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner (owner đăng nhập được ngày 2026-12-23); chưa có gói nào.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
