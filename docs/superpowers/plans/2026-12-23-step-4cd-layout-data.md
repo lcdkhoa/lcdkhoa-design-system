@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** chờ owner duyệt.
+**Trạng thái:** owner đã duyệt ngày 2026-12-23 (D-24).
 
 **Goal:** `@lcdkhoa/ui` có đủ 15 component còn lại của spec mục 5.1, để bộ component hoàn chỉnh trước khi bổ sung test và phát hành `0.1.0`.
 
@@ -25,9 +25,9 @@
 
 AppPage 54, MarginRow 41, Panel 38, Filter 12, Table 11, PageContainer 11, Pagination 10, Tabs 10, GroupCard 10, PageHeader 7, StubCard 7, LazyBoundary 7, Breadcrumb 4, StatStrip 2, Text 1. MG chưa có component riêng nào tương ứng; nó dùng thẳng MUI: Typography 185, Skeleton 6, Table, Tabs và Breadcrumbs mỗi thứ 1.
 
-## Owner cần quyết
+## Owner đã quyết
 
-Duyệt plan là đồng ý cả bảy điểm.
+Owner đồng ý cả bảy điểm (D-24).
 
 1. **`ModernSkeleton` (mới).** Table lúc tải cần nó, nó thay `LazyPlaceholder` của LH và 6 chỗ `Skeleton` của MG.
 2. **`ModernButton` thêm `collapseLabel`:** dưới 600px chỉ hiện `startIcon`, chữ vẫn đọc được bằng trình đọc màn hình. Thay class `lh-admin-btn-label` mà AppPage của LH đang soi vào MUI (3 nút).
