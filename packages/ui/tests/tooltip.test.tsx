@@ -202,6 +202,36 @@ describe("ModernHelpTooltip", () => {
     expect(screen.queryByRole("tooltip")).toBeNull();
   });
 
+  it("returns focus to trigger without reopening when Escape is pressed inside tooltip content", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernHelpTooltip
+          ariaLabel="Escape link help"
+          title={
+            <span>
+              Read <a href="#guide">guide</a> first.
+            </span>
+          }
+        />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Escape link help" });
+    await user.tab();
+    expect(document.activeElement).toBe(trigger);
+    expect(await screen.findByRole("tooltip")).toBeTruthy();
+
+    await user.tab();
+    expect(document.activeElement?.tagName).toBe("A");
+
+    await user.keyboard("{Escape}");
+    expect(document.activeElement).toBe(trigger);
+    await waitFor(() => {
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
+  });
+
   it("portals tooltip inside a modal <dialog> when portalContainer uses a state callback ref", async () => {
     function DialogPortalExample() {
       const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
@@ -321,5 +351,32 @@ describe("Copy and Share tooltips", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it("ModernShareButton closes tooltip after navigator.share resolves", async () => {
+    const user = userEvent.setup();
+    const share = vi.fn().mockResolvedValue(undefined);
+    const onShared = vi.fn();
+    Object.defineProperty(navigator, "share", {
+      value: share,
+      configurable: true,
+    });
+
+    render(
+      <ModernUIProvider locale="en">
+        <ModernShareButton title="Lesson" url="https://example.com/lesson" onShared={onShared} />
+      </ModernUIProvider>,
+    );
+
+    const btn = screen.getByRole("button", { name: "Share" });
+    await user.hover(btn);
+    expect((await screen.findByRole("tooltip")).textContent).toContain("Share");
+
+    await user.click(btn);
+    expect(share).toHaveBeenCalledWith({ title: "Lesson", url: "https://example.com/lesson" });
+    await waitFor(() => {
+      expect(onShared).toHaveBeenCalledWith("share");
+      expect(screen.queryByRole("tooltip")).toBeNull();
+    });
   });
 });

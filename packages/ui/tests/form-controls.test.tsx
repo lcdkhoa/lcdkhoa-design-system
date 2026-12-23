@@ -1,6 +1,7 @@
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernCheckbox } from "../src/components/ModernCheckbox";
 import { ModernField } from "../src/components/ModernField";
@@ -410,6 +411,25 @@ describe("ModernTextField", () => {
     expect(
       unitEl.compareDocumentPosition(toggleBtn) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
+  });
+
+  it("does not focus input when clicking inside a portaled adornment", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernTextField
+          label="With portal"
+          endAdornment={createPortal(
+            <div data-testid="portal-body">Popup text</div>,
+            document.body,
+          )}
+        />
+      </ModernUIProvider>,
+    );
+
+    const input = screen.getByLabelText("With portal");
+    await user.click(screen.getByTestId("portal-body"));
+    expect(document.activeElement).not.toBe(input);
   });
 });
 

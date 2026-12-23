@@ -240,7 +240,16 @@ export function Tooltip({
             sideOffset={6}
             collisionPadding={8}
             className={styles.content}
-            onEscapeKeyDown={closeTooltip}
+            onEscapeKeyDown={() => {
+              const focusInsideContent =
+                contentRef.current?.contains(document.activeElement) ?? false;
+              closeTooltip();
+              if (focusInsideContent) {
+                suppressFocusOpenRef.current = true;
+                triggerRef.current?.focus();
+                suppressFocusOpenRef.current = false;
+              }
+            }}
             onKeyDown={(event) => {
               if (event.key !== "Tab") return;
               const focusables = getVisibleFocusables(contentRef.current);
