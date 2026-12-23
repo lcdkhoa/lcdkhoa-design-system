@@ -256,17 +256,10 @@ jobs:
               continue
             fi
 
-            if printf '%s' "$stage_out" | grep -qiE 'already staged|already exists'; then
+            if printf '%s' "$stage_out" | grep -qiE 'already staged|already exists|previously published versions|cannot publish over'; then
               echo "WAITING: ${spec} is already waiting in the staging area (not uploaded by this run):"
               printf '%s\n' "$stage_out"
               waiting_lines="${waiting_lines}- ${spec} — approve it only if you know that it came from this workflow and this commit; otherwise reject it on npm and re-run the job."$'\n'
-              continue
-            fi
-
-            if printf '%s' "$stage_out" | grep -qiE 'previously published versions|cannot publish over'; then
-              echo "SKIP: ${spec} is already published:"
-              printf '%s\n' "$stage_out"
-              skipped_lines="${skipped_lines}- ${spec} (already published)"$'\n'
               continue
             fi
 

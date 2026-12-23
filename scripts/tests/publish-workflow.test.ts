@@ -183,7 +183,7 @@ if [ "\${1:-}" = "view" ]; then
   spec="\${2:-}"
   printf 'VIEW %s\\n' "$spec" >> "$LOG"
   case "$SCENARIO" in
-    both_new|already_staged|already_staged_ambiguous|dt_stage_fail|dt_stage_fail_no_log|dt_stage_403)
+    both_new|already_staged|already_staged_ambiguous|dt_stage_cannot_publish_over|dt_stage_fail|dt_stage_fail_no_log|dt_stage_403)
       printf 'npm error code E404\\nnpm error 404 Not Found - GET https://registry.npmjs.org/%s\\n' "$spec" >&2
       exit 1
       ;;
@@ -246,6 +246,14 @@ if [ "\${1:-}" = "stage" ] && [ "\${2:-}" = "publish" ]; then
     already_staged_ambiguous)
       if [[ "$tgz" == *design-tokens* ]]; then
         printf 'npm error Version 0.1.0 is already staged; cannot publish over previously published versions\\n' >&2
+        exit 1
+      fi
+      printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-123)\\n'
+      exit 0
+      ;;
+    dt_stage_cannot_publish_over)
+      if [[ "$tgz" == *design-tokens* ]]; then
+        printf 'npm error 403 403 Forbidden - You cannot publish over the previously published versions: 0.1.0.\\n' >&2
         exit 1
       fi
       printf '+ @lcdkhoa/ui@0.1.0 (staged with id stage-ui-123)\\n'
@@ -540,6 +548,20 @@ describe.skipIf(Boolean(maybeSkipReason))(
       expect(res.status, res.stderr).toBe(0);
       expect(res.summary).toContain("Already waiting on npm (not uploaded by this run)");
       expect(res.summary).not.toContain("@lcdkhoa/design-tokens@0.1.0 (already published)");
+    });
+
+    it("treats 'cannot publish over previously published versions' after E404 as waiting", () => {
+      const res = runStageScript("dt_stage_cannot_publish_over");
+      expect(res.status, res.stderr).toBe(0);
+      expect(res.logLines.filter((l) => l.startsWith("STAGE "))).toEqual([
+        "STAGE ./tarballs/lcdkhoa-design-tokens-0.1.0.tgz",
+        "STAGE ./tarballs/lcdkhoa-ui-0.1.0.tgz",
+      ]);
+      expect(res.summary).toContain("Already waiting on npm (not uploaded by this run)");
+      expect(res.summary).toContain("approve it only if you know");
+      expect(res.summary).toContain("reject it on npm and re-run the job");
+      expect(res.summary).not.toContain("@lcdkhoa/design-tokens@0.1.0 (already published)");
+      expect(res.summary).toContain("@lcdkhoa/ui@0.1.0 (stage id: `stage-ui-123`)");
     });
 
     it("treats 403 from npm stage publish as a failure, not already staged", () => {
