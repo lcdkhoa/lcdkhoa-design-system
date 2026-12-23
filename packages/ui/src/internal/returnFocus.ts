@@ -60,6 +60,10 @@ export function registerReturnChain(layer: Element, chain: HTMLElement[]): void 
   layerChains.set(layer, dedupe(chain));
 }
 
+export function getReturnChain(layer: Element): HTMLElement[] {
+  return layerChains.get(layer) ?? [];
+}
+
 export function appendReturnChain(layer: Element, chain: HTMLElement[]): void {
   const existing = layerChains.get(layer) ?? [];
   layerChains.set(layer, dedupe([...existing, ...chain]));

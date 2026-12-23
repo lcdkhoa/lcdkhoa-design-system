@@ -539,6 +539,70 @@ describe("ModernDialog", () => {
     fireEvent.pointerDown(overlay as Element, { button: 1 });
     expect(onClose).toHaveBeenCalledTimes(0);
   });
+
+  it("moves focus from the start sentinel to the first control after the frame, and to the last control otherwise", () => {
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Sentinel direction">
+        <ModernButton>First</ModernButton>
+        <ModernButton>Last</ModernButton>
+      </ModernDialog>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Sentinel direction" });
+    const startSentinel = dialog.querySelector("[data-lcd-focus-sentinel]") as HTMLElement;
+    const first = screen.getByRole("button", { name: "First" });
+    const last = screen.getByRole("button", { name: "Last" });
+
+    fireEvent.focus(startSentinel, { relatedTarget: dialog });
+    expect(document.activeElement).toBe(first);
+
+    fireEvent.focus(startSentinel, { relatedTarget: first });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("restores focus through an appended return chain when A closes while B (opened blurred) has focus", async () => {
+    function TwoDialogs({ openA, openB }: { openA: boolean; openB: boolean }) {
+      return (
+        <ModernUIProvider locale="en">
+          <ModernButton>Page opener</ModernButton>
+          <ModernDialog open={openA} onClose={() => {}} title="Dialog A">
+            <p>A</p>
+          </ModernDialog>
+          <ModernDialog open={openB} onClose={() => {}} title="Dialog B">
+            <p>B</p>
+          </ModernDialog>
+        </ModernUIProvider>
+      );
+    }
+
+    const { rerender } = render(<TwoDialogs openA={false} openB={false} />);
+    const opener = screen.getByRole("button", { name: "Page opener" });
+    opener.focus();
+
+    rerender(<TwoDialogs openA openB={false} />);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "Dialog A" }));
+    });
+
+    // Blur focus before opening B so B captures an empty chain of its own.
+    (document.activeElement as HTMLElement | null)?.blur();
+    rerender(<TwoDialogs openA openB />);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole("dialog", { name: "Dialog B" }));
+    });
+
+    // Closing A while B holds focus appends A's chain onto B.
+    rerender(<TwoDialogs openA={false} openB />);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Dialog A" })).toBeNull();
+    });
+
+    // Closing B restores focus to the original page opener from A's appended chain.
+    rerender(<TwoDialogs openA={false} openB={false} />);
+    await waitFor(() => {
+      expect(document.activeElement).toBe(opener);
+    });
+  });
 });
 
 describe("ModernFormDrawer", () => {

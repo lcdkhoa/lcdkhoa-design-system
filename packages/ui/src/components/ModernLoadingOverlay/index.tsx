@@ -7,6 +7,7 @@ import { overlayEventBlockers } from "../../internal/overlayEvents";
 import {
   appendReturnChain,
   captureReturnChain,
+  getReturnChain,
   MODAL_LAYER_SELECTOR,
   registerReturnChain,
   restoreFocus,
@@ -65,7 +66,8 @@ function LoadingOverlayLayer({ label }: { label: string }) {
       // disabled while loading is re-enabled before we focus it.
       queueMicrotask(() => {
         if (openLayers !== 0) return;
-        const chain = sharedChain;
+        const layerChain = getReturnChain(layer);
+        const chain = Array.from(new Set([...sharedChain, ...layerChain]));
         sharedChain = [];
         const active = document.activeElement;
         if (active === null || active === document.body || layer.contains(active)) {

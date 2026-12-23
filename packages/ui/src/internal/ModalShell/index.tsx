@@ -15,6 +15,7 @@ import { overlayEventBlockers } from "../overlayEvents";
 import {
   appendReturnChain,
   captureReturnChain,
+  getReturnChain,
   MODAL_LAYER_SELECTOR,
   registerReturnChain,
   restoreFocus,
@@ -239,14 +240,17 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             event.preventDefault();
             // React StrictMode runs unmount/cleanup while the dialog stays mounted and connected.
             if (event.target instanceof Node && event.target.isConnected) return;
+            const closingLayer =
+              event.target instanceof Element ? event.target : contentRef.current;
+            const chain = closingLayer ? getReturnChain(closingLayer) : returnChain;
             const active = document.activeElement;
             if (active === null || active === document.body) {
-              restoreFocus(returnChain);
+              restoreFocus(chain);
               return;
             }
             const otherLayer = active.closest(MODAL_LAYER_SELECTOR);
-            if (otherLayer && otherLayer !== contentRef.current) {
-              appendReturnChain(otherLayer, returnChain);
+            if (otherLayer && otherLayer !== closingLayer) {
+              appendReturnChain(otherLayer, chain);
             }
           }}
         >
@@ -254,7 +258,13 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             tabIndex={0}
             data-lcd-focus-sentinel=""
             className={srOnlyStyles.srOnly}
-            onFocus={focusLastTabStop}
+            onFocus={(event) => {
+              if (event.relatedTarget === contentRef.current) {
+                focusFirstTabStop();
+              } else {
+                focusLastTabStop();
+              }
+            }}
           />
           <NestedModalContext.Provider value={true}>{children}</NestedModalContext.Provider>
           <span
