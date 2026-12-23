@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { skinCss } from "../src/css-file";
+import { allSkinsCss, skinCss } from "../src/css-file";
 import { skinCssVars } from "../src/css-vars";
 import { getSkin, SKIN_IDS } from "../src/skins/index";
 
@@ -19,6 +19,18 @@ describe("skinCss", () => {
     expect(skinCss(getSkin("ink-mist"))).toContain(
       '[data-lh-skin="ink-mist"][data-lh-scheme="dark"]',
     );
+  });
+});
+
+describe("allSkinsCss", () => {
+  it("emits font fallbacks, frame rules, and every skin block", () => {
+    const skins = SKIN_IDS.map((id) => getSkin(id));
+    const css = allSkinsCss(skins);
+    for (const id of SKIN_IDS) {
+      expect(css).toContain(`[data-lh-skin="${id}"]`);
+    }
+    expect(css).toContain(":where(:root)");
+    expect(css).toContain('[data-lh-skin="ink-mist"][data-lh-scheme="dark"]');
   });
 });
 

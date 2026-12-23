@@ -17,6 +17,7 @@ import {
   normalizeDate,
   normalizeRange,
 } from "../src/components/ModernDateTimePicker/calendar";
+import { pickActiveGrid } from "../src/components/ModernDateTimePicker/navigation";
 
 describe("calendar pure helpers", () => {
   it("normalizes invalid dates to null without throwing", () => {
@@ -124,5 +125,57 @@ describe("calendar pure helpers", () => {
     expect(moveFocusedYear(2026, "ArrowDown")).toBe(2030);
     expect(moveFocusedYear(2026, "Home")).toBe(2020);
     expect(moveFocusedYear(2026, "End")).toBe(2039);
+    expect(moveFocusedYear(2026, "ArrowLeft")).toBe(2025);
+    expect(moveFocusedYear(2026, "ArrowUp")).toBe(2022);
+    expect(moveFocusedYear(2026, "Enter")).toBeNull();
+    expect(moveFocusedYear(2026, "ArrowLeft", new Date(2026, 0, 1), undefined)).toBeNull();
+
+    expect(moveFocusedMonth(2026, 5, "ArrowLeft")).toEqual({ year: 2026, month: 4 });
+    expect(moveFocusedMonth(2026, 5, "ArrowUp")).toEqual({ year: 2026, month: 2 });
+    expect(moveFocusedMonth(2026, 5, "Home")).toEqual({ year: 2026, month: 0 });
+    expect(moveFocusedMonth(2026, 5, "End")).toEqual({ year: 2026, month: 11 });
+    expect(moveFocusedMonth(2026, 5, "Enter")).toBeNull();
+    expect(moveFocusedMonth(2026, 5, "ArrowLeft", new Date(2026, 5, 1), undefined)).toBeNull();
+
+    expect(moveFocusedDay(base, "PageUp", false)?.getMonth()).toBe(4);
+    expect(moveFocusedDay(base, "PageDown", true)?.getFullYear()).toBe(2027);
+    expect(moveFocusedDay(base, "Escape", false)).toBeNull();
+
+    expect(pickActiveGrid(new Date(2026, 5, 1), new Date(2026, 6, 1), new Date(2026, 5, 10))).toBe(
+      "left",
+    );
+    expect(pickActiveGrid(new Date(2026, 5, 1), new Date(2026, 6, 1), new Date(2026, 6, 10))).toBe(
+      "right",
+    );
+    // When left month has no enabled days of its own, fall back to right month.
+    expect(
+      pickActiveGrid(
+        new Date(2026, 5, 1),
+        new Date(2026, 6, 1),
+        new Date(2026, 4, 1),
+        new Date(2026, 6, 10),
+        new Date(2026, 6, 20),
+      ),
+    ).toBe("right");
+    // Right grid owns enabled days July 1-2, so rule 3 chooses right.
+    expect(
+      pickActiveGrid(
+        new Date(2026, 5, 1),
+        new Date(2026, 6, 1),
+        new Date(2026, 8, 1),
+        new Date(2026, 6, 1),
+        new Date(2026, 6, 2),
+      ),
+    ).toBe("right");
+    // No enabled day in either grid falls back to left.
+    expect(
+      pickActiveGrid(
+        new Date(2026, 5, 1),
+        new Date(2026, 6, 1),
+        new Date(2026, 0, 1),
+        new Date(2027, 0, 1),
+        new Date(2027, 0, 5),
+      ),
+    ).toBe("left");
   });
 });
