@@ -57,6 +57,7 @@ Nhóm dữ liệu và bố cục của spec mục 10 (Table, Tabs, Filter, AppPa
 - [ ] Gói token phát thêm, ở mọi skin và cả hai chế độ: `--lh-elevation-6` (lớp chờ), `--lh-elevation-16` (drawer), cùng công thức `buildElevation`; `--lh-shadow-dialog` = `0 12px 40px` màu primary 18%; `--lh-shadow-toast` = `0 10px 32px rgba(0,0,0,0.28)`; `--lh-z-drawer: 1200`, `--lh-z-overlay: 1301`, `--lh-z-toast: 1400`. Nền mờ dùng `--lh-scrim` đã có, không thêm biến mới.
 - [ ] Test chốt: ở `nha-nho` sáng, từng giá trị bằng đúng số trong baseline. `littlehouse-css-vars.json` không đổi.
 - [ ] `ModernMessages` thêm `locked`: Đã khoá / Locked.
+- [ ] `ModernMessages` thêm `notifications`: Thông báo / Notifications. Radix cần tên cho vùng toast; thêm khi làm Task 4, chủ repo chưa xác nhận.
 - [ ] Commit `feat(tokens): overlay variables`.
 
 ### Task 2: `ModernMenu`, `ModernImportButton`
@@ -161,7 +162,7 @@ interface ModernLoadingOverlayProps {
 }
 ```
 
-- [ ] Toast: nền `fill` và chữ `on` của tông, bo `--lh-radius-md`, đệm 14px 16px, chữ `--lh-text-sm` 500, rộng tối thiểu 288px, cách mép 24px; dưới 600px trải ngang, cách mép 8px, tính cả vùng an toàn của điện thoại.
+- [ ] Toast: nền `fill` và chữ `on` của tông, bo `--lh-radius-md`, đệm 14px 16px, chữ `--lh-type-body2-size` (15px, đo ở LH) 500, rộng tối thiểu 288px, cách mép 24px; dưới 600px trải ngang, cách mép 8px, tính cả vùng an toàn của điện thoại.
 - [ ] Icon lỗi là `AlertCircleIcon`. LH dùng dấu ×, trùng hình nút đóng nằm bên phải.
 - [ ] Đồng hồ dừng khi rê chuột, focus vào toast, hoặc tab trình duyệt bị ẩn. Đang mở mà `message` dạng chuỗi hoặc `severity` đổi thì đếm lại từ đầu và đọc lại; `message` là node mới mỗi lần render thì không được đếm lại.
 - [ ] `error` đọc ngay (assertive), còn lại chờ (polite). Đọc được cả khi có dialog mở.
