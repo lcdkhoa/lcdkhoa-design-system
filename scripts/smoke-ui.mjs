@@ -48,6 +48,10 @@ const COMPONENTS = [
   "ModernMarginRow",
   "ModernStubCard",
   "ModernStatStrip",
+  "ModernBreadcrumb",
+  "ModernPageHeader",
+  "ModernPageContainer",
+  "ModernAppPage",
 ];
 
 function run(cmd, args, cwd) {

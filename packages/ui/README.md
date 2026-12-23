@@ -158,6 +158,10 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernMarginRow` — `@lcdkhoa/ui/ModernMarginRow` (Server Component safe)
 - `ModernStubCard` — `@lcdkhoa/ui/ModernStubCard` (Server Component safe)
 - `ModernStatStrip` — `@lcdkhoa/ui/ModernStatStrip` (Server Component safe; also exports `ModernStat`)
+- `ModernBreadcrumb` — `@lcdkhoa/ui/ModernBreadcrumb` (also exports `ModernCrumb`)
+- `ModernPageHeader` — `@lcdkhoa/ui/ModernPageHeader` (Server Component safe)
+- `ModernPageContainer` — `@lcdkhoa/ui/ModernPageContainer` (Server Component safe)
+- `ModernAppPage` — `@lcdkhoa/ui/ModernAppPage` (Server Component safe)
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -202,6 +206,8 @@ const { register, control, handleSubmit } = useForm({
 ```
 
 ## `asChild`
+
+`ModernButton` also accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name and a 36px minimum width.
 
 `ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:
 

@@ -52,6 +52,13 @@ const ENTRIES: Record<string, string> = {
   "components/ModernMarginRow/index": resolve(srcDir, "components/ModernMarginRow/index.tsx"),
   "components/ModernStubCard/index": resolve(srcDir, "components/ModernStubCard/index.tsx"),
   "components/ModernStatStrip/index": resolve(srcDir, "components/ModernStatStrip/index.tsx"),
+  "components/ModernBreadcrumb/index": resolve(srcDir, "components/ModernBreadcrumb/index.tsx"),
+  "components/ModernPageHeader/index": resolve(srcDir, "components/ModernPageHeader/index.tsx"),
+  "components/ModernPageContainer/index": resolve(
+    srcDir,
+    "components/ModernPageContainer/index.tsx",
+  ),
+  "components/ModernAppPage/index": resolve(srcDir, "components/ModernAppPage/index.tsx"),
 };
 
 /**

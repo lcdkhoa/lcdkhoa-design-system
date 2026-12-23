@@ -119,6 +119,30 @@ export const FullWidth: Story = {
   ),
 };
 
+export const CollapseLabel: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernButton startIcon={<PlusIcon size={18} />} collapseLabel>
+        Tạo mới
+      </ModernButton>
+      <ModernButton href="#tao-moi" startIcon={<PlusIcon size={18} />} collapseLabel>
+        Liên kết tạo mới
+      </ModernButton>
+      <ModernButton
+        startIcon={<PlusIcon size={18} />}
+        collapseLabel
+        loading
+        buttonVariant="secondary"
+      >
+        Đang lưu
+      </ModernButton>
+      <ModernButton asChild startIcon={<PlusIcon size={18} />} collapseLabel buttonVariant="ghost">
+        <a href="#as-child">Dạng asChild</a>
+      </ModernButton>
+    </div>
+  ),
+};
+
 export const LongLabel: Story = {
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, maxWidth: 300 }}>

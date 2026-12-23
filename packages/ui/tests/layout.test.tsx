@@ -1,5 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import PlusIcon from "../src/icons/PlusIcon";
+import { ModernBreadcrumb } from "../src/components/ModernBreadcrumb";
+import { ModernButton } from "../src/components/ModernButton";
 import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
 
@@ -59,5 +63,51 @@ describe("ModernPanel", () => {
     expect(screen.getByRole("region", { name: "Gói học" })).toBeTruthy();
     expect(screen.getByRole("region", { name: "Nhãn riêng" })).toBeTruthy();
     expect(screen.getByText("Div").closest("div[aria-labelledby]")).toBeNull();
+  });
+});
+
+describe("ModernBreadcrumb", () => {
+  it("marks the last item as aria-current and prefers onClick over href", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    render(
+      <ModernBreadcrumb
+        items={[
+          { label: "Trang chủ", href: "/" },
+          { label: "Khoá học", href: "/courses", onClick },
+          { label: "Đại số" },
+        ]}
+      />,
+    );
+
+    expect(screen.getByRole("navigation", { name: "Đường dẫn" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Trang chủ" }).getAttribute("href")).toBe("/");
+    const guarded = screen.getByRole("button", { name: "Khoá học" });
+    await user.click(guarded);
+    expect(onClick).toHaveBeenCalledTimes(1);
+    expect(screen.getByText("Đại số").getAttribute("aria-current")).toBe("page");
+  });
+});
+
+describe("ModernButton collapseLabel", () => {
+  it("keeps the label in the DOM and preserves the accessible name", () => {
+    render(
+      <div>
+        <ModernButton startIcon={<PlusIcon />} collapseLabel>
+          Tạo mới
+        </ModernButton>
+        <ModernButton href="#create" startIcon={<PlusIcon />} collapseLabel>
+          Tạo liên kết
+        </ModernButton>
+        <ModernButton asChild startIcon={<PlusIcon />} collapseLabel>
+          <a href="#slot">Tạo slot</a>
+        </ModernButton>
+      </div>,
+    );
+
+    expect(screen.getByRole("button", { name: "Tạo mới" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tạo liên kết" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Tạo slot" })).toBeTruthy();
   });
 });

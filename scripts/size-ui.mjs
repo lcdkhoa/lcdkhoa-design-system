@@ -52,6 +52,13 @@ const ENTRIES = [
   { name: "ModernMarginRow", file: resolve(distDir, "components/ModernMarginRow/index.js") },
   { name: "ModernStubCard", file: resolve(distDir, "components/ModernStubCard/index.js") },
   { name: "ModernStatStrip", file: resolve(distDir, "components/ModernStatStrip/index.js") },
+  { name: "ModernBreadcrumb", file: resolve(distDir, "components/ModernBreadcrumb/index.js") },
+  { name: "ModernPageHeader", file: resolve(distDir, "components/ModernPageHeader/index.js") },
+  {
+    name: "ModernPageContainer",
+    file: resolve(distDir, "components/ModernPageContainer/index.js"),
+  },
+  { name: "ModernAppPage", file: resolve(distDir, "components/ModernAppPage/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

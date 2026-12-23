@@ -116,6 +116,18 @@
       ],
       "ModernStatStrip": [
         "./dist/components/ModernStatStrip/index.d.ts"
+      ],
+      "ModernBreadcrumb": [
+        "./dist/components/ModernBreadcrumb/index.d.ts"
+      ],
+      "ModernPageHeader": [
+        "./dist/components/ModernPageHeader/index.d.ts"
+      ],
+      "ModernPageContainer": [
+        "./dist/components/ModernPageContainer/index.d.ts"
+      ],
+      "ModernAppPage": [
+        "./dist/components/ModernAppPage/index.d.ts"
       ]
     }
   },
@@ -488,6 +500,46 @@
       "require": {
         "types": "./dist/components/ModernStatStrip/index.d.cts",
         "default": "./dist/components/ModernStatStrip/index.cjs"
+      }
+    },
+    "./ModernBreadcrumb": {
+      "import": {
+        "types": "./dist/components/ModernBreadcrumb/index.d.ts",
+        "default": "./dist/components/ModernBreadcrumb/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernBreadcrumb/index.d.cts",
+        "default": "./dist/components/ModernBreadcrumb/index.cjs"
+      }
+    },
+    "./ModernPageHeader": {
+      "import": {
+        "types": "./dist/components/ModernPageHeader/index.d.ts",
+        "default": "./dist/components/ModernPageHeader/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPageHeader/index.d.cts",
+        "default": "./dist/components/ModernPageHeader/index.cjs"
+      }
+    },
+    "./ModernPageContainer": {
+      "import": {
+        "types": "./dist/components/ModernPageContainer/index.d.ts",
+        "default": "./dist/components/ModernPageContainer/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPageContainer/index.d.cts",
+        "default": "./dist/components/ModernPageContainer/index.cjs"
+      }
+    },
+    "./ModernAppPage": {
+      "import": {
+        "types": "./dist/components/ModernAppPage/index.d.ts",
+        "default": "./dist/components/ModernAppPage/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAppPage/index.d.cts",
+        "default": "./dist/components/ModernAppPage/index.cjs"
       }
     },
     "./styles.css": {

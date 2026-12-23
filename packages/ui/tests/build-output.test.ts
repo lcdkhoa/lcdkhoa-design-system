@@ -47,6 +47,12 @@ const MUST_BE_SERVER = [
   "components/ModernStubCard/index.cjs",
   "components/ModernStatStrip/index.js",
   "components/ModernStatStrip/index.cjs",
+  "components/ModernPageHeader/index.js",
+  "components/ModernPageHeader/index.cjs",
+  "components/ModernPageContainer/index.js",
+  "components/ModernPageContainer/index.cjs",
+  "components/ModernAppPage/index.js",
+  "components/ModernAppPage/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [
@@ -110,6 +116,8 @@ const MUST_BE_CLIENT = [
   "components/ModernDialog/index.cjs",
   "components/ModernFormDrawer/index.js",
   "components/ModernFormDrawer/index.cjs",
+  "components/ModernBreadcrumb/index.js",
+  "components/ModernBreadcrumb/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

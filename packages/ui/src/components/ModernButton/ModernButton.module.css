@@ -224,6 +224,30 @@
   }
 }
 
+@media (max-width: 599.95px) {
+  .collapseLabel {
+    min-width: 36px;
+    padding-inline: 8px;
+  }
+
+  .collapseLabel .startIcon {
+    margin: 0;
+  }
+
+  .collapseLabel .label {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .root {
     transition:
