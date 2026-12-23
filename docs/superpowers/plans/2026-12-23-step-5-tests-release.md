@@ -131,7 +131,7 @@ Owner đồng ý cả bốn điểm (D-27).
 
 - [ ] **Step 1: Viết test đầu tiên trong `visual.spec.ts`:** mỗi thư mục `packages/ui/src/components/Modern*` có đúng một story mang tag `visual`; thiếu hoặc thừa thì đỏ và nêu tên. Hai story `Patterns` cũng mang tag.
 - [ ] **Step 2: Chọn story đại diện** cho từng component: story nào cho thấy nhiều biến thể nhất. Component có lớp nổi thì `openStory` xong bấm nút mở rồi mới chụp; khai việc này trong một bảng nhỏ ở `visual.spec.ts`.
-- [ ] **Step 3: Chụp** mỗi story ở ba `THEMES`, rộng 1000px; hai trang mẫu chụp thêm ở 390px. So bằng `toHaveScreenshot` với `maxDiffPixelRatio: 0.001`. Story phụ thuộc ngày hiện tại dùng `page.clock.setFixedTime` với 2026-06-15 09:00.
+- [ ] **Step 3: Chụp** mỗi story ở ba `THEMES`, rộng 1000px; hai trang mẫu chụp thêm ở 390px. So bằng `toHaveScreenshot` với `maxDiffPixels: 0`, `threshold: 0.02` (sửa khi làm: ngưỡng `0.001` ban đầu để lọt việc đổi màu chính của skin). Mọi story dùng `page.clock.setFixedTime` với 2026-06-15 09:00.
 - [ ] **Step 4: Sinh ảnh trong Docker, chạy lại hai lần:** cả hai lần đạt, tổng dung lượng ảnh dưới 6 MB.
 - [ ] **Step 5: Thử làm hỏng:** đổi tạm một token màu, test phải đỏ, rồi hoàn nguyên. Ghi kết quả vào ledger.
 - [ ] **Step 6: Ghi cách cập nhật ảnh** vào `PROJECT_MEMORY.md`. Commit `test(ui): screenshots of every component`

@@ -70,7 +70,8 @@ Gọi một subagent Opus độc lập sau khi nhánh qua cổng, đưa `git dif
 - **BA**: hành vi đúng spec và đúng component gốc, chữ vi và en.
 - **QA**: bàn phím, trình đọc màn hình, sáng/tối, chữ dài, giá trị rỗng, lớp phủ lồng nhau.
 
-Khi chưa đủ bộ component, thiếu coverage không phải là finding; thiếu story thì có (D-09, D-10).
+Thiếu story, thiếu test bàn phím cho control mới, hoặc test vẫn xanh khi hành vi hỏng đều là finding. Coverage
+do cổng 90% canh (D-27).
 
 Mỗi finding có mức độ, `file:line` và kịch bản lỗi. Tối đa 3 vòng; từ vòng 2 chỉ review phần sửa. Hết
 vòng 3 chưa sạch thì dừng và báo owner. Owner là người merge.

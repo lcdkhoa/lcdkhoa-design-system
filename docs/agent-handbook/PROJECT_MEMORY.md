@@ -18,7 +18,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã vào `main` (PR #6, D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã vào `main` (PR #8, D-26). Bộ component đã đủ theo spec.
-- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27), chưa bắt đầu. Hai PR: 5a (test), 5b (phát hành).
+- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã xong trên nhánh `feat/step-5a-tests`, chờ review và merge; 5b (phát hành) chưa bắt đầu.
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner (owner đăng nhập được ngày 2026-12-23); chưa có gói nào.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
@@ -73,6 +73,17 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 | Dialog lib cạnh modal MUI                  | Bẫy focus của MUI thắng, không gõ được vào dialog của lib                                                                                                   | Đặt dialog của lib bên trong modal MUI đó, hoặc chuyển modal ngoài sang lib trước                                                                                              |
 | OrcaRouter trả lời rỗng                    | Yêu cầu lớn, và ở 4d cả yêu cầu nhỏ, nhận câu trả lời trống; chưa rõ nguyên nhân                                                                            | Chia nhỏ yêu cầu; vẫn rỗng thì chuyển sang agy                                                                                                                                 |
 | Brief dài cho agy                          | `agy-delegate` báo "Argument list too long" với prompt khoảng 35 KB                                                                                         | Để brief trong file, prompt chỉ ghi đường dẫn tới brief                                                                                                                        |
+
+### Test trên trình duyệt
+
+- `tests/browser/` có ba bộ: `a11y.spec.ts` (axe), `keyboard.spec.ts` (bàn phím, viền focus), `visual.spec.ts` (so ảnh). Chạy `npm run build && npm run build-storybook` trước, vì test mở `storybook-static`.
+- Ảnh mẫu nằm ở `tests/browser/visual.spec.ts-snapshots/`. Cập nhật bằng `npm run visual:update`, kiểm bằng `npm run visual:check`; cả hai cần Docker đang chạy và ghi đè `dist`, `storybook-static` trong repo, nên đừng chạy cùng lúc với cổng khác.
+- So ảnh không cho lệch điểm ảnh nào (`maxDiffPixels: 0`, `threshold: 0.02`). Ngưỡng 0,1% lúc đầu để lọt cả việc đổi màu chính của skin: story nhỏ nằm trên trang gần như trống.
+- Nâng `@playwright/test` thì đổi tag image trong `ci.yml` (hai chỗ) và sinh lại ảnh trong cùng PR.
+- `fullPage` của Playwright đổi cỡ trang, làm Radix Select đóng. Đặt chiều cao khung nhìn trước khi mở lớp nổi.
+- Đo tương phản của viền focus phải trộn mọi lớp nền trong suốt lên nền đục thật bên dưới; trộn lên nền trắng cho kết quả sai ở skin tối.
+- Radix ẩn trang sau menu và danh sách bằng `aria-hidden`, không dùng `inert`. Axe báo `aria-hidden-focus`; test tắt riêng luật này cho hai loại đó và kiểm rằng Tab không ra ngoài.
+- Chạy `test:browser` riêng. Chạy cùng `smoke` từng làm một test hết giờ.
 
 ## 4. Nguồn để đọc
 
