@@ -242,7 +242,7 @@ If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the inp
 
 ## Overlays
 
-Overlay layers follow a fixed z-index order: drawer `1200`, popup `1300`, overlay `1301`, toast `1400`, tooltip `1500`.
+Overlay layers follow a fixed z-index order: dialog, drawer, and popups share `--lh-z-popup` (`1300`) and stack in the order they open (`--lh-z-drawer` `1200` is no longer read by any component and remains only as a token for apps), followed by overlay `1301`, toast `1400`, tooltip `1500`.
 
 Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã khoá" / "Locked") and `messages.notifications` ("Thông báo" / "Notifications").
 
