@@ -21,6 +21,7 @@ type Story = StoryObj<typeof ModernCopyButton>;
 export const Default: Story = {};
 
 export const Variants: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       <ModernCopyButton value="https://example.com/a" tooltipText="Copy link" />

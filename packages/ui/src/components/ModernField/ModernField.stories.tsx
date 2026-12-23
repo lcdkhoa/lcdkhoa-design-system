@@ -23,6 +23,7 @@ type Story = StoryObj<typeof ModernField>;
 export const Default: Story = {};
 
 export const WithHintAndRequired: Story = {
+  tags: ["visual"],
   args: {
     required: true,
     hint: "Chọn tối đa 3 chủ đề phù hợp nhất với nội dung khoá học.",

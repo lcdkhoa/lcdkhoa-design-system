@@ -17,6 +17,7 @@ type Story = StoryObj<typeof ModernSaveStatus>;
 export const Default: Story = {};
 
 export const AllStates: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "flex-start" }}>
       <ModernSaveStatus dirty />

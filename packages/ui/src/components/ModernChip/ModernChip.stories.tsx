@@ -37,6 +37,7 @@ type Story = StoryObj<typeof ModernChip>;
 export const Default: Story = {};
 
 export const Tones: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
       {TONES.map((tone) => (

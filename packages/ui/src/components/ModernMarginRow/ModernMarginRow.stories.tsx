@@ -36,6 +36,7 @@ export const Default: Story = {
 };
 
 export const AsList: Story = {
+  tags: ["visual"],
   render: () => (
     <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
       <ModernMarginRow as="li" margin="Bước 1">

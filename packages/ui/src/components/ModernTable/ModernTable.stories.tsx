@@ -44,6 +44,7 @@ export default meta;
 type Story = StoryObj<typeof ModernTable<Row>>;
 
 export const Default: Story = {
+  tags: ["visual"],
   args: {
     columns: COLUMNS,
     data: ROWS,

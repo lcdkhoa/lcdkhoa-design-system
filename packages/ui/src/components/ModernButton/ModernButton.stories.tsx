@@ -31,6 +31,7 @@ type Story = StoryObj<typeof ModernButton>;
 export const Default: Story = {};
 
 export const Variants: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       {VARIANTS.map((variant) => (

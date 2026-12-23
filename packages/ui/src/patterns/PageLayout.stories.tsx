@@ -20,6 +20,7 @@ export default meta;
 type Story = StoryObj;
 
 export const Overview: Story = {
+  tags: ["visual"],
   render: () => (
     <ModernAppPage
       variant="list"

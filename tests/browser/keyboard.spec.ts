@@ -3,21 +3,17 @@ import { listStories, openStory } from "./stories";
 
 const MAX_TAB_STOPS = 60;
 
-// Components whose default/first story intentionally renders no interactive control.
+// Components whose visual story intentionally renders no interactive control.
 const STORIES_WITHOUT_CONTROLS = new Set<string>([
   "Feedback/ModernAlert",
-  "Feedback/ModernEmptyState",
-  "Feedback/ModernLazyBoundary",
   "Feedback/ModernSaveStatus",
   "Feedback/ModernSkeleton",
   "Display/ModernChip",
   "Display/ModernNumberBadge",
-  "Layout/ModernGroupCard",
+  "Layout/ModernMarginRow",
   "Layout/ModernPageContainer",
   "Layout/ModernStatStrip",
-  "Layout/ModernStubCard",
   "Layout/ModernText",
-  "UI/ModernField",
 ]);
 
 // Components whose content lives in a layer that must also be checked while open.
@@ -31,7 +27,7 @@ const LAYER_OPENERS: Record<
 > = {
   "UI/ModernDialog": { triggerName: /Mở hộp thoại xác nhận/, layerRole: "dialog" },
   "UI/ModernFormDrawer": { triggerName: /Mở ngăn biểu mẫu/, layerRole: "dialog" },
-  "UI/ModernMenu": { triggerName: /Tuỳ chọn/, layerRole: "menu" },
+  "UI/ModernMenu": { triggerName: /Tài khoản/, layerRole: "menu" },
   "UI/ModernSelect": { triggerRole: "combobox", triggerName: /Môn học/, layerRole: "listbox" },
   "UI/ModernDateTimePicker": { triggerName: /Hạn nộp bài/, layerRole: "dialog" },
   "UI/ModernPopover": { triggerName: /Bộ lọc/, layerRole: "dialog" },
@@ -1068,18 +1064,17 @@ test.describe("Keyboard: data components", () => {
   });
 });
 
-// Visible focus check on the first story of every component until Task 3 adds the `visual` tag.
+// Visible focus check on each component's representative `visual` story.
 const stories = listStories();
-const firstStoryByComponent = new Map<string, string>();
+const visualStoryByComponent = new Map<string, string>();
 for (const story of stories) {
   if (!story.title.includes("/Modern")) continue;
-  if (!firstStoryByComponent.has(story.title)) {
-    firstStoryByComponent.set(story.title, story.id);
-  }
+  if (!story.tags.includes("visual")) continue;
+  visualStoryByComponent.set(story.title, story.id);
 }
 
 test.describe("Keyboard: visible focus on every tab stop", () => {
-  for (const [title, storyId] of firstStoryByComponent.entries()) {
+  for (const [title, storyId] of visualStoryByComponent.entries()) {
     test(`visible focus on ${title} (${storyId})`, async ({ page }) => {
       const checkErrors = await openStory(page, storyId);
       const expected = await countExpectedTabStops(page);

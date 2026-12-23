@@ -50,6 +50,7 @@ function TabsWithPanel() {
 }
 
 export const WithPanel: Story = {
+  tags: ["visual"],
   render: () => <TabsWithPanel />,
 };
 

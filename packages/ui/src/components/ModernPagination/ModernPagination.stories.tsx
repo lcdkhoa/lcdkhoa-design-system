@@ -12,6 +12,7 @@ export default meta;
 type Story = StoryObj<typeof ModernPagination>;
 
 export const LinkMode: Story = {
+  tags: ["visual"],
   args: {
     page: 5,
     pageSize: 10,

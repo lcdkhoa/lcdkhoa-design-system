@@ -65,6 +65,7 @@ function DefaultImportDemo() {
 }
 
 export const Default: Story = {
+  tags: ["visual"],
   render: () => <DefaultImportDemo />,
 };
 

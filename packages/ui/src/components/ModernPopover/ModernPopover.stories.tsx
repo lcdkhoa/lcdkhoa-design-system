@@ -51,6 +51,7 @@ function FiltersDemo() {
 }
 
 export const Filters: Story = {
+  tags: ["visual"],
   render: () => <FiltersDemo />,
 };
 

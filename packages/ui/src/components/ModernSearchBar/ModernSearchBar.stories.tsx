@@ -30,6 +30,7 @@ export const Default: Story = {
 };
 
 export const WithValue: Story = {
+  tags: ["visual"],
   render: () => {
     function Demo() {
       const [value, setValue] = useState("Đại số tuyến tính");

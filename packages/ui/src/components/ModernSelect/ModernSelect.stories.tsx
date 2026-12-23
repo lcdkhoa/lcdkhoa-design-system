@@ -44,7 +44,9 @@ const meta: Meta<typeof ModernSelect> = {
 export default meta;
 type Story = StoryObj<typeof ModernSelect>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const States: Story = {
   render: () => (

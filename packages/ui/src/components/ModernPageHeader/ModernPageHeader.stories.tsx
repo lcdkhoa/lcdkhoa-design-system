@@ -21,6 +21,7 @@ export default meta;
 type Story = StoryObj<typeof ModernPageHeader>;
 
 export const Default: Story = {
+  tags: ["visual"],
   args: {
     titleAdornment: <ModernChip label="Bản nháp" tone="warning" size="small" />,
     icon: <BookOpenIcon size={24} />,

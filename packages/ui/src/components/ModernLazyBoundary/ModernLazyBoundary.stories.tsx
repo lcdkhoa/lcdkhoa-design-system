@@ -21,6 +21,7 @@ type Story = StoryObj<typeof ModernLazyBoundary>;
 export const Healthy: Story = {};
 
 export const ChunkErrorFallback: Story = {
+  tags: ["visual"],
   render: () => (
     <ModernLazyBoundary onReload={() => undefined}>
       <ThrowChunkError />

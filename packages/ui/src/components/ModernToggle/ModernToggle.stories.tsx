@@ -16,6 +16,7 @@ type Story = StoryObj<typeof ModernToggle>;
 export const Default: Story = {};
 
 export const States: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: "12px" }}>
       <ModernToggle label="Tắt" />

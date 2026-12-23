@@ -11,6 +11,7 @@ export default meta;
 type Story = StoryObj<typeof ModernRadio>;
 
 export const Default: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: "10px" }}>
       <ModernRadio name="demo-radio" value="a" label="Đáp án A" defaultChecked />

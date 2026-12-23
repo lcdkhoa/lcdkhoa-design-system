@@ -18,6 +18,7 @@ type Story = StoryObj<typeof ModernTextField>;
 export const Default: Story = {};
 
 export const States: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "grid", gap: "var(--lh-gap, 16px)", maxWidth: 320 }}>
       <ModernTextField label="Trống" />

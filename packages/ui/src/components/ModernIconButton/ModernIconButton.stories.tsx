@@ -29,6 +29,7 @@ type Story = StoryObj<typeof ModernIconButton>;
 export const Default: Story = {};
 
 export const TonesAndSizes: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center" }}>
       <ModernIconButton label="Close small" size="small" tone="neutral">

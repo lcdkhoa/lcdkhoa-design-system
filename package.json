@@ -13,6 +13,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "test:browser": "playwright test",
+    "visual:update": "node scripts/visual-update.mjs",
+    "visual:check": "node scripts/visual-update.mjs --check",
     "lint": "eslint .",
     "typecheck": "tsc -b",
     "format:check": "prettier --check .",

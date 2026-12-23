@@ -23,6 +23,7 @@ export const Default: Story = {
 };
 
 export const AllTones: Story = {
+  tags: ["visual"],
   render: () => (
     <ModernStatStrip>
       <ModernStat icon={<BookIcon />} value="1" label="Primary" tone="primary" />

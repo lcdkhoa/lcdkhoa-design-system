@@ -51,6 +51,7 @@ export const CustomWidth: Story = {
 };
 
 export const FoilButtons: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
       <ModernStubCard

@@ -34,6 +34,7 @@ export const Default: Story = {
 };
 
 export const WithHeader: Story = {
+  tags: ["visual"],
   render: () => (
     <ModernMenu
       trigger={<ModernButton buttonVariant="secondary">Tài khoản</ModernButton>}

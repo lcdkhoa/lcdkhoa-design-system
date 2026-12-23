@@ -64,7 +64,10 @@ const DISABLE_MOTION_CSS = `
 `;
 
 // Stories that intentionally trigger console.error, mapped to the reason.
-const ALLOWED_CONSOLE_ERRORS: Record<string, string> = {};
+const ALLOWED_CONSOLE_ERRORS: Record<string, string> = {
+  "feedback-modernlazyboundary--chunk-error-fallback":
+    "Intentionally throws ChunkLoadError inside ModernLazyBoundary to demonstrate the fallback alert; React logs caught error boundary exceptions to console.error.",
+};
 
 export interface OpenStoryOptions {
   theme?: Theme;

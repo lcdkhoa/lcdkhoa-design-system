@@ -295,6 +295,7 @@ function WithPopoverAndMenuDemo() {
 }
 
 export const Confirm: Story = {
+  tags: ["visual"],
   render: () => <ConfirmDemo />,
 };
 

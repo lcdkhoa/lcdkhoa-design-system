@@ -17,6 +17,7 @@ type Story = StoryObj<typeof ModernNumberBadge>;
 export const Default: Story = {};
 
 export const Sizes: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 12, alignItems: "center" }}>
       <ModernNumberBadge n={1} size={20} />

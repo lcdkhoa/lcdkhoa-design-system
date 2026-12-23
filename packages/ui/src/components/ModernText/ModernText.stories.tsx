@@ -36,6 +36,7 @@ type Story = StoryObj<typeof ModernText>;
 export const Default: Story = {};
 
 export const Scale: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {ALL_VARIANTS.map((variant) => (
