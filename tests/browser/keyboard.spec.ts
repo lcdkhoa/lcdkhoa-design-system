@@ -192,12 +192,17 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
   const len = Math.min(before.length, after.length);
   let bestRatio = 0;
   let bestSign = "none";
+  let sawAutoOutline = false;
 
   for (let i = 0; i < len; i++) {
     const b = before[i]!;
     const a = after[i]!;
     const parentBackdrops = resolveBackdrops(
-      b.parentLayers.length > 0 ? b.parentLayers : a.parentLayers,
+      a.outlineOffset > 0
+        ? a.parentLayers
+        : b.parentLayers.length > 0
+          ? b.parentLayers
+          : a.parentLayers,
     );
     const ownBackdrops = resolveBackdrops(b.ownLayers.length > 0 ? b.ownLayers : a.ownLayers);
 
@@ -209,22 +214,26 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
         a.outlineWidth !== b.outlineWidth ||
         a.outlineColor !== b.outlineColor);
     if (hasOutline) {
-      const parsed = parseColor(a.outlineColor);
-      if (parsed) {
-        // Negative offset lies on the element's own background; positive on the parent's;
-        // zero lies on the boundary between both, so the worse ratio counts.
-        const targetBackdrops =
-          a.outlineOffset < 0
-            ? ownBackdrops
-            : a.outlineOffset > 0
-              ? parentBackdrops
-              : [...ownBackdrops, ...parentBackdrops];
-        const ratio = minContrastAgainstBackdrops(parsed, targetBackdrops);
-        if (ratio > bestRatio) {
-          bestRatio = ratio;
-          bestSign = "outline";
+      if (a.outlineStyle === "auto") {
+        sawAutoOutline = true;
+      } else {
+        const parsed = parseColor(a.outlineColor);
+        if (parsed) {
+          // Negative offset lies on the element's own background; positive on the parent's;
+          // zero lies on the boundary between both, so the worse ratio counts.
+          const targetBackdrops =
+            a.outlineOffset < 0
+              ? ownBackdrops
+              : a.outlineOffset > 0
+                ? parentBackdrops
+                : [...ownBackdrops, ...parentBackdrops];
+          const ratio = minContrastAgainstBackdrops(parsed, targetBackdrops);
+          if (ratio > bestRatio) {
+            bestRatio = ratio;
+            bestSign = "outline";
+          }
+          if (ratio >= 3) return { visible: true, ratio, sign: "outline" };
         }
-        if (ratio >= 3) return { visible: true, ratio, sign: "outline" };
       }
     }
 
@@ -318,6 +327,9 @@ function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): Focus
     }
   }
 
+  if (bestSign === "none" && sawAutoOutline) {
+    return { visible: false, ratio: 0, sign: "browser default focus ring" };
+  }
   return { visible: false, ratio: Number(bestRatio.toFixed(2)), sign: bestSign };
 }
 
@@ -343,6 +355,23 @@ function readElementFrames(el: Element): FrameStyle[] {
     return layers;
   };
 
+  const collectOutsideLayers = (node: Element, offset: number): BgLayer[] => {
+    const r = node.getBoundingClientRect();
+    const expand = Math.max(0, offset);
+    let cur: Element | null = node.parentElement;
+    // Skip tight wrappers whose box does not contain the outward outline ring.
+    while (cur && cur !== document.body && cur !== document.documentElement && expand > 0) {
+      const pr = cur.getBoundingClientRect();
+      const contains =
+        pr.left <= r.left - expand &&
+        pr.right >= r.right + expand &&
+        pr.top <= r.top - expand &&
+        pr.bottom >= r.bottom + expand;
+      if (contains) break;
+      cur = cur.parentElement;
+    }
+    return collectLayers(cur);
+  };
   const frames: Element[] = [el];
   const parent = el.parentElement;
   if (parent && parent !== document.body) {
@@ -373,7 +402,10 @@ function readElementFrames(el: Element): FrameStyle[] {
       borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
       backgroundColor: s.backgroundColor,
       ownLayers: collectLayers(node),
-      parentLayers: collectLayers(node.parentElement),
+      parentLayers:
+        (parseFloat(s.outlineOffset) || 0) > 0
+          ? collectOutsideLayers(node, parseFloat(s.outlineOffset) || 0)
+          : collectLayers(node.parentElement),
     };
   });
 }
@@ -1436,5 +1468,90 @@ test.describe("Keyboard: visible focus on every tab stop (3 themes)", () => {
         checkErrors();
       });
     }
+  }
+});
+
+test.describe("Keyboard: date picker extra focus states (3 themes)", () => {
+  const checkSingleFocus = async (page: Page, locator: Locator, label: string): Promise<void> => {
+    const id = "extra-focus-target";
+    await locator.evaluate((el, val) => el.setAttribute("data-focus-target", val), id);
+    await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur?.());
+    const unfocused = await snapshotFramesByAttr(page, "data-focus-target", id);
+    // Use real keyboard navigation (Tab) so Chromium activates :focus-visible.
+    await locator.focus();
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Shift+Tab");
+    const isFocused = await locator.evaluate((el) => el === document.activeElement);
+    if (!isFocused) {
+      await locator.evaluate((el) => (el as HTMLElement).focus());
+      await page.keyboard.press("Shift");
+    }
+    const focused = await snapshotFramesByAttr(page, "data-focus-target", id);
+    const res = evaluateFocusContrast(unfocused, focused);
+    expect(res.visible, `${label} focus contrast too low (best ${res.sign}: ${res.ratio}:1)`).toBe(
+      true,
+    );
+    await locator.evaluate((el) => el.removeAttribute("data-focus-target"));
+  };
+
+  for (const theme of THEMES) {
+    test(`range day, range endpoint, month view, year view and preset [${theme.skin}/${theme.scheme}]`, async ({
+      page,
+    }) => {
+      const themeOpts: { theme: Theme } = { theme };
+      const checkErrors = await openStory(page, "ui-moderndatetimepicker--range-mode", themeOpts);
+      const trigger = page.getByRole("button", { name: /Khoảng thời gian/ }).first();
+      await tabTo(page, trigger);
+      await page.keyboard.press("Enter");
+      const dialog = page.getByRole("dialog");
+      await expect(dialog).toBeVisible();
+      await waitForFocusMove(page);
+
+      // Focus on a range endpoint (first endpoint button inside rangeEndpoints).
+      const startEndpoint = dialog.locator('button[class*="rangeEndpoint"]').first();
+      await checkSingleFocus(page, startEndpoint, "range endpoint");
+
+      // Focus on a day inside the range (FIXED_RANGE is Dec 1–15 2026; day 8 is in range).
+      const inRangeDay = dialog.locator('[class*="dayInRange"]').filter({ hasText: /^8$/ }).first();
+      await expect(inRangeDay).toBeVisible();
+      await checkSingleFocus(page, inRangeDay, "day in range (16% tint)");
+
+      // Switch to month view and check focus on a month cellButton.
+      const headerMonthBtn = dialog.locator('[class*="headerButton"]').first();
+      await headerMonthBtn.click();
+      await waitForFocusMove(page);
+      const monthCell = dialog.locator('[class*="cellButton"]').first();
+      await expect(monthCell).toBeVisible();
+      await checkSingleFocus(page, monthCell, "month view cellButton");
+
+      // Switch to year view (in month view, the single headerButton opens the year view).
+      const yearBtn = dialog.locator('button[class*="headerButton"]').first();
+      await yearBtn.click();
+      await waitForFocusMove(page);
+      const yearCell = dialog.locator('[class*="cellButton"]').first();
+      await expect(yearCell).toBeVisible();
+      await checkSingleFocus(page, yearCell, "year view cellButton");
+
+      await page.keyboard.press("Escape");
+      checkErrors();
+
+      // Preset button in WithPresets story.
+      const checkErrors2 = await openStory(
+        page,
+        "ui-moderndatetimepicker--with-presets",
+        themeOpts,
+      );
+      const presetTrigger = page.getByRole("button", { name: /Có chọn nhanh mặc định/ }).first();
+      await tabTo(page, presetTrigger);
+      await page.keyboard.press("Enter");
+      const presetDialog = page.getByRole("dialog");
+      await expect(presetDialog).toBeVisible();
+      await waitForFocusMove(page);
+      const presetBtn = presetDialog.locator('[class*="presetButton"]').first();
+      await expect(presetBtn).toBeVisible();
+      await checkSingleFocus(page, presetBtn, "preset button");
+      await page.keyboard.press("Escape");
+      checkErrors2();
+    });
   }
 });
