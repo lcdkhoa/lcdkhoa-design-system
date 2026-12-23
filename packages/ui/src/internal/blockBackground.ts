@@ -1,6 +1,6 @@
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "LINK", "TEMPLATE"]);
 const EXCLUDE_SELECTOR = "[data-radix-aria-hidden-exclude]";
-const LOADING_LAYER_SELECTOR = "[data-lcd-loading-layer]";
+export const LOADING_LAYER_SELECTOR = "[data-lcd-loading-layer]";
 const inertCounts = new WeakMap<Element, number>();
 
 function isExcluded(element: Element): boolean {

@@ -66,3 +66,21 @@ export const WithoutIcons: Story = {
     />
   ),
 };
+
+export const CustomTriggerAndDisabledOption: Story = {
+  render: () => (
+    <ModernImportButton
+      label="Tải tệp"
+      buttonVariant="primary"
+      startIcon={<FileIcon size={18} />}
+      aria-label="Chọn định dạng tệp để nhập"
+      options={[
+        baseOptions[0]!,
+        {
+          ...baseOptions[1]!,
+          disabled: true,
+        },
+      ]}
+    />
+  ),
+};

@@ -226,7 +226,7 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 />
 ```
 
-- **`ModernPopover`** — non-modal floating panel anchored to a `trigger`, ideal for filters, pickers, and notifications.
+- **`ModernPopover`** — non-modal floating panel anchored to a `trigger`, ideal for filters, pickers, and notifications. An outside click whose propagation is stopped does not close an open popover; in a clickable row that has popovers, let the row handler ignore clicks from buttons (`(event.target as Element).closest("button")`) instead of calling `stopPropagation`.
 
 ```tsx
 <ModernPopover trigger={<ModernButton>Filters</ModernButton>} width={300}>
@@ -234,7 +234,7 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 </ModernPopover>
 ```
 
-- **`ModernSnackbar`** — controlled toast notification (`open` + `onClose` owned by the app). Changing a string `message` or `severity` restarts the countdown and re-announces the toast.
+- **`ModernSnackbar`** — controlled toast notification (`open` + `onClose` owned by the app). Changing a string `message` or `severity` restarts the countdown and re-announces the toast. A click elsewhere does not close it, so with `autoHideDuration={null}` also set `showClose`.
 
 ```tsx
 <ModernSnackbar open={saved} severity="success" message="Saved." onClose={() => setSaved(false)} />

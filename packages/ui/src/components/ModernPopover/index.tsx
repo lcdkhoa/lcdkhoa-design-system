@@ -2,6 +2,7 @@
 
 import * as Popover from "@radix-ui/react-popover";
 import { useRef, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { LOADING_LAYER_SELECTOR } from "../../internal/blockBackground";
 import panelStyles from "../../internal/FloatingPanel.module.css";
 import { overlayEventBlockers } from "../../internal/overlayEvents";
 import { useTriggerId } from "../../internal/useTriggerId";
@@ -55,6 +56,11 @@ export function ModernPopover({
           style={{ width, ...style }}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
+          onFocusOutside={(event) => {
+            if (event.target instanceof Element && event.target.closest(LOADING_LAYER_SELECTOR)) {
+              event.preventDefault();
+            }
+          }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
             const active = document.activeElement;

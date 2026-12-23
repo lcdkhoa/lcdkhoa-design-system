@@ -141,3 +141,27 @@ export const AlignEnd: Story = {
     </div>
   ),
 };
+
+function ControlledDemo() {
+  const [open, setOpen] = useState(false);
+  return (
+    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+      <ModernMenu
+        open={open}
+        onOpenChange={setOpen}
+        minWidth={280}
+        aria-label="Tuỳ chọn tài liệu"
+        trigger={<ModernButton buttonVariant="secondary">Điều khiển ngoài</ModernButton>}
+        items={[
+          { key: "edit", label: "Chỉnh sửa tài liệu", icon: <PencilIcon size={18} /> },
+          { key: "export", label: "Xuất tệp", icon: <DownloadIcon size={18} /> },
+        ]}
+      />
+      <span>Trạng thái: {open ? "Đang mở" : "Đang đóng"}</span>
+    </div>
+  );
+}
+
+export const Controlled: Story = {
+  render: () => <ControlledDemo />,
+};

@@ -252,6 +252,54 @@ describe("ModernMenu", () => {
     });
     expect(screen.queryByRole("menu")).not.toBeNull();
   });
+
+  it("drops stale touch listener on next pointerdown so tapping an item still selects it", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+
+    render(
+      <ModernMenu
+        trigger={<button type="button">Mở menu</button>}
+        items={[{ key: "a", label: "Mục A", onSelect }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mở menu" }));
+    await new Promise((resolve) => setTimeout(resolve, 10));
+
+    act(() => {
+      const outside = new MouseEvent("pointerdown", { bubbles: true, cancelable: true, button: 0 });
+      Object.defineProperty(outside, "pointerType", { value: "touch" });
+      document.documentElement.dispatchEvent(outside);
+    });
+
+    // Drag outside leaves no click/pointercancel; next interaction is tapping an item.
+    await user.click(screen.getByRole("menuitem", { name: "Mục A" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+  });
+
+  it("opens on programmatic click() after being opened by mouse and closed with Escape", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ModernMenu
+        trigger={<button type="button">Mở menu</button>}
+        items={[{ key: "a", label: "Mục A" }]}
+      />,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Mở menu" });
+    await user.click(trigger);
+    expect(screen.queryByRole("menu")).not.toBeNull();
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+
+    act(() => {
+      trigger.click();
+    });
+    expect(screen.queryByRole("menu")).not.toBeNull();
+  });
 });
 
 describe("ModernImportButton", () => {

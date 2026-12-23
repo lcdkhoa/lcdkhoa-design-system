@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -262,5 +263,75 @@ describe("ModernLoadingOverlay", () => {
     const excluded = container.querySelector("[data-radix-aria-hidden-exclude]")!;
     expect(button.closest("[inert]")).not.toBeNull();
     expect(excluded.closest("[inert]")).toBeNull();
+  });
+
+  it("restores focus to opener under StrictMode", async () => {
+    const { rerender } = render(
+      <StrictMode>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open={false} />
+      </StrictMode>,
+    );
+
+    const button = screen.getByRole("button", { name: "Lưu" });
+    button.focus();
+
+    rerender(
+      <StrictMode>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open />
+      </StrictMode>,
+    );
+
+    rerender(
+      <StrictMode>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open={false} />
+      </StrictMode>,
+    );
+
+    await Promise.resolve();
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("restores focus to original opener when overlay A closes as B opens", async () => {
+    const { rerender } = render(
+      <div>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open={false} label="A" />
+        <ModernLoadingOverlay open={false} label="B" />
+      </div>,
+    );
+
+    const button = screen.getByRole("button", { name: "Lưu" });
+    button.focus();
+
+    rerender(
+      <div>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open label="A" />
+        <ModernLoadingOverlay open={false} label="B" />
+      </div>,
+    );
+
+    rerender(
+      <div>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open={false} label="A" />
+        <ModernLoadingOverlay open label="B" />
+      </div>,
+    );
+    await Promise.resolve();
+
+    rerender(
+      <div>
+        <button type="button">Lưu</button>
+        <ModernLoadingOverlay open={false} label="A" />
+        <ModernLoadingOverlay open={false} label="B" />
+      </div>,
+    );
+    await Promise.resolve();
+
+    expect(document.activeElement).toBe(button);
   });
 });

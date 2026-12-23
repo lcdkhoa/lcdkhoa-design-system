@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, type RefObject } from "react";
 
 /**
  * Auto-hide countdown that pauses while the toast is paused (hover, focus,
@@ -9,13 +9,14 @@ import { useCallback, useEffect, useRef } from "react";
 export function useAutoHide(
   duration: number | null,
   onExpire: () => void,
+  pausedRef: RefObject<boolean>,
+  viewportRef: RefObject<HTMLElement | null>,
 ): { pause: () => void; resume: () => void } {
   const onExpireRef = useRef(onExpire);
   useEffect(() => {
     onExpireRef.current = onExpire;
   }, [onExpire]);
 
-  const pausedRef = useRef(false);
   const remainingRef = useRef<number>(duration ?? 0);
   const startedAtRef = useRef<number | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,9 +49,15 @@ export function useAutoHide(
       remainingRef.current = 0;
       onExpireRef.current();
     }, remainingRef.current);
-  }, [duration]);
+  }, [duration, pausedRef]);
 
   useEffect(() => {
+    // When a new toast mounts after a key change, keep paused only while the
+    // viewport is still hovered; focus on the old toast is gone and won't resume.
+    if (pausedRef.current && !viewportRef.current?.matches(":hover")) {
+      pausedRef.current = false;
+    }
+
     if (duration === null || !Number.isFinite(duration)) {
       stopCountdown();
       return;
@@ -75,17 +82,17 @@ export function useAutoHide(
       clearTimer();
       startedAtRef.current = null;
     };
-  }, [duration, clearTimer, startCountdown, stopCountdown]);
+  }, [duration, clearTimer, startCountdown, stopCountdown, pausedRef, viewportRef]);
 
   const pause = useCallback(() => {
     pausedRef.current = true;
     stopCountdown();
-  }, [stopCountdown]);
+  }, [pausedRef, stopCountdown]);
 
   const resume = useCallback(() => {
     pausedRef.current = false;
     startCountdown();
-  }, [startCountdown]);
+  }, [pausedRef, startCountdown]);
 
   return { pause, resume };
 }

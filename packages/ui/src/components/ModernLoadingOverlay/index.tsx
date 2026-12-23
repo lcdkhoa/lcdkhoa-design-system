@@ -12,6 +12,9 @@ export interface ModernLoadingOverlayProps {
   label?: string;
 }
 
+let openLayers = 0;
+let returnTarget: Element | null = null;
+
 function LoadingOverlayLayer({ label }: { label: string }) {
   const labelId = useId();
   const layerRef = useRef<HTMLDivElement | null>(null);
@@ -21,7 +24,10 @@ function LoadingOverlayLayer({ label }: { label: string }) {
     const layer = layerRef.current;
     if (!layer) return;
 
-    const previousFocus = document.activeElement;
+    if (returnTarget === null) {
+      returnTarget = document.activeElement;
+    }
+    openLayers += 1;
 
     // Radix dialogs listen for pointerdown on document; a native listener on the
     // layer stops it before it bubbles out to document.
@@ -36,10 +42,14 @@ function LoadingOverlayLayer({ label }: { label: string }) {
     return () => {
       layer.removeEventListener("pointerdown", stopNativePointerDown);
       unblock();
+      openLayers = Math.max(0, openLayers - 1);
 
       // Defer focus return until after the commit so an opener button that was
       // disabled while loading is re-enabled before we focus it.
       queueMicrotask(() => {
+        if (openLayers !== 0) return;
+        const previousFocus = returnTarget;
+        returnTarget = null;
         if (!(previousFocus instanceof HTMLElement)) return;
         if (!previousFocus.isConnected || previousFocus === document.body) return;
         const active = document.activeElement;

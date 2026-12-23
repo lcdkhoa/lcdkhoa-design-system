@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernPopover } from "../src/components/ModernPopover";
 import { ModernSelect } from "../src/components/ModernSelect";
 
@@ -101,5 +102,34 @@ describe("ModernPopover", () => {
 
     await user.click(trigger);
     expect(screen.getByRole("dialog", { name: "Tên tuỳ chỉnh" })).not.toBeNull();
+  });
+
+  it("stays open and preserves input value when ModernLoadingOverlay opens", async () => {
+    const user = userEvent.setup();
+
+    const { rerender } = render(
+      <div>
+        <ModernPopover trigger={<button type="button">Ghi chú</button>}>
+          <input aria-label="Nội dung" defaultValue="" />
+        </ModernPopover>
+        <ModernLoadingOverlay open={false} />
+      </div>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Ghi chú" }));
+    const input = screen.getByLabelText("Nội dung") as HTMLInputElement;
+    await user.type(input, "Xin chào");
+
+    rerender(
+      <div>
+        <ModernPopover trigger={<button type="button">Ghi chú</button>}>
+          <input aria-label="Nội dung" defaultValue="" />
+        </ModernPopover>
+        <ModernLoadingOverlay open />
+      </div>,
+    );
+
+    const stillOpenInput = screen.getByLabelText("Nội dung") as HTMLInputElement;
+    expect(stillOpenInput.value).toBe("Xin chào");
   });
 });

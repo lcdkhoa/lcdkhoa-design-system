@@ -1,7 +1,7 @@
 "use client";
 
 import * as Toast from "@radix-ui/react-toast";
-import type { ReactNode } from "react";
+import { useRef, type ReactNode, type RefObject } from "react";
 import AlertCircleIcon from "../../icons/AlertCircleIcon";
 import AlertIcon from "../../icons/AlertIcon";
 import CheckCircleIcon from "../../icons/CheckCircleIcon";
@@ -42,6 +42,8 @@ interface ActiveToastProps {
   position: ModernSnackbarPosition;
   showClose: boolean;
   closeLabel: string;
+  pausedRef: RefObject<boolean>;
+  viewportRef: RefObject<HTMLOListElement | null>;
 }
 
 function ActiveToast({
@@ -52,8 +54,10 @@ function ActiveToast({
   position,
   showClose,
   closeLabel,
+  pausedRef,
+  viewportRef,
 }: ActiveToastProps) {
-  const { pause, resume } = useAutoHide(autoHideDuration, onClose);
+  const { pause, resume } = useAutoHide(autoHideDuration, onClose, pausedRef, viewportRef);
   const Icon = SEVERITY_ICONS[severity];
 
   return (
@@ -103,6 +107,8 @@ function OpenSnackbar({
   showClose,
 }: OpenSnackbarProps) {
   const { messages, portalContainer } = useModernUI();
+  const pausedRef = useRef(false);
+  const viewportRef = useRef<HTMLOListElement | null>(null);
   const swipeDirection =
     position === "bottom-center" ? "down" : position === "top-center" ? "up" : "right";
   const toastKey = typeof message === "string" ? `${severity}:${message}` : severity;
@@ -124,8 +130,11 @@ function OpenSnackbar({
           position={position}
           showClose={showClose}
           closeLabel={messages.close}
+          pausedRef={pausedRef}
+          viewportRef={viewportRef}
         />
         <Toast.Viewport
+          ref={viewportRef}
           className={styles.viewport}
           data-position={position}
           label={`${messages.notifications} ({hotkey})`}

@@ -180,7 +180,7 @@ export function ModernMenu({
     if (event.defaultPrevented) return;
     const pointerType = lastPointerTypeRef.current;
     lastPointerTypeRef.current = null;
-    if (pointerType === "mouse") return;
+    if (pointerType === "mouse" && event.detail !== 0) return;
     setOpen(!openRef.current);
   };
 
@@ -300,12 +300,12 @@ export function ModernMenu({
               {header}
             </div>
           ) : null}
-          {blocks.map((block) => {
+          {blocks.map((block, blockIndex) => {
             if (block.type === "separator") {
               return <DropdownMenu.Separator key={block.key} className={styles.separator} />;
             }
             if (block.type === "group") {
-              const labelId = `${baseLabelId}-${block.key}`;
+              const labelId = `${baseLabelId}-${blockIndex}`;
               return (
                 <DropdownMenu.Group key={block.key} aria-labelledby={labelId}>
                   <DropdownMenu.Label id={labelId} className={styles.groupLabel}>

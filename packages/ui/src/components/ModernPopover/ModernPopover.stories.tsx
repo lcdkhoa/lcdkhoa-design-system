@@ -139,3 +139,17 @@ export const CharacterTable: Story = {
     </ModernPopover>
   ),
 };
+
+export const AlignCenter: Story = {
+  render: () => (
+    <div style={{ display: "flex", justifyContent: "center" }}>
+      <ModernPopover
+        align="center"
+        width={240}
+        trigger={<ModernButton buttonVariant="secondary">Căn giữa</ModernButton>}
+      >
+        <div style={{ padding: 16 }}>Khung nổi được căn giữa theo nút mở.</div>
+      </ModernPopover>
+    </div>
+  ),
+};

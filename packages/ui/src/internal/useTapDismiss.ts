@@ -38,6 +38,8 @@ export function useTapDismiss(close: () => void): (event: PointerDownOutsideEven
     const removeListeners = () => {
       document.removeEventListener("click", handleClick, true);
       document.removeEventListener("pointercancel", handleCancel, true);
+      document.removeEventListener("pointerdown", handleCancel, true);
+      document.removeEventListener("keydown", handleCancel, true);
       cleanupRef.current = null;
     };
 
@@ -53,5 +55,7 @@ export function useTapDismiss(close: () => void): (event: PointerDownOutsideEven
     cleanupRef.current = removeListeners;
     document.addEventListener("click", handleClick, true);
     document.addEventListener("pointercancel", handleCancel, true);
+    document.addEventListener("pointerdown", handleCancel, true);
+    document.addEventListener("keydown", handleCancel, true);
   }, []);
 }
