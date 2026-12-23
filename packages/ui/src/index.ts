@@ -46,3 +46,9 @@ export {
 export { ModernToggle, type ModernToggleProps } from "./components/ModernToggle";
 export { ModernSearchBar, type ModernSearchBarProps } from "./components/ModernSearchBar";
 export { ModernDropzone, type ModernDropzoneProps } from "./components/ModernDropzone";
+export {
+  ModernSelect,
+  type ModernSelectGroup,
+  type ModernSelectOption,
+  type ModernSelectProps,
+} from "./components/ModernSelect";

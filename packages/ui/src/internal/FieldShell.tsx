@@ -10,6 +10,7 @@ export interface FieldShellProps {
   labelFloating?: boolean;
   alwaysFloated?: boolean;
   floated?: boolean;
+  active?: boolean;
   required?: boolean;
   size?: "small" | "medium";
   fullWidth?: boolean;
@@ -32,6 +33,7 @@ export function FieldShell({
   labelFloating = false,
   alwaysFloated = false,
   floated = false,
+  active = false,
   required = false,
   size = "medium",
   fullWidth = false,
@@ -65,6 +67,7 @@ export function FieldShell({
       className={classes}
       data-has-start={hasStart ? "true" : undefined}
       data-floated={alwaysFloated || floated ? "true" : undefined}
+      data-active={active ? "true" : undefined}
       onClick={(event) => {
         if (disabled) return;
         const target = event.target as HTMLElement | null;
@@ -79,7 +82,7 @@ export function FieldShell({
           return;
         }
         const control = event.currentTarget.querySelector<HTMLElement>(
-          ":scope > input, :scope > textarea",
+          ':scope > input:not([type="hidden"]), :scope > textarea',
         );
         if (control && !control.matches(":disabled")) {
           control.focus();

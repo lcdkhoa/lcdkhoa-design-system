@@ -142,12 +142,13 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernToggle` — `@lcdkhoa/ui/ModernToggle`
 - `ModernSearchBar` — `@lcdkhoa/ui/ModernSearchBar`
 - `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
+- `ModernSelect` — `@lcdkhoa/ui/ModernSelect`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
 ## Form controls
 
-On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
+On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`, `ModernSelect`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
 
 ### Native `<form>` and `react-hook-form`
 

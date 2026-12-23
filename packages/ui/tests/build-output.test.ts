@@ -76,6 +76,8 @@ const MUST_BE_CLIENT = [
   "components/ModernSearchBar/index.cjs",
   "components/ModernDropzone/index.js",
   "components/ModernDropzone/index.cjs",
+  "components/ModernSelect/index.js",
+  "components/ModernSelect/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

@@ -205,13 +205,15 @@
 /* Hover */
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(.error):not(
     :focus-within
-  ):hover
+  ):not([data-active="true"]):hover
   .outline {
   border-color: var(--lh-text-primary);
 }
 
-/* Focus */
+/* Focus (or active while a portaled popup is open) */
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):focus-within
+  .outline,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled))[data-active="true"]
   .outline {
   border-width: var(--lh-input-bw-focus);
 }
@@ -219,6 +221,10 @@
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
     .error
   ):focus-within
+  .outline,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    .error
+  )[data-active="true"]
   .outline {
   border-color: var(--lh-tone-primary-fill);
 }
@@ -226,12 +232,17 @@
 .root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
     .error
   ):focus-within
+  .label,
+.root:not(.disabled):not(:has(> input:disabled)):not(:has(> textarea:disabled)):not(
+    .error
+  )[data-active="true"]
   .label {
   color: var(--lh-tone-primary-text);
 }
 
 /* Pure-CSS floating label trigger states (SSR & uncontrolled safe, direct child only) */
 .root:focus-within .label,
+.root[data-active="true"] .label,
 .root:has(> input:not(:placeholder-shown)) .label,
 .root:has(> textarea:not(:placeholder-shown)) .label,
 .root:has(> input:-webkit-autofill) .label,
@@ -243,6 +254,7 @@
 }
 
 .root:focus-within .legend,
+.root[data-active="true"] .legend,
 .root:has(> input:not(:placeholder-shown)) .legend,
 .root:has(> textarea:not(:placeholder-shown)) .legend,
 .root:has(> input:-webkit-autofill) .legend,
@@ -254,6 +266,8 @@
 
 .withFloatingLabel:focus-within > input::placeholder,
 .withFloatingLabel:focus-within > textarea::placeholder,
+.withFloatingLabel[data-active="true"] > input::placeholder,
+.withFloatingLabel[data-active="true"] > textarea::placeholder,
 .withFloatingLabel[data-has-start="true"] > input::placeholder,
 .withFloatingLabel[data-has-start="true"] > textarea::placeholder,
 .withFloatingLabel[data-floated="true"] > input::placeholder,
@@ -263,12 +277,14 @@
 
 /* Error */
 .error .outline,
-.error:focus-within .outline {
+.error:focus-within .outline,
+.error[data-active="true"] .outline {
   border-color: var(--lh-tone-error-fill);
 }
 
 .error .label,
-.error:focus-within .label {
+.error:focus-within .label,
+.error[data-active="true"] .label {
   color: var(--lh-tone-error-text);
 }
 
