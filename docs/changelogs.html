@@ -702,6 +702,15 @@
             "Measured in Chromium: with Little House's colours an outlined button on the primary foil had a contrast of 1:1 in `nha-nho`, and alert text on it 1.0 to 1.7:1. Little House puts its plan expiry warning and a \"change plan\" button there. How it works: the foil classes set private variables (`--lcd-on-foil`, `--lcd-on-foil-disabled`, `--lcd-alert-base`) that the buttons and the alert read with today's token as the fallback, so nothing changes outside a foil. A new control without a fill must read `--lcd-on-foil` too, and a new component that paints its own card background must be added to the reset list in `ModernStubCard.module.css`. That list uses the fixed class names through `:global(...)`, which is why Storybook now generates the same class names as the build. A `ModernStubCard` inside another one is not supported. Not changed: in `ink-mist` light the focus ring on an alert is 2.84 to 2.96:1 everywhere, which comes from the skin.",
           tags: ["Components", "Tokens"],
         },
+        {
+          id: "D-26",
+          date: "2026-12-23",
+          decision:
+            "**Data components differ from Little House in seven places.** (1) A table with `basePath` always draws its pager when `total` is above 0, also while loading or on an empty page. (2) With a page size selector and no `defaultPageSize`, every pager link carries `pageSize`. (3) Tabs `medium` is one step larger than `small`. (4) A table row ignores events from menus and dialogs opened inside it. (5) Search inside a filter group ignores accents. (6) A sticky table header keeps its titles on one line. (7) Range presets of `ModernDateTimePicker` are never disabled by `minDateTime` or `maxDateTime`.",
+          notes:
+            'The owner agreed to all seven after the review of step 4d. Why: (1) a user on a page past the end had no way back; (2) the next page\'s link lost the chosen size; (3) the prop did nothing in Little House and no caller passes `medium`; (4) React bubbles portal events to the row; (5) "dai so" now finds "Đại số"; (6) a wrapped title is taller than the frame\'s `scroll-padding-top` and hides part of the focused row; (7) Little House never disabled them, step 3 did, and in the filter "Yesterday" then blocked "Last 7 days": a preset replaces both ends, so the limit of one field must not apply. Single-date presets still respect the limits. Traps: `ModernTabs` selects in `onClick`, because Radix selects on mousedown and keydown and the click of the same press then lands on whatever `onChange` opened. The filter popup is modal through `src/internal/PopoverShell.tsx`, so the click that closes it does not reach the page. `ModernPopover` is not modal: inside a dialog, one click on the overlay closes both. That is not fixed yet.',
+          tags: ["Components"],
+        },
       ];
 
       // <</DECISIONS>>

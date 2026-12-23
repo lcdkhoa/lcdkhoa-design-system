@@ -17,7 +17,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Bước 4 (menu, toast, dialog, drawer), plan `docs/superpowers/plans/2026-12-23-step-4-overlays.md`, owner đã duyệt
   (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã vào `main` (PR #6, D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
-- Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đang làm ở nhánh `feat/step-4d-data`.
+- Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã xong ở nhánh `feat/step-4d-data`, chờ owner merge (D-26).
 - Nhánh `release/publish` đã có trên GitHub (D-17), nhưng workflow publish chưa viết: gắn tag lúc này chưa phát hành gì.
 - Chưa kiểm scope npm `@lcdkhoa` còn trống hay không; owner tạo scope trước khi phát hành.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
