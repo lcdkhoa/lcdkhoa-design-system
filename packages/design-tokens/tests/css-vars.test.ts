@@ -86,4 +86,25 @@ describe("skinCssVars", () => {
       nha["--lh-z-tooltip"],
     ]).toEqual(["1200", "1300", "1301", "1400", "1500"]);
   });
+
+  it("emits foil gradients with accessible stops and preserves nha-nho warning foil", () => {
+    const nha = skinCssVars(getSkin("nha-nho"));
+    expect(nha["--lh-foil-warning"]).toBe("linear-gradient(160deg, #E1B966, #C99339)");
+
+    for (const id of SKIN_IDS) {
+      const skin = getSkin(id);
+      const schemes = skin.dark ? (["light", "dark"] as const) : (["light"] as const);
+      for (const scheme of schemes) {
+        const v = skinCssVars(skin, { scheme });
+        for (const tone of ["primary", "warning"] as const) {
+          const foil = v[`--lh-foil-${tone}`]!;
+          const stops = foil.match(/#[0-9A-Fa-f]{6}/g);
+          expect(stops, `${id}/${scheme}/${tone} foil stops`).toHaveLength(2);
+          for (const stop of stops!) {
+            expect(contrast(v[`--lh-tone-${tone}-on`]!, stop)).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+      }
+    }
+  });
 });

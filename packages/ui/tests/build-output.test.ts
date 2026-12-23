@@ -33,6 +33,10 @@ const MUST_BE_SERVER = [
   "components/ModernNumberBadge/index.cjs",
   "components/ModernEmptyState/index.js",
   "components/ModernEmptyState/index.cjs",
+  "components/ModernText/index.js",
+  "components/ModernText/index.cjs",
+  "components/ModernSkeleton/index.js",
+  "components/ModernSkeleton/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [

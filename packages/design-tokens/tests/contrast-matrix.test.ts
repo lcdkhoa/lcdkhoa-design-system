@@ -90,6 +90,15 @@ describe("contrast matrix", () => {
 
         check(`${prefix}/focus-ring@card`, v["--lh-focus-ring"]!, v["--lh-surface-card"]!, 3);
 
+        for (const foilTone of ["primary", "warning"] as const) {
+          const foil = v[`--lh-foil-${foilTone}`]!;
+          const on = v[`--lh-tone-${foilTone}-on`]!;
+          const stops = foil.match(/#[0-9A-Fa-f]{6}/g) ?? [];
+          for (const [i, stop] of stops.entries()) {
+            check(`${prefix}/foil-${foilTone}/on-stop${i}`, on, stop, 4.5);
+          }
+        }
+
         // Component-specific contrast pairs on page and card (minimum 4.5:1)
         const primaryFill = v["--lh-tone-primary-fill"]!;
         const primaryText = v["--lh-tone-primary-text"]!;

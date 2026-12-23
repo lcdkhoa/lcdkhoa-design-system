@@ -45,6 +45,8 @@ const ENTRIES: Record<string, string> = {
   ),
   "components/ModernDialog/index": resolve(srcDir, "components/ModernDialog/index.tsx"),
   "components/ModernFormDrawer/index": resolve(srcDir, "components/ModernFormDrawer/index.tsx"),
+  "components/ModernText/index": resolve(srcDir, "components/ModernText/index.tsx"),
+  "components/ModernSkeleton/index": resolve(srcDir, "components/ModernSkeleton/index.tsx"),
 };
 
 /**
