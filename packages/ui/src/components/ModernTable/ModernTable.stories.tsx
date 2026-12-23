@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import MoreVertIcon from "../../icons/MoreVertIcon";
 import { ModernButton } from "../ModernButton";
 import { ModernChip } from "../ModernChip";
+import { ModernIconButton } from "../ModernIconButton";
 import { ModernMenu } from "../ModernMenu";
 import { ModernPanel } from "../ModernPanel";
 import { ModernTable } from "./index";
@@ -68,9 +70,9 @@ export const WithInteractiveCells: Story = {
             </ModernButton>
             <ModernMenu
               trigger={
-                <ModernButton size="small" buttonVariant="ghost">
-                  …
-                </ModernButton>
+                <ModernIconButton size="small" label={`Thao tác với ${row.name}`}>
+                  <MoreVertIcon size={16} />
+                </ModernIconButton>
               }
               items={[
                 { label: `Sửa ${row.name}`, onSelect: () => {} },
@@ -110,6 +112,16 @@ export const Empty: Story = {
     page: 9,
     basePath: "/teach/students",
     "aria-label": "Bảng trống",
+  },
+};
+
+export const CustomEmptyMessage: Story = {
+  args: {
+    columns: COLUMNS,
+    data: [],
+    rowKey: "id",
+    emptyMessage: "Không tìm thấy học viên nào phù hợp với bộ lọc hiện tại.",
+    "aria-label": "Bảng không có kết quả",
   },
 };
 

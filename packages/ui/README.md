@@ -163,6 +163,10 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernPageContainer` — `@lcdkhoa/ui/ModernPageContainer` (Server Component safe)
 - `ModernAppPage` — `@lcdkhoa/ui/ModernAppPage` (Server Component safe)
 - `ModernLazyBoundary` — `@lcdkhoa/ui/ModernLazyBoundary`
+- `ModernTabs` — `@lcdkhoa/ui/ModernTabs`
+- `ModernPagination` — `@lcdkhoa/ui/ModernPagination`
+- `ModernTable` — `@lcdkhoa/ui/ModernTable`
+- `ModernFilter` — `@lcdkhoa/ui/ModernFilter`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -299,6 +303,14 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
   </ModernDrawerSection>
 </ModernFormDrawer>
 ```
+
+### `ModernTabs`
+
+Passing `children` renders a single `role="tabpanel"` labelled by the active tab; omit `children` (or pass empty content) to render only the tab bar with no `aria-controls`. Keyboard navigation uses manual activation: Arrow keys, Home, and End move focus, and Enter or Space selects the tab.
+
+### `ModernFilter`
+
+Changes made inside the popup stay in a local draft until you click **Apply** (`onApply` receives active groups only; empty groups and blank `["custom", "", ""]` ranges are omitted). Closing the popup discards the draft. **Reset** calls `onApply({})` immediately and closes. Date range groups emit `["today"]`, `["yesterday"]`, `["7days"]`, `["30days"]`, or `["custom", "YYYY-MM-DD", "YYYY-MM-DD"]` in local time.
 
 ### `ModernTable`
 

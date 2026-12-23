@@ -132,9 +132,6 @@ export {
 } from "./components/ModernTable";
 export {
   ModernFilter,
-  countActiveFilters,
-  isGroupActive,
-  pruneInactiveFilters,
   type ModernFilterGroup,
   type ModernFilterMessages,
   type ModernFilterOption,

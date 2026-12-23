@@ -1,10 +1,16 @@
 .root {
   display: block;
+  --lcd-table-header-pad-y: 6px;
+  --lcd-table-header-lh: 24px;
 }
 
 .frame {
   overflow-x: auto;
   overflow-y: auto;
+}
+
+.stickyFrame {
+  scroll-padding-top: calc(var(--lcd-table-header-lh) + 2 * var(--lcd-table-header-pad-y) + 1px);
 }
 
 .frame:focus-visible {
@@ -37,12 +43,11 @@
   text-transform: uppercase;
   letter-spacing: 0.4px;
   font-size: 0.72rem;
-  line-height: 24px;
-  padding: 6px 16px;
+  line-height: var(--lcd-table-header-lh);
+  padding: var(--lcd-table-header-pad-y) 16px;
   background-color: var(--lh-table-header-bg);
   color: var(--lh-table-header-text);
   border-bottom: 1px solid var(--lh-border-subtle);
-  white-space: nowrap;
 }
 
 .sticky .th {

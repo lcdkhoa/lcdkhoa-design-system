@@ -2,6 +2,7 @@
 
 import * as TabsPrimitive from "@radix-ui/react-tabs";
 import { useEffect, useId, useMemo, useRef, type CSSProperties, type ReactNode } from "react";
+import { hasContent } from "../../internal/hasContent";
 import styles from "./ModernTabs.module.css";
 
 export interface ModernTabItem<T extends string | number> {
@@ -40,7 +41,7 @@ export function ModernTabs<T extends string | number>({
 }: ModernTabsProps<T>) {
   const baseId = useId();
   const listRef = useRef<HTMLDivElement | null>(null);
-  const hasPanel = children !== undefined;
+  const hasPanel = hasContent(children);
 
   const valueMap = useMemo(() => {
     const map = new Map<string, T>();
@@ -51,14 +52,10 @@ export function ModernTabs<T extends string | number>({
   }, [items]);
 
   const encodedSelected = encodeTabValue(value);
-  const hasMatch = valueMap.has(encodedSelected);
-  const firstEnabledEncoded = useMemo(() => {
-    if (hasMatch) return undefined;
-    const first = items.find((item) => !item.disabled);
-    return first ? encodeTabValue(first.value) : undefined;
-  }, [hasMatch, items]);
+  const selectedIndex = items.findIndex((item) => encodeTabValue(item.value) === encodedSelected);
+  const hasMatch = selectedIndex !== -1;
   const panelId = `${baseId}-panel`;
-  const selectedTabId = hasMatch ? `${baseId}-tab-${encodedSelected}` : undefined;
+  const selectedTabId = hasMatch ? `${baseId}-tab-${selectedIndex}` : undefined;
 
   useEffect(() => {
     const list = listRef.current;
@@ -90,10 +87,10 @@ export function ModernTabs<T extends string | number>({
       className={listClassName}
       style={style}
     >
-      {items.map((item) => {
+      {items.map((item, index) => {
         const encoded = encodeTabValue(item.value);
-        const isSelected = hasMatch && encoded === encodedSelected;
-        const tabId = `${baseId}-tab-${encoded}`;
+        const isSelected = hasMatch && index === selectedIndex;
+        const tabId = `${baseId}-tab-${index}`;
         return (
           <TabsPrimitive.Trigger
             key={encoded}
@@ -101,7 +98,6 @@ export function ModernTabs<T extends string | number>({
             disabled={item.disabled}
             id={tabId}
             aria-controls={hasPanel && isSelected ? panelId : undefined}
-            tabIndex={encoded === firstEnabledEncoded ? 0 : undefined}
             className={`${styles.tab} ${triggerSizeClass}`}
           >
             {item.icon ? (

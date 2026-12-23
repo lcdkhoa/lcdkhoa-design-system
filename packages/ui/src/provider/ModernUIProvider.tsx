@@ -44,6 +44,13 @@ function defaultNavigate(href: string) {
   window.location.assign(href);
 }
 
+const GROUPED_MESSAGE_KEYS = ["dateTimePicker", "pagination", "filter"] as const;
+type GroupedMessageKey = (typeof GROUPED_MESSAGE_KEYS)[number];
+
+function isGroupedMessageKey(key: keyof ModernMessages): key is GroupedMessageKey {
+  return (GROUPED_MESSAGE_KEYS as readonly string[]).includes(key);
+}
+
 const DEFAULT_CONTEXT: ModernUIContextValue = {
   locale: "vi",
   messages: DEFAULT_MESSAGES.vi,
@@ -77,21 +84,10 @@ export function ModernUIProvider({
       for (const key of Object.keys(messages) as Array<keyof ModernMessages>) {
         const override = messages[key];
         if (override === undefined) continue;
-        if (key === "dateTimePicker") {
-          mergedMessages.dateTimePicker = mergeMessages(
-            baseMessages.dateTimePicker ?? {},
-            override as ModernMessages["dateTimePicker"],
-          );
-        } else if (key === "pagination") {
-          mergedMessages.pagination = mergeMessages(
-            baseMessages.pagination ?? {},
-            override as ModernMessages["pagination"],
-          );
-        } else if (key === "filter") {
-          mergedMessages.filter = mergeMessages(
-            baseMessages.filter ?? {},
-            override as ModernMessages["filter"],
-          );
+        if (isGroupedMessageKey(key) && typeof override === "object") {
+          Object.assign(mergedMessages, {
+            [key]: mergeMessages(baseMessages[key] ?? {}, override),
+          });
         } else {
           Object.assign(mergedMessages, { [key]: override });
         }

@@ -125,13 +125,17 @@ export function ModernTable<T>({
   const frameRef = useRef<HTMLDivElement | null>(null);
   const canStick = stickyHeader && maxHeight !== undefined;
 
-  useScrollableTabStop(frameRef, { axis: canStick ? "both" : "x" });
+  useScrollableTabStop(frameRef, { axis: maxHeight !== undefined ? "both" : "x" });
 
   const resolvedTotal = total ?? data.length;
   const showPager = paginated && basePath != null && resolvedTotal > 0;
   const colSpan = Math.max(1, columns.length);
 
-  const frameClassName = [styles.frame, flush ? styles.flush : styles.framed]
+  const frameClassName = [
+    styles.frame,
+    flush ? styles.flush : styles.framed,
+    canStick ? styles.stickyFrame : "",
+  ]
     .filter(Boolean)
     .join(" ");
 

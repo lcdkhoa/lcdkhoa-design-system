@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useMemo, useState } from "react";
+import MoreVertIcon from "../icons/MoreVertIcon";
 import { ModernAppPage } from "../components/ModernAppPage";
 import { ModernButton } from "../components/ModernButton";
 import { ModernChip } from "../components/ModernChip";
@@ -8,6 +9,7 @@ import {
   type ModernFilterGroup,
   type ModernFilterValues,
 } from "../components/ModernFilter";
+import { ModernIconButton } from "../components/ModernIconButton";
 import { ModernMenu } from "../components/ModernMenu";
 import { ModernPagination } from "../components/ModernPagination";
 import { ModernPanel } from "../components/ModernPanel";
@@ -58,11 +60,6 @@ const FILTER_CONFIG: ModernFilterGroup[] = [
       { value: "active", label: "Đang học" },
       { value: "paused", label: "Tạm dừng" },
     ],
-  },
-  {
-    name: "updatedAt",
-    label: "Cập nhật",
-    type: "dateRange",
   },
 ];
 
@@ -192,9 +189,9 @@ function ListPageExample() {
                   </ModernButton>
                   <ModernMenu
                     trigger={
-                      <ModernButton size="small" buttonVariant="ghost">
-                        …
-                      </ModernButton>
+                      <ModernIconButton size="small" label={`Thao tác với ${row.name}`}>
+                        <MoreVertIcon size={16} />
+                      </ModernIconButton>
                     }
                     items={[
                       { label: "Nhắn tin", onSelect: () => setLastAction(`Nhắn tin: ${row.name}`) },

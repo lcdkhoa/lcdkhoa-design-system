@@ -28,6 +28,12 @@ export function FilterChipGroup({
   messages: ModernFilterMessages;
 }) {
   const [needle, setNeedle] = useState("");
+  const [pinnedValues, setPinnedValues] = useState<ReadonlySet<string>>(() => new Set());
+
+  const updateNeedle = (nextNeedle: string) => {
+    setNeedle(nextNeedle);
+    setPinnedValues(new Set(value));
+  };
 
   const searchable = group.type === "multiselect" && group.searchable === true;
   const trimmed = needle.trim();
@@ -39,6 +45,7 @@ export function FilterChipGroup({
       : group.options.filter(
           (option) =>
             value.includes(option.value) ||
+            pinnedValues.has(option.value) ||
             normalizeForSearch(option.label).includes(normalizedNeedle) ||
             (option.searchText !== undefined &&
               normalizeForSearch(option.searchText).includes(normalizedNeedle)),
@@ -64,8 +71,8 @@ export function FilterChipGroup({
             aria-label={messages.searchInGroup}
             placeholder={messages.searchInGroup}
             value={needle}
-            onChange={(e) => setNeedle(e.target.value)}
-            onClear={() => setNeedle("")}
+            onChange={(e) => updateNeedle(e.target.value)}
+            onClear={() => updateNeedle("")}
             onKeyDown={(e) => {
               if (e.key === "Enter") {
                 e.preventDefault();

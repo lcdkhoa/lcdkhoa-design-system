@@ -20,7 +20,6 @@ import { resolveFilterMessages, type ModernFilterMessages } from "./messages";
 import styles from "./ModernFilter.module.css";
 
 export type { ModernFilterGroup, ModernFilterMessages, ModernFilterOption, ModernFilterValues };
-export { countActiveFilters, isGroupActive, pruneInactiveFilters } from "./filterValues";
 
 export interface ModernFilterProps {
   config: ModernFilterGroup[];
@@ -143,6 +142,7 @@ export function ModernFilter({ config, value, onApply, className, style }: Moder
         >
           <FilterIcon size={16} aria-hidden="true" />
           <span className={styles.triggerLabel}>{msg.button}</span>
+          {activeCount > 0 && " "}
           {activeCount > 0 && <span className={styles.badge}>{activeCount}</span>}
         </button>
       }

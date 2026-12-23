@@ -124,23 +124,55 @@ describe("ModernTabs", () => {
     expect(strTab.hasAttribute("aria-controls")).toBe(false);
   });
 
-  it("selects nothing when value matches no item", () => {
+  it("names the tabpanel even when the tab value contains spaces", () => {
     render(
       <ModernTabs
-        aria-label="Mục"
-        value="missing"
+        aria-label="Lọc"
+        value="Tất cả"
         onChange={() => {}}
         items={[
-          { value: "a", label: "A", disabled: true },
-          { value: "b", label: "B" },
+          { value: "Tất cả", label: "Tất cả" },
+          { value: "Đang học", label: "Đang học" },
         ]}
-      />,
+      >
+        <div>Nội dung tất cả</div>
+      </ModernTabs>,
     );
 
-    for (const tab of screen.getAllByRole("tab")) {
+    expect(screen.getByRole("tabpanel", { name: "Tất cả" })).toBeTruthy();
+  });
+
+  it("selects nothing when value matches no item, enters first enabled tab and leaves on next Tab", async () => {
+    const user = userEvent.setup();
+    render(
+      <div>
+        <ModernTabs
+          aria-label="Mục"
+          value="missing"
+          onChange={() => {}}
+          items={[
+            { value: "a", label: "A", disabled: true },
+            { value: "b", label: "B" },
+            { value: "c", label: "C" },
+          ]}
+        />
+        <button type="button">Sau</button>
+      </div>,
+    );
+
+    const tabs = screen.getAllByRole("tab");
+    for (const tab of tabs) {
       expect(tab.getAttribute("aria-selected")).toBe("false");
     }
-    expect(screen.getByRole("tab", { name: "B" }).getAttribute("tabindex")).toBe("0");
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "B" }));
+
+    await user.keyboard("{ArrowRight}");
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "C" }));
+
+    await user.tab();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Sau" }));
   });
 });
 
@@ -364,5 +396,18 @@ describe("ModernFilter", () => {
     await user.type(screen.getByPlaceholderText("Tìm trong nhóm…"), "dai so");
     expect(screen.getByRole("button", { name: "Đại số" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Vật lý" })).toBeNull();
+  });
+
+  it("keeps focus on a selected non-matching chip after deselecting it while searching", async () => {
+    const user = userEvent.setup();
+    render(<ModernFilter config={config} value={{ subject: ["algebra"] }} onApply={() => {}} />);
+
+    await user.click(screen.getByRole("button", { name: "Bộ lọc 1" }));
+    await user.type(screen.getByPlaceholderText("Tìm trong nhóm…"), "vat ly");
+    const algebraChip = screen.getByRole("button", { name: "Đại số" });
+    await user.click(algebraChip);
+
+    expect(algebraChip.getAttribute("aria-pressed")).toBe("false");
+    expect(document.activeElement).toBe(algebraChip);
   });
 });
