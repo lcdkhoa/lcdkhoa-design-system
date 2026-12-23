@@ -43,6 +43,8 @@ const ENTRIES: Record<string, string> = {
     srcDir,
     "components/ModernLoadingOverlay/index.tsx",
   ),
+  "components/ModernDialog/index": resolve(srcDir, "components/ModernDialog/index.tsx"),
+  "components/ModernFormDrawer/index": resolve(srcDir, "components/ModernFormDrawer/index.tsx"),
 };
 
 /**

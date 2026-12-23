@@ -675,6 +675,15 @@
             "Neither was in the plan approved in D-21; the owner agreed to both after the review of 4a. Radix needs a name for the region that holds the toast. Little House closes the toast on an outside click because its `onClose` also receives MUI's `clickaway`; here a stray click must not remove a message that was not read yet. A toast with `autoHideDuration={null}` therefore needs `showClose`. An app that passes a full `ModernMessages` object must add `notifications` and `locked`.",
           tags: ["Components"],
         },
+        {
+          id: "D-23",
+          date: "2026-12-23",
+          decision:
+            "**How dialogs and drawers are built (step 4b).** Every dialog and drawer goes through `src/internal/ModalShell`, and layers block events through `src/internal/overlayEvents.ts`, never with `stopPropagation()`. The section title of `ModernFormDrawer` uses the `accent` tone. Two focus and stacking limits are accepted for now.",
+          notes:
+            "Radix needs the native event: React's `stopPropagation()` also stops it, and a nested popover then stays open. The only exception is the two focus sentinels in `ModalShell`, which stop their own `focusin` so that Radix does not remember them as the last focused element. `accent` is Little House's secondary colour (`#96311B`). Accepted limits: a popover that is already `open` when its dialog mounts is painted under the dialog (open it afterwards), and in a dialog opened over another one a `focus()` call in a child's `useEffect` is lost (use `autoFocus`). The reviewer found no use of the second in Little House or MayGuy; nobody searched for the first. The review took three rounds and most defects were about focus, which jsdom did not show: check any change to `ModalShell` in a real browser.",
+          tags: ["Components", "Architecture"],
+        },
       ];
 
       // <</DECISIONS>>

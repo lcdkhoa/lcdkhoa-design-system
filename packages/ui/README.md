@@ -149,6 +149,8 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernPopover` — `@lcdkhoa/ui/ModernPopover`
 - `ModernSnackbar` — `@lcdkhoa/ui/ModernSnackbar`
 - `ModernLoadingOverlay` — `@lcdkhoa/ui/ModernLoadingOverlay`
+- `ModernDialog` — `@lcdkhoa/ui/ModernDialog`
+- `ModernFormDrawer` — `@lcdkhoa/ui/ModernFormDrawer`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -244,4 +246,35 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 
 ```tsx
 <ModernLoadingOverlay open={saving} label="Saving…" />
+```
+
+- **`ModernDialog`** — modal dialog using the shared modal shell. `onClose` only asks to close: if your app keeps `open={true}` (for example while saving), the dialog stays open unchanged. A child that calls `stopPropagation()` on an Escape `keydown` event keeps the dialog open (as `ModernSearchBar` does while it has text). Opening focuses the dialog frame unless a descendant has `autoFocus`, which receives initial focus instead. **Do not open MUI popups inside a library dialog** — the dialog blocks pointer events and holds focus, so move those popups to `@lcdkhoa/ui` first. Likewise, a library dialog opened next to an open MUI modal will not receive focus because MUI's focus trap wins: render it inside that MUI modal's children, or move the outer modal to `@lcdkhoa/ui` first.
+
+```tsx
+<ModernDialog
+  open={open}
+  onClose={() => {
+    if (!saving) setOpen(false);
+  }}
+  title="Edit note"
+  showClose
+  footer={<ModernButton onClick={save}>Save</ModernButton>}
+>
+  <ModernTextField autoFocus label="Title" />
+</ModernDialog>
+```
+
+- **`ModernFormDrawer`** — right-side drawer sharing the same modal rules as `ModernDialog` (`onClose` only asks, Escape respects `stopPropagation()`, `autoFocus` sets initial focus). Compose the body with `ModernDrawerSection`.
+
+```tsx
+<ModernFormDrawer
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Course details"
+  footer={<ModernButton onClick={save}>Save</ModernButton>}
+>
+  <ModernDrawerSection title="Basic info">
+    <ModernTextField label="Name" labelPlacement="above" />
+  </ModernDrawerSection>
+</ModernFormDrawer>
 ```

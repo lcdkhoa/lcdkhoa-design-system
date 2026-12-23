@@ -43,6 +43,8 @@ const ENTRIES = [
     name: "ModernLoadingOverlay",
     file: resolve(distDir, "components/ModernLoadingOverlay/index.js"),
   },
+  { name: "ModernDialog", file: resolve(distDir, "components/ModernDialog/index.js") },
+  { name: "ModernFormDrawer", file: resolve(distDir, "components/ModernFormDrawer/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

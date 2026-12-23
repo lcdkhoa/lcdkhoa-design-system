@@ -1,0 +1,71 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  background-color: var(--lh-scrim);
+}
+
+.content {
+  position: fixed;
+  box-sizing: border-box;
+  outline: 0;
+}
+
+.dialog {
+  z-index: var(--lh-z-popup);
+}
+
+.drawer {
+  z-index: var(--lh-z-drawer);
+}
+
+.scrollRegion:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: -2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .overlay {
+    animation: lcdModalOverlayIn 0.2s ease-out;
+  }
+
+  .content.dialog {
+    animation: lcdModalDialogIn 0.2s ease-out;
+  }
+
+  .content.drawer {
+    animation: lcdModalDrawerIn 0.225s cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+@keyframes lcdModalOverlayIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lcdModalDialogIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes lcdModalDrawerIn {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@media (forced-colors: active) {
+  .content {
+    border: 1px solid CanvasText;
+  }
+}
