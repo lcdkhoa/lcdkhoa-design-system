@@ -396,4 +396,20 @@ describe("ModernSelect", () => {
     const trigger = screen.getByRole("combobox", { name: "Subject" });
     expect(trigger.matches(":disabled")).toBe(true);
   });
+
+  it("closes listbox without calling onChange when disabled becomes true while open", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ModernSelect label="Lockable" options={BASIC_OPTIONS} onChange={onChange} />,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Lockable" }));
+    expect(await screen.findByRole("listbox")).toBeTruthy();
+    rerender(
+      <ModernSelect label="Lockable" options={BASIC_OPTIONS} disabled onChange={onChange} />,
+    );
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(onChange).not.toHaveBeenCalled();
+  });
 });

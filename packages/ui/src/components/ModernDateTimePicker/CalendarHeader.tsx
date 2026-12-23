@@ -24,6 +24,7 @@ export interface CalendarHeaderProps {
   yearInputRef: RefObject<HTMLInputElement | null>;
   prevArrowRef: RefObject<HTMLButtonElement | null>;
   nextArrowRef: RefObject<HTMLButtonElement | null>;
+  headerRef?: RefObject<HTMLDivElement | null>;
   onYearInput: (raw: string) => void;
   onOpenMonthView: () => void;
   onOpenYearView: () => void;
@@ -47,6 +48,7 @@ export function CalendarHeader({
   yearInputRef,
   prevArrowRef,
   nextArrowRef,
+  headerRef,
   onYearInput,
   onOpenMonthView,
   onOpenYearView,
@@ -72,7 +74,7 @@ export function CalendarHeader({
         : messages.nextYears;
 
   return (
-    <div className={styles.calendarHeader}>
+    <div ref={headerRef} className={styles.calendarHeader}>
       <div className={styles.headerLeft}>
         {calView === "year" ? (
           <>
@@ -86,6 +88,11 @@ export function CalendarHeader({
               placeholder={messages.yearInput}
               className={styles.yearInput}
               onChange={(e) => onYearInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                }
+              }}
             />
             <span className={styles.decadeLabel}>
               {decadeStart} – {decadeStart + 19}

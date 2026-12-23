@@ -3,9 +3,16 @@
 import { addMonths } from "date-fns/addMonths";
 import { isSameMonth } from "date-fns/isSameMonth";
 import { startOfMonth } from "date-fns/startOfMonth";
-import type { RefObject } from "react";
+import { useRef, type RefObject } from "react";
 import type { ModernLocale } from "../../provider/messages";
-import { clampYear, type DateTimePickerMode, type ModernDateRange } from "./calendar";
+import {
+  clampYear,
+  isYearDisabled,
+  MAX_YEAR,
+  MIN_YEAR,
+  type DateTimePickerMode,
+  type ModernDateRange,
+} from "./calendar";
 import { DayGrid, MonthGrid, YearGrid } from "./CalendarGrid";
 import gridStyles from "./CalendarGrid.module.css";
 import { CalendarHeader } from "./CalendarHeader";
@@ -49,7 +56,18 @@ export function CalendarPanel({
   onPickDay,
   onYearInput,
 }: CalendarPanelProps) {
+  const headerRef = useRef<HTMLDivElement | null>(null);
   const rightMonth = addMonths(popup.view, 1);
+  const minBoundYear = minDateTime ? Math.max(MIN_YEAR, minDateTime.getFullYear()) : MIN_YEAR;
+  const maxBoundYear = maxDateTime ? Math.min(MAX_YEAR, maxDateTime.getFullYear()) : MAX_YEAR;
+
+  const focusHeaderFallback = () => {
+    const first = headerRef.current?.querySelector<HTMLElement>(
+      "button:not(:disabled), input:not(:disabled)",
+    );
+    first?.focus();
+    popup.setFocusViewPending(false);
+  };
 
   const shiftYear = (
     delta: number,
@@ -57,7 +75,17 @@ export function CalendarPanel({
     anchorYear?: number,
     anchorMonth?: number,
   ) => {
-    const ny = clampYear((anchorYear ?? popup.view.getFullYear()) + delta);
+    if (popup.calView === "month") {
+      const targetYear = (anchorYear ?? popup.view.getFullYear()) + delta;
+      if (isYearDisabled(targetYear, minDateTime, maxDateTime)) return;
+    } else if (popup.calView === "year") {
+      if (delta < 0 && popup.decadeStart - 1 < minBoundYear) return;
+      if (delta > 0 && popup.decadeStart + 20 > maxBoundYear) return;
+    }
+    const ny = Math.max(
+      minBoundYear,
+      Math.min(maxBoundYear, clampYear((anchorYear ?? popup.view.getFullYear()) + delta)),
+    );
     const nm = anchorMonth ?? popup.view.getMonth();
     popup.setView(new Date(ny, nm, 1));
     if (popup.calView === "year") {
@@ -87,6 +115,10 @@ export function CalendarPanel({
     }
     popup.setFocusViewPending(true);
   };
+
+  const focusInRight = showDual && isSameMonth(popup.focusedDate, rightMonth);
+  const leftIsActive = !showDual || !focusInRight;
+  const rightIsActive = showDual && focusInRight;
 
   const autoFocusYearCell =
     popup.focusViewPending &&
@@ -119,6 +151,7 @@ export function CalendarPanel({
         yearInputRef={yearInputRef}
         prevArrowRef={prevArrowRef}
         nextArrowRef={nextArrowRef}
+        headerRef={headerRef}
         onYearInput={onYearInput}
         onOpenMonthView={() => {
           popup.setCalView("month");
@@ -158,10 +191,11 @@ export function CalendarPanel({
               focusedDate={popup.focusedDate}
               onFocusDate={popup.setFocusedDate}
               onPickDay={onPickDay}
-              isActiveGrid={!showDual || isSameMonth(popup.focusedDate, popup.view)}
+              isActiveGrid={leftIsActive}
               onEnsureVisible={ensureVisible}
               autoFocusCell={popup.focusViewPending}
               onAutoFocused={() => popup.setFocusViewPending(false)}
+              onNoEnabledCell={focusHeaderFallback}
             />
           ) : popup.calView === "month" ? (
             <MonthGrid
@@ -186,6 +220,7 @@ export function CalendarPanel({
               onPageChange={(delta, fromMonth) => shiftYear(delta, false, undefined, fromMonth)}
               autoFocusCell={popup.focusViewPending}
               onAutoFocused={() => popup.setFocusViewPending(false)}
+              onNoEnabledCell={focusHeaderFallback}
             />
           ) : (
             <YearGrid
@@ -206,6 +241,7 @@ export function CalendarPanel({
               onPageChange={(delta, fromYear) => shiftYear(delta, true, fromYear)}
               autoFocusCell={autoFocusYearCell}
               onAutoFocused={() => popup.setFocusViewPending(false)}
+              onNoEnabledCell={focusHeaderFallback}
             />
           )}
         </div>
@@ -226,10 +262,11 @@ export function CalendarPanel({
                 focusedDate={popup.focusedDate}
                 onFocusDate={popup.setFocusedDate}
                 onPickDay={onPickDay}
-                isActiveGrid={isSameMonth(popup.focusedDate, rightMonth)}
+                isActiveGrid={rightIsActive}
                 onEnsureVisible={ensureVisible}
                 autoFocusCell={popup.focusViewPending}
                 onAutoFocused={() => popup.setFocusViewPending(false)}
+                onNoEnabledCell={focusHeaderFallback}
               />
             </div>
           </>

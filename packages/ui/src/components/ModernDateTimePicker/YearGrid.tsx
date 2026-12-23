@@ -17,6 +17,7 @@ export interface YearGridProps {
   onPageChange?: (deltaYears: number, fromYear: number) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
+  onNoEnabledCell?: () => void;
 }
 
 export function YearGrid({
@@ -31,6 +32,7 @@ export function YearGrid({
   onPageChange,
   autoFocusCell = false,
   onAutoFocused,
+  onNoEnabledCell,
 }: YearGridProps) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
   const thisYear = new Date().getFullYear();
@@ -47,15 +49,19 @@ export function YearGrid({
       const y = decadeStart + i;
       if (!isYearDisabled(y, minDateTime, maxDateTime)) return y;
     }
-    return viewedYear;
+    return -1;
   }, [decadeStart, viewedYear, minDateTime, maxDateTime]);
 
   useEffect(() => {
     if (!autoFocusCell) return;
+    if (tabStopYear < 0) {
+      onNoEnabledCell?.();
+      return;
+    }
     const idx = tabStopYear - decadeStart;
     if (idx >= 0 && idx < 20) refs.current[idx]?.focus();
     onAutoFocused?.();
-  }, [autoFocusCell, tabStopYear, decadeStart, onAutoFocused]);
+  }, [autoFocusCell, tabStopYear, decadeStart, onAutoFocused, onNoEnabledCell]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, y: number) => {
     if (event.key === "PageUp") {
@@ -82,48 +88,53 @@ export function YearGrid({
       aria-label={`${decadeStart} – ${decadeStart + 19}`}
       className={styles.yearGrid}
     >
-      {Array.from({ length: 20 }, (_, i) => {
-        const y = decadeStart + i;
-        const dis = isYearDisabled(y, minDateTime, maxDateTime);
-        const isSelected =
-          !dis &&
-          (mode === "range"
-            ? Boolean(
-                (range[0] && range[0].getFullYear() === y) ||
-                (range[1] && range[1].getFullYear() === y),
-              )
-            : Boolean(single && single.getFullYear() === y));
-        const isCurrent = !dis && viewedYear === y;
-        const isThisYear = thisYear === y;
+      {[0, 4, 8, 12, 16].map((rowStart) => (
+        <div key={rowStart} role="row" className={styles.gridRow}>
+          {[0, 1, 2, 3].map((col) => {
+            const i = rowStart + col;
+            const y = decadeStart + i;
+            const dis = isYearDisabled(y, minDateTime, maxDateTime);
+            const isSelected =
+              !dis &&
+              (mode === "range"
+                ? Boolean(
+                    (range[0] && range[0].getFullYear() === y) ||
+                    (range[1] && range[1].getFullYear() === y),
+                  )
+                : Boolean(single && single.getFullYear() === y));
+            const isCurrent = !dis && viewedYear === y;
+            const isThisYear = thisYear === y;
 
-        const classes = [
-          styles.cellButton,
-          isSelected ? styles.cellSelected : "",
-          !isSelected && isCurrent ? styles.cellCurrent : "",
-          !isSelected && isThisYear ? styles.cellToday : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
+            const classes = [
+              styles.cellButton,
+              isSelected ? styles.cellSelected : "",
+              !isSelected && isCurrent ? styles.cellCurrent : "",
+              !isSelected && isThisYear ? styles.cellToday : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
 
-        return (
-          <button
-            key={y}
-            ref={(el) => {
-              refs.current[i] = el;
-            }}
-            type="button"
-            role="gridcell"
-            disabled={dis}
-            tabIndex={tabStopYear === y ? 0 : -1}
-            aria-selected={isSelected || undefined}
-            className={classes}
-            onClick={() => onSelectYear(y)}
-            onKeyDown={(e) => handleKeyDown(e, y)}
-          >
-            {y}
-          </button>
-        );
-      })}
+            return (
+              <button
+                key={y}
+                ref={(el) => {
+                  refs.current[i] = el;
+                }}
+                type="button"
+                role="gridcell"
+                disabled={dis}
+                tabIndex={tabStopYear === y ? 0 : -1}
+                aria-selected={isSelected || undefined}
+                className={classes}
+                onClick={() => onSelectYear(y)}
+                onKeyDown={(e) => handleKeyDown(e, y)}
+              >
+                {y}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

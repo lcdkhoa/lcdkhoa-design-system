@@ -36,6 +36,7 @@ export interface CalendarGridProps {
   onEnsureVisible?: (next: Date) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
+  onNoEnabledCell?: () => void;
 }
 
 export function DayGrid({
@@ -54,6 +55,7 @@ export function DayGrid({
   onEnsureVisible,
   autoFocusCell = false,
   onAutoFocused,
+  onNoEnabledCell,
 }: CalendarGridProps) {
   const weekdays = useMemo(() => getWeekdayHeaders(locale), [locale]);
   const days = useMemo(() => monthDays(month), [month]);
@@ -81,13 +83,17 @@ export function DayGrid({
   }, [isActiveGrid, focusedDate, month, days, minDateTime, maxDateTime]);
 
   useEffect(() => {
-    if (!autoFocusCell || !isActiveGrid || !activeKey) return;
+    if (!autoFocusCell || !isActiveGrid) return;
+    if (!activeKey) {
+      onNoEnabledCell?.();
+      return;
+    }
     const el = cellRefs.current.get(activeKey);
     if (el) {
       el.focus();
       onAutoFocused?.();
     }
-  }, [autoFocusCell, isActiveGrid, activeKey, onAutoFocused]);
+  }, [autoFocusCell, isActiveGrid, activeKey, onAutoFocused, onNoEnabledCell]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, day: Date) => {
     const next = moveFocusedDay(day, event.key, event.shiftKey, minDateTime, maxDateTime);
@@ -190,6 +196,7 @@ export interface MonthGridProps {
   onPageChange?: (deltaYears: number, fromMonth: number) => void;
   autoFocusCell?: boolean;
   onAutoFocused?: () => void;
+  onNoEnabledCell?: () => void;
 }
 
 export function MonthGrid({
@@ -206,6 +213,7 @@ export function MonthGrid({
   onPageChange,
   autoFocusCell = false,
   onAutoFocused,
+  onNoEnabledCell,
 }: MonthGridProps) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
 
@@ -214,14 +222,18 @@ export function MonthGrid({
     for (let m = 0; m < 12; m++) {
       if (!isMonthDisabled(year, m, minDateTime, maxDateTime)) return m;
     }
-    return viewedMonth;
+    return -1;
   }, [year, viewedMonth, minDateTime, maxDateTime]);
 
   useEffect(() => {
     if (!autoFocusCell) return;
+    if (tabStopMonth < 0) {
+      onNoEnabledCell?.();
+      return;
+    }
     refs.current[tabStopMonth]?.focus();
     onAutoFocused?.();
-  }, [autoFocusCell, tabStopMonth, year, onAutoFocused]);
+  }, [autoFocusCell, tabStopMonth, year, onAutoFocused, onNoEnabledCell]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, m: number) => {
     if (event.key === "PageUp") {
@@ -242,49 +254,54 @@ export function MonthGrid({
 
   return (
     <div role="grid" aria-label={String(year)} className={styles.monthGrid}>
-      {Array.from({ length: 12 }, (_, m) => {
-        const d = new Date(year, m, 1);
-        const dis = isMonthDisabled(year, m, minDateTime, maxDateTime);
-        const isSelected =
-          !dis &&
-          (mode === "range"
-            ? Boolean(
-                (range[0] && range[0].getFullYear() === year && range[0].getMonth() === m) ||
-                (range[1] && range[1].getFullYear() === year && range[1].getMonth() === m),
-              )
-            : Boolean(single && single.getFullYear() === year && single.getMonth() === m));
-        const isCurrent = !dis && viewedMonth === m;
-        const label = messages.monthLabel
-          .replace("{n}", String(m + 1))
-          .replace("{name}", formatLocalized(d, "LLL", locale));
+      {[0, 3, 6, 9].map((rowStart) => (
+        <div key={rowStart} role="row" className={styles.gridRow}>
+          {[0, 1, 2].map((col) => {
+            const m = rowStart + col;
+            const d = new Date(year, m, 1);
+            const dis = isMonthDisabled(year, m, minDateTime, maxDateTime);
+            const isSelected =
+              !dis &&
+              (mode === "range"
+                ? Boolean(
+                    (range[0] && range[0].getFullYear() === year && range[0].getMonth() === m) ||
+                    (range[1] && range[1].getFullYear() === year && range[1].getMonth() === m),
+                  )
+                : Boolean(single && single.getFullYear() === year && single.getMonth() === m));
+            const isCurrent = !dis && viewedMonth === m;
+            const label = messages.monthLabel
+              .replace("{n}", String(m + 1))
+              .replace("{name}", formatLocalized(d, "LLL", locale));
 
-        const classes = [
-          styles.cellButton,
-          isSelected ? styles.cellSelected : "",
-          !isSelected && isCurrent ? styles.cellCurrent : "",
-        ]
-          .filter(Boolean)
-          .join(" ");
+            const classes = [
+              styles.cellButton,
+              isSelected ? styles.cellSelected : "",
+              !isSelected && isCurrent ? styles.cellCurrent : "",
+            ]
+              .filter(Boolean)
+              .join(" ");
 
-        return (
-          <button
-            key={m}
-            ref={(el) => {
-              refs.current[m] = el;
-            }}
-            type="button"
-            role="gridcell"
-            disabled={dis}
-            tabIndex={tabStopMonth === m ? 0 : -1}
-            aria-selected={isSelected || undefined}
-            className={classes}
-            onClick={() => onSelectMonth(m)}
-            onKeyDown={(e) => handleKeyDown(e, m)}
-          >
-            {label}
-          </button>
-        );
-      })}
+            return (
+              <button
+                key={m}
+                ref={(el) => {
+                  refs.current[m] = el;
+                }}
+                type="button"
+                role="gridcell"
+                disabled={dis}
+                tabIndex={tabStopMonth === m ? 0 : -1}
+                aria-selected={isSelected || undefined}
+                className={classes}
+                onClick={() => onSelectMonth(m)}
+                onKeyDown={(e) => handleKeyDown(e, m)}
+              >
+                {label}
+              </button>
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }

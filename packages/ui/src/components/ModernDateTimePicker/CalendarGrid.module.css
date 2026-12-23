@@ -103,6 +103,10 @@
   min-height: 224px;
 }
 
+.gridRow {
+  display: contents;
+}
+
 .cellButton {
   padding: 6px 8px;
   border: 0;

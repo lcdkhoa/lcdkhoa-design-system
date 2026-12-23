@@ -5,6 +5,7 @@ import type { FocusEventHandler, ReactNode, Ref, RefObject } from "react";
 import CalendarIcon from "../../icons/CalendarIcon";
 import ClockIcon from "../../icons/ClockIcon";
 import { FieldShell } from "../../internal/FieldShell";
+import srOnlyStyles from "../../internal/srOnly.module.css";
 import { ValidationProxy } from "../../internal/ValidationProxy";
 import type { DateTimePickerMode } from "./calendar";
 import styles from "./PickerTrigger.module.css";
@@ -16,6 +17,7 @@ export interface PickerTriggerProps {
   label?: ReactNode;
   isFloating: boolean;
   hasValue: boolean;
+  isFilled?: boolean;
   open: boolean;
   required: boolean;
   disabled: boolean;
@@ -25,6 +27,7 @@ export interface PickerTriggerProps {
   displayText: string;
   placeholder: string;
   ariaLabel?: string;
+  ariaLabelId?: string;
   ariaLabelledBy?: string;
   describedBy?: string;
   onBlur: FocusEventHandler<HTMLButtonElement>;
@@ -40,6 +43,7 @@ export function PickerTrigger({
   label,
   isFloating,
   hasValue,
+  isFilled = hasValue,
   open,
   required,
   disabled,
@@ -49,6 +53,7 @@ export function PickerTrigger({
   displayText,
   placeholder,
   ariaLabel,
+  ariaLabelId,
   ariaLabelledBy,
   describedBy,
   onBlur,
@@ -69,6 +74,12 @@ export function PickerTrigger({
 
   return (
     <div className={styles.fieldWrap}>
+      {ariaLabel && ariaLabelId ? (
+        <span id={ariaLabelId} className={srOnlyStyles.srOnly}>
+          {ariaLabel}
+        </span>
+      ) : null}
+
       <FieldShell
         id={fieldId}
         label={label}
@@ -89,7 +100,6 @@ export function PickerTrigger({
             type="button"
             disabled={disabled}
             className={triggerClasses}
-            aria-label={ariaLabel}
             aria-labelledby={ariaLabelledBy}
             aria-describedby={describedBy}
             aria-invalid={error ? true : undefined}
@@ -114,7 +124,7 @@ export function PickerTrigger({
       <ValidationProxy
         required={required}
         disabled={disabled}
-        filled={hasValue}
+        filled={isFilled}
         targetRef={triggerRef}
       />
     </div>

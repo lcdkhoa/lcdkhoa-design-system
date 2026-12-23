@@ -22,6 +22,7 @@ export interface PickerPopoverProps {
   messages: ModernDateTimePickerMessages;
   portalContainer: HTMLElement | null;
   labelId?: string;
+  dialogLabelledBy: string;
   valueId: string;
   displayText: string;
   single: Date | null;
@@ -43,6 +44,7 @@ export interface PickerPopoverProps {
   minWheelRef: RefObject<TimeWheelHandle | null>;
   ampmWheelRef: RefObject<TimeWheelHandle | null>;
   onChangeTime: (nextH24: number, nextMin: number) => void;
+  onScrollCommit?: () => void;
   onPickDay: (day: Date) => void;
   onYearInput: (raw: string) => void;
   onClear: () => void;
@@ -57,8 +59,7 @@ export function PickerPopover({
   locale,
   messages,
   portalContainer,
-  labelId,
-  valueId,
+  dialogLabelledBy,
   displayText,
   single,
   range,
@@ -79,6 +80,7 @@ export function PickerPopover({
   minWheelRef,
   ampmWheelRef,
   onChangeTime,
+  onScrollCommit,
   onPickDay,
   onYearInput,
   onClear,
@@ -91,7 +93,7 @@ export function PickerPopover({
         ref={contentRef}
         role="dialog"
         align="start"
-        aria-labelledby={labelId ?? valueId}
+        aria-labelledby={dialogLabelledBy}
         sideOffset={6}
         collisionPadding={8}
         className={styles.popover}
@@ -126,6 +128,7 @@ export function PickerPopover({
               minWheelRef={minWheelRef}
               ampmWheelRef={ampmWheelRef}
               onChangeTime={onChangeTime}
+              onScrollCommit={onScrollCommit}
             />
           ) : (
             <CalendarPanel
@@ -159,6 +162,7 @@ export function PickerPopover({
               minWheelRef={minWheelRef}
               ampmWheelRef={ampmWheelRef}
               onChangeTime={onChangeTime}
+              onScrollCommit={onScrollCommit}
             />
           ) : null}
           {popup.isNarrow ? presetsElement : null}

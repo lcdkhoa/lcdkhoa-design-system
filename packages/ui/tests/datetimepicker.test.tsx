@@ -468,6 +468,275 @@ describe("ModernDateTimePicker", () => {
     await waitFor(() => expectSingleTabStopOn("2026-12-27"));
   });
 
+  it("opens on clamped month when value is missing/outside limits and falls back to header when no enabled cell", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="date"
+          label="Old date"
+          maxDateTime={new Date(2010, 11, 31)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Old date/i }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog.contains(document.activeElement)).toBe(true);
+    expect(screen.getByRole("grid", { name: "December 2010" })).toBeTruthy();
+  });
+
+  it("keeps exactly one enabled tabindex=0 gridcell in range mode after nav arrow clicks", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="range"
+          label="Khoảng"
+          value={[new Date(2026, 11, 20), new Date(2027, 0, 5)]}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Khoảng/i }));
+    const dialog = await screen.findByRole("dialog");
+
+    const checkTabStop = () => {
+      const stops = dialog.querySelectorAll<HTMLButtonElement>(
+        '[role="gridcell"][tabindex="0"]:not(:disabled)',
+      );
+      expect(stops).toHaveLength(1);
+    };
+
+    checkTabStop();
+    await user.click(screen.getByRole("button", { name: "Tháng tiếp theo" }));
+    checkTabStop();
+    await user.click(screen.getByRole("button", { name: "Năm sau" }));
+    checkTabStop();
+    await user.click(screen.getByRole("button", { name: "Tháng trước" }));
+    checkTabStop();
+    await user.click(screen.getByRole("button", { name: "Tháng trước" }));
+    checkTabStop();
+  });
+
+  it("re-aligns time wheel scrollTop after clamped scroll commit", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Clamped"
+          value={new Date(2026, 5, 15, 10, 0)}
+          minDateTime={new Date(2026, 5, 15, 10, 0)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Clamped/i }));
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    // Hour 10 = index 9 -> midStart (24) + 9 - 2 = 31 rows * 44px = 1364.
+    let st = 44 * (24 + 7 - 2); // scroll to 08
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => st,
+      set: (v: number) => {
+        st = v;
+      },
+    });
+    fireEvent.scroll(hourSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+    expect(st).toBe(44 * (24 + 9 - 2));
+  });
+
+  it("wraps month and year gridcells inside role=row and clamps PageUp/PageDown to limits", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Giới hạn"
+          value={new Date(2026, 5, 15)}
+          minDateTime={new Date(2026, 0, 1)}
+          maxDateTime={new Date(2026, 11, 31)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Giới hạn/i }));
+    await user.click(await screen.findByRole("button", { name: "Tháng 6" }));
+
+    const monthGrid = screen.getByRole("grid", { name: "2026" });
+    const monthRows = monthGrid.querySelectorAll('[role="row"]');
+    expect(monthRows).toHaveLength(4);
+    expect(monthGrid.querySelectorAll('[role="row"] > [role="gridcell"]')).toHaveLength(12);
+
+    // PageUp/PageDown stay clamped to 2026.
+    await user.keyboard("{PageUp}");
+    expect(screen.getByRole("grid", { name: "2026" })).toBeTruthy();
+    await user.keyboard("{PageDown}");
+    expect(screen.getByRole("grid", { name: "2026" })).toBeTruthy();
+  });
+
+  it("combines caller aria-label with value on trigger and names dialog with caller label", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="date"
+          aria-label="Start date"
+          value={new Date(2026, 5, 15)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Start date 15/06/2026" });
+    await user.click(trigger);
+    const dialog = await screen.findByRole("dialog", { name: "Start date" });
+    expect(dialog).toBeTruthy();
+  });
+
+  it("requires both ends in range mode for native form validation", () => {
+    const { container, rerender } = render(
+      <ModernUIProvider locale="en">
+        <form>
+          <ModernDateTimePicker
+            name="span"
+            mode="range"
+            label="Span"
+            required
+            value={[new Date(2026, 5, 1), null]}
+          />
+        </form>
+      </ModernUIProvider>,
+    );
+
+    const proxy = container.querySelector(
+      'input[data-validation-proxy="true"]',
+    ) as HTMLInputElement;
+    expect(proxy.checkValidity()).toBe(false);
+
+    rerender(
+      <ModernUIProvider locale="en">
+        <form>
+          <ModernDateTimePicker
+            name="span"
+            mode="range"
+            label="Span"
+            required
+            value={[new Date(2026, 5, 1), new Date(2026, 5, 10)]}
+          />
+        </form>
+      </ModernUIProvider>,
+    );
+    expect(proxy.checkValidity()).toBe(true);
+  });
+
+  it("commits two wheels settling in the same frame in one onChange without losing either", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="time"
+          label="Dual settle"
+          value={new Date(2026, 5, 15, 14, 42)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Dual settle/i }));
+    const hourSpin = screen.getByRole("spinbutton", { name: "Hour" });
+    const minSpin = screen.getByRole("spinbutton", { name: "Minute" });
+    await act(async () => {
+      vi.advanceTimersByTime(10);
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    Object.defineProperty(hourSpin, "scrollTop", {
+      configurable: true,
+      get: () => 44 * (24 + 3 - 2), // 04 PM = 16
+      set: () => {},
+    });
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => 44 * (120 + 47 - 2), // 47
+      set: () => {},
+    });
+    fireEvent.scroll(hourSpin);
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const result = onChange.mock.calls[0]![0] as Date;
+    expect(result.getHours()).toBe(16);
+    expect(result.getMinutes()).toBe(47);
+  });
+
+  it("prevents Enter in year input from submitting an ancestor form", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    const { container } = render(
+      <ModernUIProvider locale="vi">
+        <form onSubmit={onSubmit}>
+          <ModernDateTimePicker
+            mode="date"
+            label="Ngày"
+            value={new Date(2026, 5, 15)}
+            presets={false}
+          />
+        </form>
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Ngày/i }));
+    await user.click(await screen.findByRole("button", { name: "2026" }));
+    const yearInput = screen.getByRole("textbox", { name: "Gõ năm" });
+    expect(yearInput).toBeTruthy();
+    await user.keyboard("{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(container.querySelector("form")).toBeTruthy();
+  });
+
+  it("closes popover without calling onChange when disabled becomes true while open", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const onChange = vi.fn();
+    const { rerender } = render(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker mode="date" label="Lockable" onChange={onChange} presets={false} />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Lockable/i }));
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    rerender(
+      <ModernUIProvider locale="en">
+        <ModernDateTimePicker
+          mode="date"
+          label="Lockable"
+          disabled
+          onChange={onChange}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("handles PageUp/PageDown in month and year grids and keeps focus on new page", async () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
     render(

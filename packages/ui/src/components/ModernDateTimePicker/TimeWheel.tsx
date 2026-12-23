@@ -31,6 +31,7 @@ export interface TimeWheelProps {
   ariaDecrease: string;
   pageStep?: number;
   cyclic?: boolean;
+  onScrollCommit?: () => void;
   ref?: Ref<TimeWheelHandle>;
 }
 
@@ -51,6 +52,7 @@ export function TimeWheel({
   ariaDecrease,
   pageStep = 1,
   cyclic = false,
+  onScrollCommit,
   ref,
 }: TimeWheelProps) {
   const N = labels.length;
@@ -63,11 +65,13 @@ export function TimeWheel({
   const typeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indexRef = useRef(index);
   const onIndexRef = useRef(onIndex);
+  const onScrollCommitRef = useRef(onScrollCommit);
 
   useEffect(() => {
     indexRef.current = index;
     onIndexRef.current = onIndex;
-  }, [index, onIndex]);
+    onScrollCommitRef.current = onScrollCommit;
+  }, [index, onIndex, onScrollCommit]);
 
   const clamp = useCallback((i: number) => Math.max(0, Math.min(N - 1, i)), [N]);
   const wrap = useCallback((i: number) => ((i % N) + N) % N, [N]);
@@ -159,16 +163,21 @@ export function TimeWheel({
     if (commitTimerRef.current !== null) clearTimeout(commitTimerRef.current);
     commitTimerRef.current = setTimeout(() => {
       commitTimerRef.current = null;
-      const next = pendingIndexRef.current;
-      pendingIndexRef.current = null;
-      if (next === null) return;
-      if (cyclic) {
-        const target = topFor(next);
-        if (Math.abs(el.scrollTop - target) > 0.5) {
-          setScrollProgrammatically(el, target);
-        }
+      if (onScrollCommitRef.current) {
+        onScrollCommitRef.current();
+      } else {
+        const next = takePending();
+        if (next !== null) onIndexRef.current(next);
       }
-      if (next !== indexRef.current) onIndexRef.current(next);
+      // Always re-align scrollTop to the authoritative index (handles clamped/rejected values).
+      queueMicrotask(() => {
+        const currentEl = scrollRef.current;
+        if (!currentEl) return;
+        const target = topFor(indexRef.current);
+        if (Math.abs(currentEl.scrollTop - target) > 0.5) {
+          setScrollProgrammatically(currentEl, target);
+        }
+      });
     }, 110);
   };
 

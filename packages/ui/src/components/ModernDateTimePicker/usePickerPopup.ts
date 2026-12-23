@@ -13,6 +13,7 @@ import {
   type DateTimePickerMode,
   type ModernDateRange,
 } from "./calendar";
+import { clampDayToBounds } from "./navigation";
 
 export function initialFocusDate(
   mode: DateTimePickerMode,
@@ -133,7 +134,9 @@ export function usePickerPopup({
   }, [open, focusViewPending, calView, focusYearCell, yearInputRef]);
 
   const resetOnOpen = () => {
-    const baseMonth = startOfMonth(single ?? range[0] ?? new Date());
+    const rawCandidate = mode === "range" ? range[0] : single;
+    const clampedBase = clampDayToBounds(rawCandidate ?? new Date(), minDateTime, maxDateTime);
+    const baseMonth = startOfMonth(clampedBase);
     setView(baseMonth);
     setCalView("day");
     setYearDraft("");

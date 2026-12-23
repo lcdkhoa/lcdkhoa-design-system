@@ -108,6 +108,15 @@ export function ModernSelect({
   const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
   const [open, setOpen] = useState(false);
 
+  // Close immediately without calling onChange if disabled becomes true while open.
+  useEffect(() => {
+    if (disabled && open) {
+      openRef.current = false;
+      pendingBlurRef.current = null;
+      setOpen(false);
+    }
+  }, [disabled, open]);
+
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const openRef = useRef(false);

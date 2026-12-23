@@ -5,7 +5,7 @@ import { isAfter } from "date-fns/isAfter";
 import { isBefore } from "date-fns/isBefore";
 import { startOfDay } from "date-fns/startOfDay";
 import { startOfMonth } from "date-fns/startOfMonth";
-import { useId, useMemo, useRef, useState, type FocusEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FocusEvent } from "react";
 import { hasContent } from "../../internal/hasContent";
 import { mergeRefs } from "../../internal/mergeRefs";
 import { useModernUI } from "../../provider/ModernUIProvider";
@@ -43,6 +43,13 @@ export type {
   ModernDateTimePickerMessages,
   ModernDateTimePickerProps,
 };
+
+const PLACEHOLDER_KEY = {
+  date: "placeholderDate",
+  time: "placeholderTime",
+  range: "placeholderRange",
+  datetime: "placeholderDateTime",
+} as const;
 
 export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const {
@@ -102,6 +109,17 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const mergedRef = useMemo(() => mergeRefs(triggerRef, ref), [ref]);
 
   const [open, setOpen] = useState(false);
+
+  // Close immediately without calling onChange if disabled becomes true while open.
+  useEffect(() => {
+    if (disabled && open) {
+      hourWheelRef.current?.takePending();
+      minWheelRef.current?.takePending();
+      ampmWheelRef.current?.takePending();
+      openRef.current = false;
+      setOpen(false);
+    }
+  }, [disabled, open]);
   const { single, range, commitSingle, commitRange } = usePickerValue({
     isRange,
     value,
@@ -218,16 +236,9 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   };
 
   const displayText = formatDisplayText(mode, single, range, locale);
-  const ph =
-    placeholder ??
-    (mode === "date"
-      ? msg.placeholderDate
-      : mode === "time"
-        ? msg.placeholderTime
-        : mode === "range"
-          ? msg.placeholderRange
-          : msg.placeholderDateTime);
+  const ph = placeholder ?? msg[PLACEHOLDER_KEY[mode]];
   const hasValue = isRange ? Boolean(range[0] || range[1]) : isValidDate(single);
+  const isFilled = isRange ? Boolean(range[0] && range[1]) : isValidDate(single);
   const isFloating = hasContent(label) && labelPlacement === "floating";
   const isAbove = hasContent(label) && labelPlacement === "above";
   const showDual = isRange && !popup.isNarrow && popup.calView === "day";
@@ -237,14 +248,14 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     !isRange && presets !== false && !customPresets ? filterDefaultPresetsForMode(mode) : undefined;
   const activeRangePresets = !isRange && mode === "date" ? rangePresets : undefined;
   const showPresets =
-    mode !== "range" &&
+    !isRange &&
     mode !== "time" &&
-    (Boolean(activeRangePresets?.length) ||
-      Boolean(customPresets?.length) ||
-      Boolean(defaultPresets?.length));
+    Boolean(activeRangePresets?.length || customPresets?.length || defaultPresets?.length);
 
-  const triggerLabelledBy =
-    ariaLabelledBy ?? (labelId ? `${labelId} ${valueId}` : ariaLabel ? undefined : valueId);
+  const ariaLabelId = ariaLabel ? `${fieldId}-aria-label` : undefined;
+  const primaryLabelId = ariaLabelledBy ?? ariaLabelId ?? labelId;
+  const triggerLabelledBy = primaryLabelId ? `${primaryLabelId} ${valueId}` : valueId;
+  const dialogLabelledBy = labelId ?? ariaLabelledBy ?? ariaLabelId ?? valueId;
 
   const presetsElement = showPresets ? (
     <PresetsRail
@@ -300,6 +311,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           label={label}
           isFloating={isFloating}
           hasValue={hasValue}
+          isFilled={isFilled}
           open={open}
           required={required}
           disabled={disabled}
@@ -309,6 +321,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           displayText={displayText}
           placeholder={ph}
           ariaLabel={ariaLabel}
+          ariaLabelId={ariaLabelId}
           ariaLabelledBy={triggerLabelledBy}
           describedBy={describedBy}
           onBlur={handleTriggerBlur}
@@ -324,6 +337,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           locale={locale}
           messages={msg}
           portalContainer={portalContainer}
+          dialogLabelledBy={dialogLabelledBy}
           labelId={labelId}
           valueId={valueId}
           displayText={displayText}
@@ -346,6 +360,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           minWheelRef={minWheelRef}
           ampmWheelRef={ampmWheelRef}
           onChangeTime={setTime}
+          onScrollCommit={flushWheels}
           onPickDay={pickDay}
           onYearInput={handleYearInput}
           onClear={() => (isRange ? commitRange([null, null]) : commitSingle(null))}
@@ -354,31 +369,16 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
         />
       </PopoverPrimitive.Root>
 
-      {name !== undefined ? (
-        isRange ? (
-          <>
-            <input
-              type="hidden"
-              name={name}
-              value={formatHiddenValue(range[0], "date")}
-              disabled={disabled}
-            />
-            <input
-              type="hidden"
-              name={name}
-              value={formatHiddenValue(range[1], "date")}
-              disabled={disabled}
-            />
-          </>
-        ) : (
+      {name !== undefined &&
+        (isRange ? range : [single]).map((d, idx) => (
           <input
+            key={idx}
             type="hidden"
             name={name}
-            value={formatHiddenValue(single, mode)}
+            value={formatHiddenValue(d, isRange ? "date" : mode)}
             disabled={disabled}
           />
-        )
-      ) : null}
+        ))}
 
       {hasContent(helperText) ? (
         <p
