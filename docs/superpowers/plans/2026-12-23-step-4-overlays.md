@@ -57,7 +57,7 @@ Nhóm dữ liệu và bố cục của spec mục 10 (Table, Tabs, Filter, AppPa
 - [ ] Gói token phát thêm, ở mọi skin và cả hai chế độ: `--lh-elevation-6` (lớp chờ), `--lh-elevation-16` (drawer), cùng công thức `buildElevation`; `--lh-shadow-dialog` = `0 12px 40px` màu primary 18%; `--lh-shadow-toast` = `0 10px 32px rgba(0,0,0,0.28)`; `--lh-z-drawer: 1200`, `--lh-z-overlay: 1301`, `--lh-z-toast: 1400`. Nền mờ dùng `--lh-scrim` đã có, không thêm biến mới.
 - [ ] Test chốt: ở `nha-nho` sáng, từng giá trị bằng đúng số trong baseline. `littlehouse-css-vars.json` không đổi.
 - [ ] `ModernMessages` thêm `locked`: Đã khoá / Locked.
-- [ ] `ModernMessages` thêm `notifications`: Thông báo / Notifications. Radix cần tên cho vùng toast; thêm khi làm Task 4, chủ repo chưa xác nhận.
+- [ ] `ModernMessages` thêm `notifications`: Thông báo / Notifications. Radix cần tên cho vùng toast; thêm khi làm Task 4, owner đồng ý (D-22).
 - [ ] Commit `feat(tokens): overlay variables`.
 
 ### Task 2: `ModernMenu`, `ModernImportButton`
@@ -247,7 +247,7 @@ interface ModernDrawerSectionProps {
 - Menu nhận `trigger` và `items`, thay cho `anchorEl`, `open`, `onClose` và các thẻ `MenuItem`.
 - Mục đang chọn có dấu tích. Mục khoá đọc được là đã khoá.
 - Toast lỗi dùng dấu chấm than thay cho dấu ×.
-- Bấm ra ngoài không đóng toast. LH đóng, vì `onClose` nhận cả lý do `clickaway` của MUI. Phát hiện khi review 4a, sau lúc duyệt plan; chủ repo chưa xác nhận.
+- Bấm ra ngoài không đóng toast. LH đóng, vì `onClose` nhận cả lý do `clickaway` của MUI. Phát hiện khi review 4a, sau lúc duyệt plan; owner đồng ý giữ (D-22).
 - Lớp chờ chặn cả bàn phím. LH chỉ chặn chuột, nên vẫn gửi trùng được bằng Enter.
 - `anchorOrigin` thành `position` với bốn giá trị; `contentSx` thành `contentClassName`; `DrawerSection` thành `ModernDrawerSection`.
 
