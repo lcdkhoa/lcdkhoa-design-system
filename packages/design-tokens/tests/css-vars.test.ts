@@ -66,4 +66,24 @@ describe("skinCssVars", () => {
     expect(dark["--lh-z-popup"]).toBe("1300");
     expect(dark["--lh-z-tooltip"]).toBe("1500");
   });
+
+  it("emits overlay shadows and layers", () => {
+    const nha = skinCssVars(getSkin("nha-nho"));
+    expect(nha["--lh-elevation-6"]).toBe(
+      "0px 6px 13.2px rgba(28,36,28,0.112), 0px 3px 6px rgba(28,36,28,0.066)",
+    );
+    expect(nha["--lh-elevation-16"]).toBe(
+      "0px 16px 35.2px rgba(28,36,28,0.232), 0px 8px 16px rgba(28,36,28,0.126)",
+    );
+    expect(nha["--lh-shadow-dialog"]).toBe("0 12px 40px rgba(31,92,67,0.18)");
+    expect(nha["--lh-shadow-toast"]).toBe("0 10px 32px rgba(0,0,0,0.28)");
+    expect(nha["--lh-scrim"]).toBe("rgba(0,0,0,0.5)");
+    expect([
+      nha["--lh-z-drawer"],
+      nha["--lh-z-popup"],
+      nha["--lh-z-overlay"],
+      nha["--lh-z-toast"],
+      nha["--lh-z-tooltip"],
+    ]).toEqual(["1200", "1300", "1301", "1400", "1500"]);
+  });
 });
