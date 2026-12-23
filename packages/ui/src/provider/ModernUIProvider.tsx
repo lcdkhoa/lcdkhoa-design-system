@@ -70,7 +70,7 @@ export function ModernUIProvider({
         if (override === undefined) continue;
         if (key === "dateTimePicker") {
           mergedMessages.dateTimePicker = {
-            ...parent.messages.dateTimePicker,
+            ...baseMessages.dateTimePicker,
             ...(override as ModernMessages["dateTimePicker"]),
           };
         } else {

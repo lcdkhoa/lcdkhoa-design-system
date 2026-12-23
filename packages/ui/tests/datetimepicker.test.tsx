@@ -397,6 +397,22 @@ describe("ModernDateTimePicker", () => {
     expect(screen.getByRole("button", { name: "Reset date" })).toBeTruthy();
   });
 
+  it("does not leak parent dateTimePicker message overrides when nested provider changes locale", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi" messages={{ dateTimePicker: { done: "Xong rồi" } }}>
+        <ModernUIProvider locale="en" messages={{ dateTimePicker: { clear: "Reset date" } }}>
+          <ModernDateTimePicker mode="date" label="Child" presets={false} />
+        </ModernUIProvider>
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Child/i }));
+    expect(await screen.findByRole("button", { name: "Done" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Xong rồi" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Reset date" })).toBeTruthy();
+  });
+
   it("rejects mismatched mode and value combinations at type level", () => {
     const check = (
       <>
