@@ -11,6 +11,8 @@ interface PointerDownOutsideEvent {
  * Prevents touch/pen outside taps from dismissing a modal Radix layer on `pointerdown`.
  * While `body` keeps `pointer-events: none`, the tap's `click` targets `<html>`,
  * so nothing under the finger is pressed. A `pointercancel` (scroll) keeps it open.
+ * Only for Radix layers that dismiss on `pointerdown` (Menu, Select), not Popover,
+ * which already waits for the click.
  */
 export function useTapDismiss(close: () => void): (event: PointerDownOutsideEvent) => void {
   const closeRef = useRef(close);

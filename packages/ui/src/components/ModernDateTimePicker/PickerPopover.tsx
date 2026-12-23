@@ -4,7 +4,6 @@ import * as PopoverPrimitive from "@radix-ui/react-popover";
 import { startOfMonth } from "date-fns/startOfMonth";
 import type { ReactNode, RefObject } from "react";
 import srOnlyStyles from "../../internal/srOnly.module.css";
-import { useTapDismiss } from "../../internal/useTapDismiss";
 import type { ModernLocale } from "../../provider/messages";
 import type { DateTimePickerMode, ModernDateRange } from "./calendar";
 import { CalendarPanel } from "./CalendarPanel";
@@ -90,8 +89,6 @@ export function PickerPopover({
   onDone,
   onCancel,
 }: PickerPopoverProps) {
-  const handlePointerDownOutside = useTapDismiss(onDone);
-
   return (
     <PopoverPrimitive.Portal container={portalContainer ?? undefined}>
       <PopoverPrimitive.Content
@@ -102,7 +99,6 @@ export function PickerPopover({
         sideOffset={6}
         collisionPadding={8}
         className={styles.popover}
-        onPointerDownOutside={handlePointerDownOutside}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           if (mode === "time") hourWheelRef.current?.focus();
