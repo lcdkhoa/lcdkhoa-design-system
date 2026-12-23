@@ -114,6 +114,7 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-height: calc(var(--lh-type-body1-size) * var(--lh-type-body1-leading));
   flex-shrink: 0;
   max-width: 100%;
   min-width: 0;
