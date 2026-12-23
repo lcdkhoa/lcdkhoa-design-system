@@ -152,6 +152,7 @@ export const Severities: Story = {
 };
 
 export const WithClose: Story = {
+  tags: ["visual"],
   render: () => <WithCloseDemo />,
 };
 

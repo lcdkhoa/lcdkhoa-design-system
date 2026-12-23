@@ -45,3 +45,78 @@ jobs:
 
       - name: Audit dependencies
         run: npm audit --audit-level=high
+
+  browser:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
+    env:
+      HOME: /root
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Check Playwright image matches package.json
+        run: |
+          node -e '
+            const fs = require("fs");
+            const pkg = require("./package.json");
+            const expected = "v" + pkg.devDependencies["@playwright/test"] + "-noble";
+            const yml = fs.readFileSync(".github/workflows/ci.yml", "utf8");
+            const tags = [...yml.matchAll(/mcr\.microsoft\.com\/playwright:(\S+)/g)].map((m) => m[1]);
+            if (tags.length === 0) {
+              console.error("No mcr.microsoft.com/playwright: tag found in .github/workflows/ci.yml.");
+              process.exit(1);
+            }
+            for (const actual of tags) {
+              if (actual !== expected) {
+                console.error(`Playwright container tag (${actual}) does not match package.json @playwright/test (${expected}).`);
+                process.exit(1);
+              }
+            }
+            console.log(`Playwright image matches package.json (${tags.length} occurrence(s)): ${expected}`);
+          '
+
+      - name: Check Node.js version matches .nvmrc
+        id: node-check
+        run: |
+          REQUIRED=$(tr -d '[:space:]' < .nvmrc)
+          CURRENT=$(node -p 'process.versions.node.split(".")[0]')
+          echo "Required Node major: $REQUIRED, container Node major: $CURRENT"
+          if [ "$CURRENT" != "$REQUIRED" ]; then
+            echo "mismatch=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "mismatch=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup Node.js
+        if: steps.node-check.outputs.mismatch == 'true'
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Build Storybook
+        run: npm run build-storybook
+
+      - name: Run browser tests
+        run: npx playwright test --shard=${{ matrix.shard }}/2
+
+      - name: Upload Playwright report on failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report-shard-${{ matrix.shard }}
+          path: playwright-report/
+          if-no-files-found: ignore

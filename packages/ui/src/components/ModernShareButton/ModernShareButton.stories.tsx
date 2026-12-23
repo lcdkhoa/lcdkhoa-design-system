@@ -22,6 +22,7 @@ type Story = StoryObj<typeof ModernShareButton>;
 export const Default: Story = {};
 
 export const Sizes: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
       <ModernShareButton size="small" url="https://example.com/a" />

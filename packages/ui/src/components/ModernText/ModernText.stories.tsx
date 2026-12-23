@@ -36,6 +36,7 @@ type Story = StoryObj<typeof ModernText>;
 export const Default: Story = {};
 
 export const Scale: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {ALL_VARIANTS.map((variant) => (
@@ -48,6 +49,19 @@ export const Scale: Story = {
 };
 
 export const TonesAndWrap: Story = {
+  parameters: {
+    // WCAG 2.1 SC 1.4.3 exempts disabled/inactive UI text; tone="disabled" is intentionally muted.
+    a11y: {
+      config: {
+        rules: [
+          {
+            id: "color-contrast",
+            selector: "*:not(.lcd-ModernText-disabled)",
+          },
+        ],
+      },
+    },
+  },
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 260 }}>
       <ModernText tone="primary">Màu chữ chính</ModernText>

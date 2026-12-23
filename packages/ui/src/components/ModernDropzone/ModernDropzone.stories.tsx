@@ -16,7 +16,9 @@ const meta: Meta<typeof ModernDropzone> = {
 export default meta;
 type Story = StoryObj<typeof ModernDropzone>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const Busy: Story = {
   args: {

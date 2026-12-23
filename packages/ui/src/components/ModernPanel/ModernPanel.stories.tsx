@@ -19,6 +19,7 @@ export default meta;
 type Story = StoryObj<typeof ModernPanel>;
 
 export const Default: Story = {
+  tags: ["visual"],
   args: {
     action: <ModernButton size="small">Thêm</ModernButton>,
     toolbar: <span>Thanh công cụ lọc nhanh</span>,

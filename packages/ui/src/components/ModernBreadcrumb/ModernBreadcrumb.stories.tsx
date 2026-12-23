@@ -16,7 +16,9 @@ const meta: Meta<typeof ModernBreadcrumb> = {
 export default meta;
 type Story = StoryObj<typeof ModernBreadcrumb>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const LongCrumb: Story = {
   args: {

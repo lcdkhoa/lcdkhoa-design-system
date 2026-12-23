@@ -51,6 +51,7 @@ function OverlayDemo({
 }
 
 export const Default: Story = {
+  tags: ["visual"],
   render: () => <OverlayDemo buttonLabel="Lưu" />,
 };
 

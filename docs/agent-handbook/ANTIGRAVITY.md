@@ -78,8 +78,8 @@ Ruling: <quyết định> — <vì sao> — <hậu quả nếu sai>
 ```
 
 1. Đọc mục task trong plan và phần spec nó trỏ tới.
-2. Viết test mà plan nêu, chạy và thấy nó đỏ. Không thêm test ngoài plan để tăng coverage; phần đó là việc
-   riêng sau khi đủ component.
+2. Viết test mà plan nêu, chạy và thấy nó đỏ. Không viết test chỉ để tăng
+   coverage: test phải đỏ khi hành vi hỏng.
 3. Viết code để test xanh. Với component, viết story trong cùng commit.
 4. Tự soát theo mục 3.
 5. `npx prettier --write <đúng các file đã sửa>`.

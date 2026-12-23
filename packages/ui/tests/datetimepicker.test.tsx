@@ -2,6 +2,9 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-libra
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ModernDateTimePicker } from "../src/components/ModernDateTimePicker";
+import { DEFAULT_DATETIME_PICKER_MESSAGES } from "../src/components/ModernDateTimePicker/messages";
+import { RangeEndpoints } from "../src/components/ModernDateTimePicker/RangeEndpoints";
+import { YearGrid } from "../src/components/ModernDateTimePicker/YearGrid";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 // Fixed reference date so every test is deterministic across dates and time zones.
@@ -1500,5 +1503,66 @@ describe("ModernDateTimePicker", () => {
     const last = onType.mock.calls.at(-1)?.[0] as Date;
     expect(last.getHours()).toBe(14);
     expect(last.getMinutes()).toBe(30);
+  });
+
+  it("handles YearGrid paging, arrow focus, selection, and all-disabled fallback", () => {
+    const onSelectYear = vi.fn();
+    const onPageChange = vi.fn();
+    const onNoEnabledCell = vi.fn();
+    const { rerender } = render(
+      <YearGrid
+        decadeStart={2020}
+        viewedYear={2026}
+        mode="date"
+        single={new Date(2026, 5, 1)}
+        range={[null, null]}
+        onSelectYear={onSelectYear}
+        onPageChange={onPageChange}
+      />,
+    );
+
+    const y2026 = screen.getByRole("gridcell", { name: "2026" });
+    fireEvent.keyDown(y2026, { key: "PageUp" });
+    expect(onPageChange).toHaveBeenCalledWith(-20, 2026);
+    fireEvent.keyDown(y2026, { key: "PageDown" });
+    expect(onPageChange).toHaveBeenCalledWith(20, 2026);
+    fireEvent.keyDown(y2026, { key: "ArrowRight" });
+    expect(document.activeElement?.textContent).toBe("2027");
+    fireEvent.click(y2026);
+    expect(onSelectYear).toHaveBeenCalledWith(2026);
+
+    rerender(
+      <YearGrid
+        decadeStart={2020}
+        viewedYear={2026}
+        mode="range"
+        single={null}
+        range={[new Date(2022, 0, 1), new Date(2028, 0, 1)]}
+        minDateTime={new Date(2050, 0, 1)}
+        autoFocusCell
+        onSelectYear={onSelectYear}
+        onNoEnabledCell={onNoEnabledCell}
+      />,
+    );
+    expect(onNoEnabledCell).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows RangeEndpoints placeholders/dates and switches active end", () => {
+    const onSelectEnd = vi.fn();
+    render(
+      <RangeEndpoints
+        range={[new Date(2026, 5, 1), null]}
+        activeEnd={0}
+        locale="vi"
+        messages={DEFAULT_DATETIME_PICKER_MESSAGES.vi}
+        onSelectEnd={onSelectEnd}
+      />,
+    );
+    const startBtn = screen.getByRole("button", { name: /01\/06\/2026/ });
+    const endBtn = screen.getByRole("button", { name: DEFAULT_DATETIME_PICKER_MESSAGES.vi.end });
+    expect(startBtn.getAttribute("aria-pressed")).toBe("true");
+    expect(endBtn.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(endBtn);
+    expect(onSelectEnd).toHaveBeenCalledWith(1);
   });
 });

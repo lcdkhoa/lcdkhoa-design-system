@@ -720,6 +720,15 @@
             "The owner agreed to all four with the plan of step 5, which holds the details. This settles the tag format that D-17 left open. Why: (1) `ui` nearly always changes with `design-tokens`, and one tag cannot name the wrong package; the cost is an occasional version with nothing new in one of them. (2) A taken-over workflow cannot publish on its own; the cost is one approval on npm per release. (3) All 188 stories in three themes would put more than 560 images in a public repository. (4) Measured at `ac51888`: lines 92.2%, statements 89.8%, functions 93.3%, branches 87.0%. From npm's documentation on this date: a trusted publisher is set in the settings of an existing package, so the owner first stages each package by hand, and that setting expires after 2 days without a successful publish.",
           tags: ["Release", "Process"],
         },
+        {
+          id: "D-28",
+          date: "2026-12-24",
+          decision:
+            "**Every control shows its own focus sign, with at least 3:1 contrast.** The browser's default ring does not count. On a `ModernChip` with a delete button, the ring takes the chip's text colour instead of `--lh-focus-ring`.",
+          notes:
+            "Owner agreed with PR 5a. The new browser test found both cases. The chip's two buttons lie on its tint, where the Ink & Mist focus colour `#1E88E5` (D-07) reached 2.95:1 to 2.98:1; the tone's text colour is made for that background. The token itself stays, and a clickable chip without a delete button keeps it. The date picker had only the browser's 1px ring, 2.18:1 to 2.42:1 on the selected day. Accepted: a field in the error state keeps its colour and goes from 1px to 2px on focus, as MUI does in Little House. The highlighted row of a menu or list only has to look different, without a ratio. Trap: measure against the real background, with every transparent layer composited; over white, dark skins give false failures.",
+          tags: ["Components", "Design"],
+        },
       ];
 
       // <</DECISIONS>>

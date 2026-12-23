@@ -24,7 +24,9 @@ const meta: Meta<typeof ModernAppPage> = {
 export default meta;
 type Story = StoryObj<typeof ModernAppPage>;
 
-export const List: Story = {};
+export const List: Story = {
+  tags: ["visual"],
+};
 
 export const Form: Story = {
   args: {

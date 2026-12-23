@@ -13,7 +13,9 @@ const meta: Meta<typeof ModernHelpTooltip> = {
 export default meta;
 type Story = StoryObj<typeof ModernHelpTooltip>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const Variants: Story = {
   render: () => (

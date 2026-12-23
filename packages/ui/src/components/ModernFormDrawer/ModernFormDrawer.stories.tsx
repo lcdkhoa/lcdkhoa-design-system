@@ -188,6 +188,7 @@ function StackedWithDialogDemo() {
 }
 
 export const Default: Story = {
+  tags: ["visual"],
   render: () => <DefaultDemo />,
 };
 

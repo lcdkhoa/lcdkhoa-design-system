@@ -1,8 +1,9 @@
 import { Component, type ReactNode } from "react";
-import { render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import PlusIcon from "../src/icons/PlusIcon";
+import { ModernAppPage } from "../src/components/ModernAppPage";
 import { ModernBreadcrumb } from "../src/components/ModernBreadcrumb";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernLazyBoundary } from "../src/components/ModernLazyBoundary";
@@ -10,6 +11,8 @@ import { ModernMarginRow } from "../src/components/ModernMarginRow";
 import { ModernPageHeader } from "../src/components/ModernPageHeader";
 import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
+
+afterEach(cleanup);
 
 describe("ModernText", () => {
   it("maps headings to h1-h6, captions to span, and everything else to p", () => {
@@ -197,5 +200,93 @@ describe("ModernPageHeader", () => {
   it("keeps a space between the title and count in the heading accessible name", () => {
     render(<ModernPageHeader title="Học sinh" count={3} />);
     expect(screen.getByRole("heading", { name: "Học sinh 3" })).toBeTruthy();
+  });
+});
+
+describe("ModernAppPage", () => {
+  it("renders workbench, form with/without title, and list with title and actions", () => {
+    const { rerender } = render(
+      <ModernAppPage variant="workbench" className="custom" toolbar={<div>Tools</div>}>
+        <div>Canvas</div>
+      </ModernAppPage>,
+    );
+    expect(screen.getByText("Tools")).toBeTruthy();
+    expect(screen.getByRole("main").getAttribute("data-app-page")).toBe("workbench");
+
+    rerender(
+      <ModernAppPage variant="form" title="Biểu mẫu" toolbar={<div>Bar</div>}>
+        <div>Body</div>
+      </ModernAppPage>,
+    );
+    expect(screen.getByText("Bar")).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Biểu mẫu" })).toBeTruthy();
+
+    rerender(
+      <ModernAppPage variant="list" title="Danh sách" actions={<button>Tạo</button>}>
+        <div>Rows</div>
+      </ModernAppPage>,
+    );
+    expect(screen.getByRole("heading", { name: "Danh sách" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tạo" })).toBeTruthy();
+
+    rerender(
+      <ModernAppPage variant="form">
+        <div>Minimal</div>
+      </ModernAppPage>,
+    );
+    expect(screen.getByText("Minimal")).toBeTruthy();
+  });
+});
+
+describe("ModernBreadcrumb empty and button crumbs", () => {
+  it("renders nothing when empty and supports button, link, text, and current crumbs", () => {
+    const { container, rerender } = render(<ModernBreadcrumb items={[]} />);
+    expect(container.firstChild).toBeNull();
+
+    const onBack = vi.fn();
+    rerender(
+      <ModernBreadcrumb
+        items={[
+          { label: "Trang chủ", onClick: onBack },
+          { label: "Khoá học", href: "/courses" },
+          { label: "Nhóm" },
+          { label: "Hiện tại" },
+        ]}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Trang chủ" }));
+    expect(onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("link", { name: "Khoá học" })).toBeTruthy();
+    expect(screen.getByText("Nhóm")).toBeTruthy();
+    expect(screen.getByText("Hiện tại").getAttribute("aria-current")).toBe("page");
+  });
+});
+
+describe("ModernLazyBoundary null & ChunkLoadError name", () => {
+  it("shows fallback on ChunkLoadError by name and rethrows non-object errors", () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const onReload = vi.fn();
+
+    function ThrowValue({ error }: { error: unknown }): ReactNode {
+      throw error;
+    }
+
+    const chunkError = Object.assign(new Error("chunk gone"), { name: "ChunkLoadError" });
+    render(
+      <ModernLazyBoundary onReload={onReload}>
+        <ThrowValue error={chunkError} />
+      </ModernLazyBoundary>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Tải lại trang" }));
+    expect(onReload).toHaveBeenCalledTimes(1);
+
+    expect(() =>
+      render(
+        <ModernLazyBoundary>
+          <ThrowValue error={null} />
+        </ModernLazyBoundary>,
+      ),
+    ).toThrow();
+    spy.mockRestore();
   });
 });

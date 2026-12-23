@@ -19,7 +19,9 @@ const meta: Meta<typeof ModernRadioGroup> = {
 export default meta;
 type Story = StoryObj<typeof ModernRadioGroup>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const Horizontal: Story = {
   args: {

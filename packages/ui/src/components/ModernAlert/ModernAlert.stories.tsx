@@ -23,6 +23,7 @@ type Story = StoryObj<typeof ModernAlert>;
 export const Default: Story = {};
 
 export const Severities: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       {SEVERITIES.map((severity) => (

@@ -10,17 +10,19 @@ Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse
 
 ```bash
 npm ci --ignore-scripts   # install; no workspace package has an install script
-npm run check             # typecheck, lint, format:check, test
+npm run check             # typecheck, lint, format:check, tests with the 90% coverage gate
 npm run build             # dist/ of every package, including dist/css
 npm run check:package     # publint + attw (needs build)
 npm run smoke             # installs the packed tarballs in temp apps, one of them Next.js (needs build)
 npm run size              # gzip size of each component against packages/ui/size-budget.json (needs build)
 npm run storybook         # port 6006 (needs build: it loads dist/css/all.css)
-npm run build-storybook
+npm run build-storybook   # needs build
+npm run test:browser      # axe on every story, keyboard and visible focus per component (needs build-storybook)
+npm run visual:check      # compares screenshots in Docker; visual:update writes new ones
 npx vitest run packages/design-tokens/tests/skins.test.ts   # one test file
 ```
 
-CI runs every gate above (all but the Storybook dev server) on every pull request and on push to `main`.
+CI runs every gate above (all but the Storybook dev server) on every pull request and on push to `main`. Its `browser` job runs the browser tests in the Playwright image in two shards, screenshots included; on Windows and macOS `test:browser` skips the screenshots.
 
 ## Tokens
 
@@ -76,11 +78,14 @@ If neither implementer is available, stop and tell the owner. Claude writes prod
 
 A new shared component or prop needs the owner's yes.
 
-## Done means a story; tests stay light for now
+## Done means a story and tests that can fail
 
 - **A component is done only when `<Name>.stories.tsx` sits beside it**, in the same commit, covering its variants and states. A new prop or state updates the story. Stories call no network and hold no literal colour or size. A component without a story is unfinished work and does not merge.
-- **Until the component set is complete, keep tests at the level that catches real breakage:** every story renders, plus a few behaviour tests for components with logic (keyboard, callbacks, submitting in a form). Presentational components need only their story. No coverage threshold, no snapshot suites, no tests written to raise a number.
-- **Coverage comes afterwards**, as its own piece of work once every component exists and before `0.1.0`.
+- **Every story passes axe in three themes** (`nha-nho` light, `ink-mist` light and dark). An exception goes in the story's `parameters.a11y` with its reason.
+- **One story per component has the tag `visual`**: the one that shows most variants. It is the screenshot and the visible-focus check. A component with a layer also gets a row in `OPEN_LAYERS` (`tests/browser/stories.ts`), so that its content is checked while open.
+- **A new control gets a keyboard test** in `tests/browser/keyboard.spec.ts` and its own `:focus-visible` style; the browser's default ring fails.
+- **Coverage stays at 90%** or more for lines, statements, functions and branches. Test behaviour: a test that passes when the behaviour is broken is worse than none. When in doubt, break the code and watch it fail.
+- A changed screenshot is a changed look. Look at each one before you commit it.
 
 ## Two changelogs
 

@@ -17,6 +17,7 @@ type Story = StoryObj<typeof ModernGroupCard>;
 export const Default: Story = {};
 
 export const WithHint: Story = {
+  tags: ["visual"],
   args: {
     hint: <ModernHelpTooltip title="Chọn đơn vị hiển thị cho trục tung." />,
   },

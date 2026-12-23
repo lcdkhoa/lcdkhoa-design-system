@@ -13,7 +13,9 @@ const meta: Meta<typeof ModernPageContainer> = {
 export default meta;
 type Story = StoryObj<typeof ModernPageContainer>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  tags: ["visual"],
+};
 
 export const Reading: Story = {
   args: { tier: "reading", children: "Cột đọc 720px phù hợp bài viết và biểu mẫu." },

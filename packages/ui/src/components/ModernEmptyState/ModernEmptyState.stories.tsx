@@ -20,6 +20,7 @@ type Story = StoryObj<typeof ModernEmptyState>;
 export const Default: Story = {};
 
 export const WithAction: Story = {
+  tags: ["visual"],
   render: () => (
     <ModernEmptyState
       icon={<BookIcon size={32} />}

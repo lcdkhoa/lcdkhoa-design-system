@@ -17,6 +17,7 @@ type Story = StoryObj<typeof ModernSkeleton>;
 export const Default: Story = {};
 
 export const Variants: Story = {
+  tags: ["visual"],
   render: () => (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, maxWidth: 360 }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>

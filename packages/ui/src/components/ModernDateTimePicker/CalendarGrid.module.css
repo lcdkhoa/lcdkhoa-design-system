@@ -52,6 +52,11 @@
   background-color: var(--lh-state-hover);
 }
 
+.dayCell:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
+}
+
 .dayCell:disabled {
   color: var(--lh-text-disabled);
   opacity: 0.4;
@@ -122,6 +127,11 @@
 
 .cellButton:hover:not(:disabled):not(.cellSelected) {
   background-color: var(--lh-state-hover);
+}
+
+.cellButton:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
 }
 
 .cellButton:disabled {
@@ -199,5 +209,11 @@
   .cellCurrent {
     outline: 1px solid Highlight;
     outline-offset: -1px;
+  }
+
+  .dayCell:focus-visible,
+  .cellButton:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
   }
 }

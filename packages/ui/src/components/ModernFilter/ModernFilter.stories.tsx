@@ -60,6 +60,7 @@ function PreAppliedFilter() {
 }
 
 export const WithActiveFilters: Story = {
+  tags: ["visual"],
   render: () => <PreAppliedFilter />,
 };
 

@@ -3,6 +3,7 @@
   "references": [
     { "path": "packages/design-tokens" },
     { "path": "packages/ui" },
-    { "path": "tsconfig.storybook.json" }
+    { "path": "tsconfig.storybook.json" },
+    { "path": "tsconfig.browser.json" }
   ]
 }

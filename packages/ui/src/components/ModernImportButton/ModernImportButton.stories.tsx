@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import FileIcon from "../../icons/FileIcon";
 import TableIcon from "../../icons/TableIcon";
@@ -28,8 +29,44 @@ const baseOptions = [
   },
 ];
 
+function DefaultImportDemo() {
+  const [selected, setSelected] = useState<string>("");
+  const [count, setCount] = useState(0);
+  return (
+    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <ModernImportButton
+        label="Nhập câu hỏi"
+        options={[
+          {
+            id: "word",
+            label: "Nhập từ tệp Word",
+            icon: <FileIcon size={18} />,
+            onClick: () => {
+              setSelected("Word");
+              setCount((c) => c + 1);
+            },
+          },
+          {
+            id: "excel",
+            label: "Nhập từ bảng tính",
+            icon: <TableIcon size={18} />,
+            onClick: () => {
+              setSelected("Excel");
+              setCount((c) => c + 1);
+            },
+          },
+        ]}
+      />
+      <output aria-live="polite">
+        Đã chọn: {selected || "chưa có"} ({count})
+      </output>
+    </div>
+  );
+}
+
 export const Default: Story = {
-  render: () => <ModernImportButton label="Nhập câu hỏi" options={baseOptions} />,
+  tags: ["visual"],
+  render: () => <DefaultImportDemo />,
 };
 
 export const Locked: Story = {
@@ -67,20 +104,45 @@ export const WithoutIcons: Story = {
   ),
 };
 
+function CustomTriggerAndDisabledOptionDemo() {
+  const [selected, setSelected] = useState("");
+  const [count, setCount] = useState(0);
+  return (
+    <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+      <ModernImportButton
+        label="Tải tệp"
+        buttonVariant="primary"
+        startIcon={<FileIcon size={18} />}
+        aria-label="Tải tệp: chọn định dạng để nhập"
+        options={[
+          {
+            id: "word",
+            label: "Nhập từ tệp Word",
+            icon: <FileIcon size={18} />,
+            onClick: () => {
+              setSelected("Word");
+              setCount((c) => c + 1);
+            },
+          },
+          {
+            id: "excel",
+            label: "Nhập từ bảng tính",
+            icon: <TableIcon size={18} />,
+            disabled: true,
+            onClick: () => {
+              setSelected("Excel");
+              setCount((c) => c + 1);
+            },
+          },
+        ]}
+      />
+      <output aria-live="polite">
+        Đã chọn: {selected || "chưa có"} ({count})
+      </output>
+    </div>
+  );
+}
+
 export const CustomTriggerAndDisabledOption: Story = {
-  render: () => (
-    <ModernImportButton
-      label="Tải tệp"
-      buttonVariant="primary"
-      startIcon={<FileIcon size={18} />}
-      aria-label="Chọn định dạng tệp để nhập"
-      options={[
-        baseOptions[0]!,
-        {
-          ...baseOptions[1]!,
-          disabled: true,
-        },
-      ]}
-    />
-  ),
+  render: () => <CustomTriggerAndDisabledOptionDemo />,
 };
