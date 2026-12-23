@@ -4,17 +4,48 @@ import { addYears } from "date-fns/addYears";
 import { endOfWeek } from "date-fns/endOfWeek";
 import { isAfter } from "date-fns/isAfter";
 import { isBefore } from "date-fns/isBefore";
+import { isSameMonth } from "date-fns/isSameMonth";
 import { startOfDay } from "date-fns/startOfDay";
 import { startOfWeek } from "date-fns/startOfWeek";
 import {
   clampYear,
+  isDayDisabled,
   isMonthDisabled,
   isYearDisabled,
   MAX_YEAR,
   MIN_YEAR,
+  monthDays,
   normalizeDate,
   WEEK_STARTS_ON,
 } from "./calendar";
+
+export function pickActiveGrid(
+  leftMonth: Date,
+  rightMonth: Date,
+  focusedDate: Date,
+  min?: Date | null,
+  max?: Date | null,
+): "left" | "right" {
+  // 1. Grid whose own month holds focusedDate, if that day is enabled.
+  if (!isDayDisabled(focusedDate, min, max)) {
+    if (isSameMonth(focusedDate, leftMonth)) return "left";
+    if (isSameMonth(focusedDate, rightMonth)) return "right";
+  }
+  const leftDays = monthDays(leftMonth);
+  const rightDays = monthDays(rightMonth);
+  // 2. Left if it has an enabled day of its own month.
+  if (leftDays.some((d) => isSameMonth(d, leftMonth) && !isDayDisabled(d, min, max))) return "left";
+  // 3. Right if it has an enabled day of its own month.
+  if (rightDays.some((d) => isSameMonth(d, rightMonth) && !isDayDisabled(d, min, max))) {
+    return "right";
+  }
+  // 4. Left if it has any enabled cell, dimmed days included.
+  if (leftDays.some((d) => !isDayDisabled(d, min, max))) return "left";
+  // 5. Right if it has any enabled cell, dimmed days included.
+  if (rightDays.some((d) => !isDayDisabled(d, min, max))) return "right";
+  // 6. Left.
+  return "left";
+}
 
 export function clampDayToBounds(day: Date, min?: Date | null, max?: Date | null): Date {
   let d = startOfDay(day);

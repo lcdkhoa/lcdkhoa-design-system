@@ -7,11 +7,9 @@ import { useRef, type RefObject } from "react";
 import type { ModernLocale } from "../../provider/messages";
 import {
   clampYear,
-  isDayDisabled,
   isYearDisabled,
   MAX_YEAR,
   MIN_YEAR,
-  monthDays,
   type DateTimePickerMode,
   type ModernDateRange,
 } from "./calendar";
@@ -20,6 +18,7 @@ import gridStyles from "./CalendarGrid.module.css";
 import { CalendarHeader } from "./CalendarHeader";
 import type { ModernDateTimePickerMessages } from "./messages";
 import styles from "./ModernDateTimePicker.module.css";
+import { pickActiveGrid } from "./navigation";
 import { RangeEndpoints } from "./RangeEndpoints";
 import { initialFocusDate, type usePickerPopup } from "./usePickerPopup";
 
@@ -118,19 +117,11 @@ export function CalendarPanel({
     popup.setFocusViewPending(true);
   };
 
-  const leftHasOwnEnabled = monthDays(popup.view).some(
-    (d) => isSameMonth(d, popup.view) && !isDayDisabled(d, minDateTime, maxDateTime),
-  );
-  const rightHasOwnEnabled =
-    showDual &&
-    monthDays(rightMonth).some(
-      (d) => isSameMonth(d, rightMonth) && !isDayDisabled(d, minDateTime, maxDateTime),
-    );
-  const focusInRight =
-    showDual &&
-    (isSameMonth(popup.focusedDate, rightMonth) || (!leftHasOwnEnabled && rightHasOwnEnabled));
-  const leftIsActive = !showDual || !focusInRight;
-  const rightIsActive = showDual && focusInRight;
+  const activeSide = showDual
+    ? pickActiveGrid(popup.view, rightMonth, popup.focusedDate, minDateTime, maxDateTime)
+    : "left";
+  const leftIsActive = activeSide === "left";
+  const rightIsActive = showDual && activeSide === "right";
 
   const autoFocusYearCell =
     popup.focusViewPending &&

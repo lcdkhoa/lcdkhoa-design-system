@@ -1164,4 +1164,72 @@ describe("ModernDateTimePicker", () => {
     const dlgLabelId = dialog2.getAttribute("aria-labelledby");
     expect(dlgLabelId ? document.getElementById(dlgLabelId)?.textContent : null).toBe("Aria");
   });
+
+  it("maintains tab stop invariant across 8 months back and forward for all limit tables (1 & 2 months)", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const checkInvariant = (ctx: string) => {
+      const cells = Array.from(document.querySelectorAll<HTMLButtonElement>('[role="gridcell"]'));
+      const enabledCount = cells.filter((c) => !c.disabled).length;
+      const stops = cells.filter((c) => c.getAttribute("tabindex") === "0");
+      if (enabledCount > 0) {
+        expect(stops, `${ctx}: expected 1 tab stop when ${enabledCount} enabled`).toHaveLength(1);
+        expect(stops[0]!.disabled, `${ctx}: tab stop must be enabled`).toBe(false);
+      } else {
+        expect(stops, `${ctx}: expected 0 tab stops when none enabled`).toHaveLength(0);
+      }
+    };
+
+    const cases: Array<{ name: string; min?: Date; max?: Date }> = [
+      { name: "no limits" },
+      { name: "min 05/03/2027", min: new Date(2027, 2, 5) },
+      { name: "max 05/01/2027", max: new Date(2027, 0, 5) },
+      {
+        name: "min 28/12/2026 max 03/02/2027",
+        min: new Date(2026, 11, 28),
+        max: new Date(2027, 1, 3),
+      },
+      { name: "max 31/12/2010", max: new Date(2010, 11, 31) },
+    ];
+
+    for (const c of cases) {
+      for (const isDual of [false, true]) {
+        const { unmount } = render(
+          <ModernUIProvider locale="vi">
+            {isDual ? (
+              <ModernDateTimePicker
+                mode="range"
+                label={`R-${c.name}`}
+                value={[new Date(2027, 5, 10), new Date(2027, 5, 12)]}
+                minDateTime={c.min}
+                maxDateTime={c.max}
+              />
+            ) : (
+              <ModernDateTimePicker
+                mode="date"
+                label={`D-${c.name}`}
+                value={new Date(2027, 5, 10)}
+                minDateTime={c.min}
+                maxDateTime={c.max}
+                presets={false}
+              />
+            )}
+          </ModernUIProvider>,
+        );
+        await user.click(screen.getByRole("button", { name: new RegExp(c.name, "i") }));
+        await waitFor(() => expect(screen.getAllByRole("grid").length).toBeGreaterThan(0));
+        const prevBtn = screen.getByRole("button", { name: "Tháng trước" });
+        const nextBtn = screen.getByRole("button", { name: "Tháng tiếp theo" });
+        checkInvariant(`${isDual ? "range" : "date"} ${c.name} open`);
+        for (let i = 1; i <= 8; i++) {
+          fireEvent.click(prevBtn);
+          checkInvariant(`${isDual ? "range" : "date"} ${c.name} prev ${i}`);
+        }
+        for (let i = 1; i <= 16; i++) {
+          fireEvent.click(nextBtn);
+          checkInvariant(`${isDual ? "range" : "date"} ${c.name} next ${i}`);
+        }
+        unmount();
+      }
+    }
+  }, 15_000);
 });
