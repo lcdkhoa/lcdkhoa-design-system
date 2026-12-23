@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** chờ owner duyệt.
+**Trạng thái:** owner đã duyệt ngày 2026-12-23 (D-21).
 
 **Goal:** `@lcdkhoa/ui` có đủ lớp phủ để hai app bỏ được `Menu`, `Popover`, `Snackbar`, `Backdrop`, `Dialog` của MUI ở những màn hình đã chuyển sang lib.
 
@@ -54,7 +54,7 @@ Nhóm dữ liệu và bố cục của spec mục 10 (Table, Tabs, Filter, AppPa
 
 ### Task 1: Token lớp phủ
 
-- [ ] Gói token phát thêm, ở mọi skin và cả hai chế độ: `--lh-elevation-6` (lớp chờ), `--lh-elevation-16` (drawer), cùng công thức `buildElevation`; `--lh-shadow-dialog` = `0 12px 40px` màu primary 18%; `--lh-shadow-toast` = `0 10px 32px rgba(0,0,0,0.28)`; `--lh-backdrop` = `rgba(0,0,0,0.5)`; `--lh-z-drawer: 1200`, `--lh-z-overlay: 1301`, `--lh-z-toast: 1400`.
+- [ ] Gói token phát thêm, ở mọi skin và cả hai chế độ: `--lh-elevation-6` (lớp chờ), `--lh-elevation-16` (drawer), cùng công thức `buildElevation`; `--lh-shadow-dialog` = `0 12px 40px` màu primary 18%; `--lh-shadow-toast` = `0 10px 32px rgba(0,0,0,0.28)`; `--lh-z-drawer: 1200`, `--lh-z-overlay: 1301`, `--lh-z-toast: 1400`. Nền mờ dùng `--lh-scrim` đã có, không thêm biến mới.
 - [ ] Test chốt: ở `nha-nho` sáng, từng giá trị bằng đúng số trong baseline. `littlehouse-css-vars.json` không đổi.
 - [ ] `ModernMessages` thêm `locked`: Đã khoá / Locked.
 - [ ] Commit `feat(tokens): overlay variables`.
