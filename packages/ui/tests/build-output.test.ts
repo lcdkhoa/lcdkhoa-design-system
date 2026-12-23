@@ -44,6 +44,8 @@ const MUST_BE_CLIENT = [
   "internal/Tooltip.cjs",
   "internal/FieldShell.js",
   "internal/FieldShell.cjs",
+  "internal/ValidationProxy.js",
+  "internal/ValidationProxy.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -229,5 +231,15 @@ describe.skipIf(!hasDist)("ui build output", () => {
         /\bwidth\s*:\s*[\d.]+em\b/,
       );
     }
+  });
+
+  it("sizes FieldShell buttons with contain: inline-size and styles :has(> button:disabled)", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const btnRuleMatch = /\.lcd-FieldShell-root\s*>\s*button\s*\{([^}]*)\}/.exec(css);
+    expect(btnRuleMatch, "missing .lcd-FieldShell-root > button rule").not.toBeNull();
+    expect(btnRuleMatch![1]).toContain("contain: inline-size");
+    expect(btnRuleMatch![1]).toContain("contain-intrinsic-inline-size: 13.176em");
+    expect(css).toContain(":has(> button:disabled)");
+    expect(css).toMatch(/\.lcd-ModernSelect-trigger:disabled\s*\{/);
   });
 });

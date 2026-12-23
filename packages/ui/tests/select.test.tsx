@@ -328,4 +328,72 @@ describe("ModernSelect", () => {
     await user.click(screen.getByRole("button", { name: "Switch" }));
     expect(trigger.textContent).toContain("Ngữ văn");
   });
+
+  it("blocks submit when required and empty, focuses the combobox button, and counts value '' as filled", () => {
+    const onSubmit = vi.fn((e: React.FormEvent) => e.preventDefault());
+    const { container, rerender } = render(
+      <form onSubmit={onSubmit}>
+        <ModernSelect name="subject" label="Subject" required options={BASIC_OPTIONS} />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+
+    const form = container.querySelector("form")!;
+    const trigger = screen.getByRole("combobox", { name: "Subject" });
+    const proxy = container.querySelector(
+      'input[data-validation-proxy="true"]',
+    ) as HTMLInputElement;
+    expect(proxy).not.toBeNull();
+    expect(proxy.required).toBe(true);
+    expect(proxy.hasAttribute("name")).toBe(false);
+    expect(proxy.getAttribute("aria-hidden")).toBe("true");
+    expect(proxy.tabIndex).toBe(-1);
+    expect(proxy.readOnly).toBe(false);
+    expect(proxy.checkValidity()).toBe(false);
+    expect(form.checkValidity()).toBe(false);
+
+    // Focusing the validation proxy forwards focus to the combobox button.
+    proxy.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    // Selecting the empty-string option "" satisfies required validation.
+    rerender(
+      <form onSubmit={onSubmit}>
+        <ModernSelect name="subject" label="Subject" required value="" options={BASIC_OPTIONS} />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+    expect(proxy.checkValidity()).toBe(true);
+    expect(form.checkValidity()).toBe(true);
+
+    // Disabled select skips validation.
+    rerender(
+      <form onSubmit={onSubmit}>
+        <ModernSelect name="subject" label="Subject" required disabled options={BASIC_OPTIONS} />
+        <button type="submit">Submit</button>
+      </form>,
+    );
+    expect(proxy.disabled).toBe(true);
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it("does not put required on Radix internal select when required is set", () => {
+    const { container } = render(
+      <form>
+        <ModernSelect name="subject" label="Subject" required options={BASIC_OPTIONS} />
+      </form>,
+    );
+    const nativeSelect = container.querySelector("select");
+    expect(nativeSelect?.hasAttribute("required") ?? false).toBe(false);
+  });
+
+  it("disables the combobox button when wrapped in <fieldset disabled>", () => {
+    render(
+      <fieldset disabled>
+        <ModernSelect label="Subject" defaultValue="math" options={BASIC_OPTIONS} />
+      </fieldset>,
+    );
+    const trigger = screen.getByRole("combobox", { name: "Subject" });
+    expect(trigger.matches(":disabled")).toBe(true);
+  });
 });

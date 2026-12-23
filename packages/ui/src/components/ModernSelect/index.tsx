@@ -18,6 +18,7 @@ import ChevronIcon from "../../icons/ChevronIcon";
 import { FieldShell } from "../../internal/FieldShell";
 import { hasContent } from "../../internal/hasContent";
 import { mergeRefs } from "../../internal/mergeRefs";
+import { ValidationProxy } from "../../internal/ValidationProxy";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernHelpTooltip } from "../ModernHelpTooltip";
 import styles from "./ModernSelect.module.css";
@@ -296,90 +297,101 @@ export function ModernSelect({
         </div>
       ) : null}
 
-      <FieldShell
-        id={fieldId}
-        label={label}
-        labelFloating={isFloating}
-        floated={hasValue || open}
-        active={open}
-        required={required}
-        size={size}
-        fullWidth={fullWidth}
-        error={error}
-        disabled={disabled}
-      >
-        <SelectPrimitive.Root
-          value={radixValue}
-          onValueChange={handleValueChange}
-          open={open}
-          onOpenChange={handleOpenChange}
-          disabled={disabled}
+      <div className={styles.fieldWrap}>
+        <FieldShell
+          id={fieldId}
+          label={label}
+          labelFloating={isFloating}
+          floated={hasValue || open}
+          active={open}
           required={required}
+          size={size}
+          fullWidth={fullWidth}
+          error={error}
+          disabled={disabled}
         >
-          <SelectPrimitive.Trigger
-            {...rest}
-            ref={mergedRef}
-            id={fieldId}
-            className={triggerClasses}
-            aria-label={ariaLabel}
-            aria-labelledby={ariaLabelledBy}
-            aria-describedby={describedBy}
-            aria-invalid={error ? true : undefined}
-            aria-required={required ? true : undefined}
-            onBlur={handleTriggerBlur}
-            onFocus={handleTriggerFocus}
+          <SelectPrimitive.Root
+            value={radixValue}
+            onValueChange={handleValueChange}
+            open={open}
+            onOpenChange={handleOpenChange}
+            disabled={disabled}
           >
-            <span
-              className={[styles.value, showPlaceholder ? styles.placeholder : ""]
-                .filter(Boolean)
-                .join(" ")}
+            <SelectPrimitive.Trigger
+              {...rest}
+              ref={mergedRef}
+              id={fieldId}
+              className={triggerClasses}
+              aria-label={ariaLabel}
+              aria-labelledby={ariaLabelledBy}
+              aria-describedby={describedBy}
+              aria-invalid={error ? true : undefined}
+              aria-required={required ? true : undefined}
+              onBlur={handleTriggerBlur}
+              onFocus={handleTriggerFocus}
             >
-              {hasValue ? selectedOption.label : showPlaceholder ? placeholder : "\u00A0"}
-            </span>
-            <SelectPrimitive.Icon asChild>
-              <span className={styles.chevron} aria-hidden="true">
-                <ChevronIcon size={18} />
+              <span
+                className={[styles.value, showPlaceholder ? styles.placeholder : ""]
+                  .filter(Boolean)
+                  .join(" ")}
+              >
+                {hasValue ? selectedOption.label : showPlaceholder ? placeholder : "\u00A0"}
               </span>
-            </SelectPrimitive.Icon>
-          </SelectPrimitive.Trigger>
+              <SelectPrimitive.Icon asChild>
+                <span className={styles.chevron} aria-hidden="true">
+                  <ChevronIcon size={18} />
+                </span>
+              </SelectPrimitive.Icon>
+            </SelectPrimitive.Trigger>
 
-          <SelectPrimitive.Portal container={portalContainer ?? undefined}>
-            <SelectPrimitive.Content
-              ref={contentRef}
-              position="popper"
-              sideOffset={4}
-              collisionPadding={8}
-              className={styles.content}
-              onPointerDownOutside={() => {
-                dismissedByOutsideRef.current = true;
-              }}
-              onEscapeKeyDown={() => {
-                dismissedByOutsideRef.current = false;
-              }}
-              onCloseAutoFocus={(event) => {
-                if (!event.defaultPrevented && !dismissedByOutsideRef.current) {
-                  pendingBlurRef.current = null;
-                }
-              }}
-            >
-              <SelectPrimitive.Viewport className={styles.viewport}>
-                {options.map((entry, idx) =>
-                  isGroup(entry) ? (
-                    <SelectPrimitive.Group key={`g:${idx}:${entry.label}`} className={styles.group}>
-                      <SelectPrimitive.Label className={styles.groupLabel}>
-                        {entry.label}
-                      </SelectPrimitive.Label>
-                      {entry.options.map(renderOption)}
-                    </SelectPrimitive.Group>
-                  ) : (
-                    renderOption(entry)
-                  ),
-                )}
-              </SelectPrimitive.Viewport>
-            </SelectPrimitive.Content>
-          </SelectPrimitive.Portal>
-        </SelectPrimitive.Root>
-      </FieldShell>
+            <SelectPrimitive.Portal container={portalContainer ?? undefined}>
+              <SelectPrimitive.Content
+                ref={contentRef}
+                position="popper"
+                sideOffset={4}
+                collisionPadding={8}
+                className={styles.content}
+                onPointerDownOutside={() => {
+                  dismissedByOutsideRef.current = true;
+                }}
+                onEscapeKeyDown={() => {
+                  dismissedByOutsideRef.current = false;
+                }}
+                onCloseAutoFocus={(event) => {
+                  if (!event.defaultPrevented && !dismissedByOutsideRef.current) {
+                    pendingBlurRef.current = null;
+                  }
+                }}
+              >
+                <SelectPrimitive.Viewport className={styles.viewport}>
+                  {options.map((entry, idx) =>
+                    isGroup(entry) ? (
+                      <SelectPrimitive.Group
+                        key={`g:${idx}:${entry.label}`}
+                        className={styles.group}
+                      >
+                        <SelectPrimitive.Label className={styles.groupLabel}>
+                          {entry.label}
+                        </SelectPrimitive.Label>
+                        {entry.options.map(renderOption)}
+                      </SelectPrimitive.Group>
+                    ) : (
+                      renderOption(entry)
+                    ),
+                  )}
+                </SelectPrimitive.Viewport>
+              </SelectPrimitive.Content>
+            </SelectPrimitive.Portal>
+          </SelectPrimitive.Root>
+        </FieldShell>
+
+        <ValidationProxy
+          required={required}
+          disabled={disabled}
+          filled={hasValue}
+          targetRef={triggerRef}
+        />
+      </div>
 
       {name !== undefined ? (
         <input

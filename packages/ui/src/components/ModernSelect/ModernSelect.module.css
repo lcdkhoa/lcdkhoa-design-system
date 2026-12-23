@@ -2,11 +2,19 @@
   display: inline-flex;
   flex-direction: column;
   min-width: 0;
+  max-width: 100%;
 }
 
 .fullWidth {
   display: flex;
   width: 100%;
+}
+
+.fieldWrap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .aboveRow {
@@ -89,7 +97,8 @@
   padding: 8.5px 14px;
 }
 
-.triggerDisabled {
+.triggerDisabled,
+.trigger:disabled {
   cursor: not-allowed;
 }
 
@@ -112,7 +121,8 @@
   transition: opacity 0.12s ease;
 }
 
-.triggerDisabled .placeholder {
+.triggerDisabled .placeholder,
+.trigger:disabled .placeholder {
   color: var(--lh-text-disabled);
 }
 
@@ -129,7 +139,8 @@
   transform: rotate(180deg);
 }
 
-.triggerDisabled .chevron {
+.triggerDisabled .chevron,
+.trigger:disabled .chevron {
   color: var(--lh-text-disabled);
 }
 
