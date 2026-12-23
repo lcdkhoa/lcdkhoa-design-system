@@ -140,6 +140,9 @@
       ],
       "ModernTable": [
         "./dist/components/ModernTable/index.d.ts"
+      ],
+      "ModernFilter": [
+        "./dist/components/ModernFilter/index.d.ts"
       ]
     }
   },
@@ -592,6 +595,16 @@
       "require": {
         "types": "./dist/components/ModernTable/index.d.cts",
         "default": "./dist/components/ModernTable/index.cjs"
+      }
+    },
+    "./ModernFilter": {
+      "import": {
+        "types": "./dist/components/ModernFilter/index.d.ts",
+        "default": "./dist/components/ModernFilter/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernFilter/index.d.cts",
+        "default": "./dist/components/ModernFilter/index.cjs"
       }
     },
     "./styles.css": {

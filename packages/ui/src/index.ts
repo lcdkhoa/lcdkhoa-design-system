@@ -130,3 +130,14 @@ export {
   type ModernTableColumn,
   type ModernTableProps,
 } from "./components/ModernTable";
+export {
+  ModernFilter,
+  countActiveFilters,
+  isGroupActive,
+  pruneInactiveFilters,
+  type ModernFilterGroup,
+  type ModernFilterMessages,
+  type ModernFilterOption,
+  type ModernFilterProps,
+  type ModernFilterValues,
+} from "./components/ModernFilter";

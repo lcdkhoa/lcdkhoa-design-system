@@ -1,5 +1,5 @@
 import type { ModernDateTimePickerMessages } from "../components/ModernDateTimePicker/messages";
-import type { ModernFilterMessages } from "./filterMessages";
+import type { ModernFilterMessages } from "../components/ModernFilter/messages";
 import type { ModernPaginationMessages } from "../components/ModernPagination/messages";
 
 export type ModernLocale = "vi" | "en";

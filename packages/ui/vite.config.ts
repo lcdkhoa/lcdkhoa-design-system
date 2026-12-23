@@ -63,6 +63,7 @@ const ENTRIES: Record<string, string> = {
   "components/ModernTabs/index": resolve(srcDir, "components/ModernTabs/index.tsx"),
   "components/ModernPagination/index": resolve(srcDir, "components/ModernPagination/index.tsx"),
   "components/ModernTable/index": resolve(srcDir, "components/ModernTable/index.tsx"),
+  "components/ModernFilter/index": resolve(srcDir, "components/ModernFilter/index.tsx"),
 };
 
 /**

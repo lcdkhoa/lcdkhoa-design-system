@@ -4,11 +4,16 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernUIProvider, useModernUI } from "../src/provider/ModernUIProvider";
 import { resolvePaginationMessages } from "../src/components/ModernPagination/messages";
-import { resolveFilterMessages } from "../src/provider/filterMessages";
+import { resolveFilterMessages } from "../src/components/ModernFilter/messages";
 import { ModernTabs } from "../src/components/ModernTabs";
 import { ModernPagination } from "../src/components/ModernPagination";
 import { ModernTable } from "../src/components/ModernTable";
 import { ModernMenu } from "../src/components/ModernMenu";
+import {
+  ModernFilter,
+  type ModernFilterGroup,
+  type ModernFilterValues,
+} from "../src/components/ModernFilter";
 
 afterEach(cleanup);
 
@@ -284,5 +289,80 @@ describe("ModernTable", () => {
 
     expect(screen.getByRole("columnheader", { name: "Tên" })).toBeTruthy();
     expect(screen.getByText("Chưa có dữ liệu")).toBeTruthy();
+  });
+});
+
+describe("ModernFilter", () => {
+  const config: ModernFilterGroup[] = [
+    {
+      name: "subject",
+      label: "Môn học",
+      type: "multiselect",
+      searchable: true,
+      options: [
+        { value: "algebra", label: "Đại số" },
+        { value: "physics", label: "Vật lý" },
+      ],
+    },
+    {
+      name: "updatedAt",
+      label: "Cập nhật",
+      type: "dateRange",
+    },
+  ];
+
+  it("drops the draft on close and removes the key when everything is deselected", async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    render(<ModernFilter config={config} value={{ subject: ["algebra"] }} onApply={onApply} />);
+
+    // Open, change draft, close with Escape -> draft dropped
+    await user.click(screen.getByRole("button", { name: "Bộ lọc 1" }));
+    await user.click(screen.getByRole("button", { name: "Vật lý" }));
+    expect(screen.getByRole("button", { name: "Vật lý" }).getAttribute("aria-pressed")).toBe(
+      "true",
+    );
+    await user.keyboard("{Escape}");
+
+    // Reopen -> Vật lý is not selected, Đại số is still selected
+    await user.click(screen.getByRole("button", { name: "Bộ lọc 1" }));
+    expect(screen.getByRole("button", { name: "Vật lý" }).getAttribute("aria-pressed")).toBe(
+      "false",
+    );
+    await user.click(screen.getByRole("button", { name: "Đại số" }));
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+
+    expect(onApply).toHaveBeenCalledTimes(1);
+    const next = onApply.mock.calls[0]![0] as ModernFilterValues;
+    expect("subject" in next).toBe(false);
+    expect(next).toEqual({});
+  });
+
+  it("applies ['7days'] from the range preset and reset calls onApply({})", async () => {
+    const user = userEvent.setup();
+    const onApply = vi.fn();
+    const { rerender } = render(<ModernFilter config={config} value={{}} onApply={onApply} />);
+
+    await user.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    await user.click(screen.getByRole("button", { name: /Từ ngày/ }));
+    await user.click(screen.getByRole("button", { name: "7 ngày qua" }));
+    await user.click(screen.getByRole("button", { name: "Áp dụng" }));
+
+    expect(onApply).toHaveBeenCalledWith({ updatedAt: ["7days"] });
+
+    rerender(<ModernFilter config={config} value={{ updatedAt: ["7days"] }} onApply={onApply} />);
+    await user.click(screen.getByRole("button", { name: "Bộ lọc 1" }));
+    await user.click(screen.getByRole("button", { name: "Đặt lại" }));
+    expect(onApply).toHaveBeenLastCalledWith({});
+  });
+
+  it("matches Vietnamese labels without accents", async () => {
+    const user = userEvent.setup();
+    render(<ModernFilter config={config} value={{}} onApply={() => {}} />);
+
+    await user.click(screen.getByRole("button", { name: "Bộ lọc" }));
+    await user.type(screen.getByPlaceholderText("Tìm trong nhóm…"), "dai so");
+    expect(screen.getByRole("button", { name: "Đại số" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Vật lý" })).toBeNull();
   });
 });

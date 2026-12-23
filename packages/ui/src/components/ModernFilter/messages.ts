@@ -1,5 +1,5 @@
-import { mergeMessages } from "../internal/mergeMessages";
-import type { ModernLocale } from "./messages";
+import { mergeMessages } from "../../internal/mergeMessages";
+import type { ModernLocale } from "../../provider/messages";
 
 export interface ModernFilterMessages {
   button: string;
