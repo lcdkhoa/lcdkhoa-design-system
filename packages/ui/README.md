@@ -143,16 +143,17 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernSearchBar` — `@lcdkhoa/ui/ModernSearchBar`
 - `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
 - `ModernSelect` — `@lcdkhoa/ui/ModernSelect`
+- `ModernDateTimePicker` — `@lcdkhoa/ui/ModernDateTimePicker`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
 ## Form controls
 
-On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`, `ModernSelect`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
+On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`, `ModernSelect`, `ModernDateTimePicker`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
 
 ### Native `<form>` and `react-hook-form`
 
-Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop. `ModernRadioGroup`'s `ref` follows `value`/`defaultValue` when enabled, otherwise the first enabled option.
+Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSelect`, `ModernDateTimePicker`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernDateTimePicker` submits local time strings (`yyyy-MM-dd`, `yyyy-MM-ddTHH:mm`, `HH:mm`), and `range` mode submits two hidden inputs with the same `name`. Override picker labels via `messages.dateTimePicker` on `ModernUIProvider`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop. `ModernRadioGroup`'s `ref` follows `value`/`defaultValue` when enabled, otherwise the first enabled option.
 
 ```tsx
 import { Controller, useForm } from "react-hook-form";

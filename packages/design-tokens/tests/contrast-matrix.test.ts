@@ -119,6 +119,13 @@ describe("contrast matrix", () => {
             blend(primaryFill, bg, 0.12),
             4.5,
           );
+          check(`${prefix}/component/datepicker-today@${surfaceName}`, primaryText, bg, 4.5);
+          check(
+            `${prefix}/component/datepicker-inrange-text@${surfaceName}`,
+            v["--lh-text-primary"]!,
+            blend(primaryFill, bg, 0.16),
+            4.5,
+          );
           check(`${prefix}/component/success-fill@${surfaceName}`, successFill, bg, 4.5);
           check(
             `${prefix}/component/text-secondary@hover-${surfaceName}`,
