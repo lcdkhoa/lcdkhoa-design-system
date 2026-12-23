@@ -94,3 +94,11 @@ export { ModernSkeleton, type ModernSkeletonProps } from "./components/ModernSke
 export { ModernPanel, type ModernPanelProps } from "./components/ModernPanel";
 export { ModernGroupCard, type ModernGroupCardProps } from "./components/ModernGroupCard";
 export { ModernMarginRow, type ModernMarginRowProps } from "./components/ModernMarginRow";
+export { ModernStubCard, type ModernStubCardProps } from "./components/ModernStubCard";
+export {
+  ModernStat,
+  ModernStatStrip,
+  type ModernStatProps,
+  type ModernStatStripProps,
+  type ModernStatTone,
+} from "./components/ModernStatStrip";

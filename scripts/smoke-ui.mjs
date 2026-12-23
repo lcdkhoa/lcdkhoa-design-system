@@ -46,6 +46,8 @@ const COMPONENTS = [
   "ModernPanel",
   "ModernGroupCard",
   "ModernMarginRow",
+  "ModernStubCard",
+  "ModernStatStrip",
 ];
 
 function run(cmd, args, cwd) {

@@ -50,6 +50,8 @@ const ENTRIES = [
   { name: "ModernPanel", file: resolve(distDir, "components/ModernPanel/index.js") },
   { name: "ModernGroupCard", file: resolve(distDir, "components/ModernGroupCard/index.js") },
   { name: "ModernMarginRow", file: resolve(distDir, "components/ModernMarginRow/index.js") },
+  { name: "ModernStubCard", file: resolve(distDir, "components/ModernStubCard/index.js") },
+  { name: "ModernStatStrip", file: resolve(distDir, "components/ModernStatStrip/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

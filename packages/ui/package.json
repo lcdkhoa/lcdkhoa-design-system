@@ -110,6 +110,12 @@
       ],
       "ModernMarginRow": [
         "./dist/components/ModernMarginRow/index.d.ts"
+      ],
+      "ModernStubCard": [
+        "./dist/components/ModernStubCard/index.d.ts"
+      ],
+      "ModernStatStrip": [
+        "./dist/components/ModernStatStrip/index.d.ts"
       ]
     }
   },
@@ -462,6 +468,26 @@
       "require": {
         "types": "./dist/components/ModernMarginRow/index.d.cts",
         "default": "./dist/components/ModernMarginRow/index.cjs"
+      }
+    },
+    "./ModernStubCard": {
+      "import": {
+        "types": "./dist/components/ModernStubCard/index.d.ts",
+        "default": "./dist/components/ModernStubCard/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernStubCard/index.d.cts",
+        "default": "./dist/components/ModernStubCard/index.cjs"
+      }
+    },
+    "./ModernStatStrip": {
+      "import": {
+        "types": "./dist/components/ModernStatStrip/index.d.ts",
+        "default": "./dist/components/ModernStatStrip/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernStatStrip/index.d.cts",
+        "default": "./dist/components/ModernStatStrip/index.cjs"
       }
     },
     "./styles.css": {

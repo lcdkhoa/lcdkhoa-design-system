@@ -43,6 +43,10 @@ const MUST_BE_SERVER = [
   "components/ModernGroupCard/index.cjs",
   "components/ModernMarginRow/index.js",
   "components/ModernMarginRow/index.cjs",
+  "components/ModernStubCard/index.js",
+  "components/ModernStubCard/index.cjs",
+  "components/ModernStatStrip/index.js",
+  "components/ModernStatStrip/index.cjs",
 ];
 
 const MUST_BE_CLIENT = [
