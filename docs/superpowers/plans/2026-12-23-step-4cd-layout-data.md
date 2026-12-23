@@ -394,6 +394,8 @@ interface ModernFilterProps {
 - `Stat`, `palette`, `Crumb` đổi thành `ModernStat`, `tone`, `ModernCrumb`; `ariaLabel` của Tabs thành `aria-label`; `component` thành `as`.
 - Icon của Stat dùng màu chữ của tone, đậm hơn LH một bậc, đúng luật cặp màu của token.
 - StatStrip không tự có lề dưới. Bóng StubCard dùng bậc 3 đã có, thay cho bậc 4.
+- MarginRow dưới 600px: hàng nút có thêm 10px phía dưới, để nút không dính vào đường kẻ.
+- Nhãn GroupCard dùng màu chữ của tone chính, đậm hơn LH một bậc.
 - Bảng: góc bo 18px thay cho 27px; đầu bảng không đổi cỡ khi đang tải.
 
 ## Chưa làm ở bước này
