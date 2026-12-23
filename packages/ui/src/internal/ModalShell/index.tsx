@@ -100,6 +100,8 @@ function getTabStops(container: HTMLElement): HTMLElement[] {
 
   return candidates.filter((el) => {
     if (el.hasAttribute("data-lcd-focus-sentinel")) return false;
+    const tabindexAttr = el.getAttribute("tabindex");
+    if (tabindexAttr !== null && Number.parseInt(tabindexAttr, 10) < 0) return false;
     if (el.matches(":disabled")) return false;
     if (el.closest("[hidden], [inert]") !== null) return false;
     if (el instanceof HTMLInputElement && el.type === "hidden") return false;

@@ -746,6 +746,39 @@ describe("ModernDialog", () => {
       removeSpy.mockRestore();
     }
   });
+
+  it("skips native controls with a negative tabindex attribute", () => {
+    renderWithProvider(
+      <ModernDialog open onClose={() => {}} title="Roving">
+        <button type="button" tabIndex={-1}>
+          Skip first
+        </button>
+        <button type="button" tabIndex={0}>
+          Stop first
+        </button>
+        <button type="button" tabIndex={0}>
+          Stop last
+        </button>
+        <button type="button" tabIndex={-1}>
+          Skip last
+        </button>
+      </ModernDialog>,
+    );
+
+    const dialog = screen.getByRole("dialog", { name: "Roving" });
+    const sentinels = dialog.querySelectorAll<HTMLElement>("[data-lcd-focus-sentinel]");
+    const stopFirst = screen.getByRole("button", { name: "Stop first" });
+    const stopLast = screen.getByRole("button", { name: "Stop last" });
+
+    fireEvent.focus(sentinels[0]!, { relatedTarget: dialog });
+    expect(document.activeElement).toBe(stopFirst);
+
+    fireEvent.focus(sentinels[0]!, { relatedTarget: stopFirst });
+    expect(document.activeElement).toBe(stopLast);
+
+    fireEvent.focus(sentinels[1]!, { relatedTarget: stopLast });
+    expect(document.activeElement).toBe(stopFirst);
+  });
 });
 
 describe("ModernFormDrawer", () => {
