@@ -30,6 +30,13 @@ export default defineConfig({
           include: ["packages/ui/tests/**/*.test.{ts,tsx}"],
         },
       },
+      {
+        test: {
+          name: "scripts",
+          environment: "node",
+          include: ["scripts/tests/**/*.test.ts"],
+        },
+      },
     ],
   },
 });
