@@ -97,7 +97,7 @@ A new shared component or prop needs the owner's yes.
 - `release/publish` is the only branch packages are published from. The owner merges `main` into it, then tags a commit on it; the tag starts the publish workflow.
 - A Git tag belongs to no branch, so `scripts/check-release.mjs` stops the workflow when the tagged commit is not on `origin/release/publish`, or when the tag is not `v` plus the version of both packages. No suffix such as `-beta.1`.
 - Both packages always have the same version. A release PR into `main` runs `npx changeset version`, then `npm install --package-lock-only --ignore-scripts`.
-- `.github/workflows/publish.yml` only stages the packages on npm (`npm stage publish`, OIDC, no token in the repo). The owner approves `design-tokens`, then `ui`, with 2FA; until then nothing is public. After a partial failure, re-run the failed job: packages already published are skipped.
+- `.github/workflows/publish.yml` only stages the packages on npm (`npm stage publish`, OIDC, no token in the repo). The owner approves `design-tokens`, then `ui`, with 2FA; until then nothing is public. After a partial failure, re-run the failed job: published packages are skipped. A version that was already waiting on npm is listed apart in the summary: reject it, unless it came from this workflow and this commit, then re-run.
 - Job `stage` holds the right to publish: no checkout, no `npm ci`, no third-party code in it.
 - Nothing else goes on `release/publish`: no direct commit, rebase, force push or deletion, and no work branch starts from it. Agents do not merge into it, tag or publish unless the owner asks in the session.
 

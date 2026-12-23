@@ -18,7 +18,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã vào `main` (PR #6, D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã vào `main` (PR #8, D-26). Bộ component đã đủ theo spec.
-- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã merge (PR #10, D-28). 5b (workflow phát hành, hai gói lên `0.1.0`) nằm trên nhánh `feat/step-5b-release`, chờ review và owner merge.
+- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã merge (PR #10, D-28). 5b (workflow phát hành, hai gói lên `0.1.0`) đã xong và qua review trên nhánh `feat/step-5b-release`, chờ owner merge.
 - Nhánh `release/publish` đã có trên GitHub (D-17), còn đứng ở `ad2b6ab`: owner merge `main` vào đó trước khi gắn tag. Sau khi 5b vào `main`, owner còn phải làm các bước ở cuối plan bước 5 (khoá nhánh và tag, tạo chỗ cho gói trên npm, trusted publisher).
 - Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner (owner đăng nhập được ngày 2026-12-23); chưa có gói nào.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
@@ -89,7 +89,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 - GitHub chạy mỗi bước `run:` bằng `bash -e`: lệnh đầu tiên trả lỗi là script dừng. Thử script của workflow ở máy cũng phải thêm `-e`; bản đầu của `publish.yml` chỉ chạy đúng khi thiếu nó. `scripts/tests/publish-workflow.test.ts` chạy đúng script trong file.
 - `npm stage publish thu-muc/goi.tgz` bị hiểu là repo GitHub (`EALLOWGIT`). Viết `./thu-muc/goi.tgz`.
-- Tài liệu npm không nói `npm stage publish` trả gì khi phiên bản đó đang nằm ở khu chờ. Workflow chỉ bỏ qua khi thông báo nói rõ đã có; câu lạ thì đỏ, gói còn lại vẫn được thử. Gặp câu thật thì ghi vào đây.
+- Tài liệu npm không nói `npm stage publish` trả gì khi phiên bản đó đang nằm ở khu chờ. Bản chờ và bản đã phát hành dùng chung số phiên bản, nên "cannot publish over" ở bước này cũng nghĩa là đang chờ. Workflow ghi riêng bản đang chờ (không phải gói của lần chạy đó); câu lạ thì đỏ, gói còn lại vẫn được thử. Gặp câu thật thì ghi vào đây.
+- Muốn đưa lại cùng phiên bản lên khu chờ thì phải từ chối (`reject`) bản đang chờ trước.
 - Chỉ lần phát hành thật mới kiểm được: đổi OIDC lấy quyền, nhãn provenance, mã của bản đang chờ.
 
 ## 4. Nguồn để đọc
