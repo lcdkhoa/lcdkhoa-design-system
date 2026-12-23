@@ -53,6 +53,13 @@ describe("dateGroupValue", () => {
 
     const malformed = readDateGroup(["custom", "not-a-date", "2026/06/10"], now);
     expect(malformed).toEqual({ preset: null, from: null, to: null });
+
+    const impossible = readDateGroup(["custom", "2026-02-31", "2026-04-31"], now);
+    expect(impossible).toEqual({ preset: null, from: null, to: null });
+
+    const reversed = readDateGroup(["custom", "2026-06-10", "2026-06-01"], now);
+    expect(formatLocalDate(reversed.from)).toBe("2026-06-10");
+    expect(formatLocalDate(reversed.to)).toBe("2026-06-01");
   });
 
   it("formats custom values and handles both endpoints empty", () => {
