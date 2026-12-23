@@ -30,13 +30,33 @@ export function useScrollableTabStop(ref: RefObject<HTMLElement | null>) {
 
   useEffect(() => {
     const element = ref.current;
-    if (!element || typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(() => {
-      syncTabStop(element);
+    if (!element) return;
+
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            syncTabStop(element);
+          });
+    resizeObserver?.observe(element);
+
+    // Content can grow inside a fixed-height body without resizing the element itself.
+    // Do not observe attributes because syncTabStop writes `tabindex`.
+    const mutationObserver =
+      typeof MutationObserver === "undefined"
+        ? null
+        : new MutationObserver(() => {
+            syncTabStop(element);
+          });
+    mutationObserver?.observe(element, {
+      childList: true,
+      subtree: true,
+      characterData: true,
     });
-    observer.observe(element);
+
     return () => {
-      observer.disconnect();
+      resizeObserver?.disconnect();
+      mutationObserver?.disconnect();
     };
   }, [ref]);
 }

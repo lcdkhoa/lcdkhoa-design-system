@@ -4,6 +4,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { overlayEventBlockers } from "../overlayEvents";
+import { useScrollableTabStop } from "../useScrollableTabStop";
 import styles from "./ModalShell.module.css";
 
 export interface ModalShellProps {
@@ -29,7 +30,21 @@ export function ModalShellTitle({ className, children }: ModalShellTitleProps) {
   );
 }
 
-export const modalScrollRegionClass = styles.scrollRegion;
+export interface ModalShellBodyProps {
+  className?: string;
+  children: ReactNode;
+}
+
+export function ModalShellBody({ className, children }: ModalShellBodyProps) {
+  const bodyRef = useRef<HTMLDivElement | null>(null);
+  useScrollableTabStop(bodyRef);
+  const bodyClassName = [styles.scrollRegion, className ?? ""].filter(Boolean).join(" ");
+  return (
+    <div ref={bodyRef} className={bodyClassName}>
+      {children}
+    </div>
+  );
+}
 
 function findFallbackOpener(opener: HTMLElement | null): HTMLElement | null {
   if (!opener || typeof document === "undefined") return null;

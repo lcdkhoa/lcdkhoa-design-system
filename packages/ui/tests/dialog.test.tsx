@@ -300,6 +300,51 @@ describe("ModernDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(0);
     expect(screen.getByRole("dialog", { name: "Host dialog" })).not.toBeNull();
   });
+
+  it("adds tabindex=0 to a scrollable body when a child appends content after opening", async () => {
+    const user = userEvent.setup();
+
+    function GrowingContent() {
+      const [expanded, setExpanded] = useState(false);
+      return (
+        <div>
+          <p>{expanded ? "Long text loaded asynchronously." : "Short."}</p>
+          {expanded ? null : (
+            <button type="button" onClick={() => setExpanded(true)}>
+              Load more
+            </button>
+          )}
+        </div>
+      );
+    }
+
+    function DialogWrapper() {
+      const [open, setOpen] = useState(false);
+      return (
+        <>
+          <ModernButton onClick={() => setOpen(true)}>Open growing</ModernButton>
+          <ModernDialog open={open} onClose={() => setOpen(false)} title="Growing dialog">
+            <GrowingContent />
+          </ModernDialog>
+        </>
+      );
+    }
+
+    renderWithProvider(<DialogWrapper />);
+    await user.click(screen.getByRole("button", { name: "Open growing" }));
+
+    const dialog = screen.getByRole("dialog", { name: "Growing dialog" });
+    const body = dialog.children[1] as HTMLElement;
+    expect(body).not.toBeNull();
+
+    Object.defineProperty(body, "clientHeight", { configurable: true, get: () => 200 });
+    Object.defineProperty(body, "scrollHeight", { configurable: true, get: () => 600 });
+
+    await user.click(screen.getByRole("button", { name: "Load more" }));
+    await waitFor(() => {
+      expect(body.getAttribute("tabindex")).toBe("0");
+    });
+  });
 });
 
 describe("ModernFormDrawer", () => {

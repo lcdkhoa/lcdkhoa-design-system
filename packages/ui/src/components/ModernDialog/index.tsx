@@ -1,10 +1,9 @@
 "use client";
 
-import { useRef, type CSSProperties, type ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import XIcon from "../../icons/XIcon";
 import { hasContent } from "../../internal/hasContent";
-import { ModalShell, ModalShellTitle, modalScrollRegionClass } from "../../internal/ModalShell";
-import { useScrollableTabStop } from "../../internal/useScrollableTabStop";
+import { ModalShell, ModalShellBody, ModalShellTitle } from "../../internal/ModalShell";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
 import styles from "./ModernDialog.module.css";
@@ -50,8 +49,6 @@ export function ModernDialog({
   contentClassName,
 }: ModernDialogProps) {
   const { messages } = useModernUI();
-  const bodyRef = useRef<HTMLDivElement | null>(null);
-  useScrollableTabStop(bodyRef);
 
   const sizeVars: Record<string, string> = {};
   if (width !== undefined) {
@@ -75,9 +72,7 @@ export function ModernDialog({
     ...style,
   } as CSSProperties;
 
-  const bodyClassName = [styles.body, modalScrollRegionClass, contentClassName ?? ""]
-    .filter(Boolean)
-    .join(" ");
+  const bodyClassName = [styles.body, contentClassName ?? ""].filter(Boolean).join(" ");
 
   return (
     <ModalShell
@@ -102,9 +97,7 @@ export function ModernDialog({
           </ModernIconButton>
         ) : null}
       </div>
-      <div ref={bodyRef} className={bodyClassName}>
-        {children}
-      </div>
+      <ModalShellBody className={bodyClassName}>{children}</ModalShellBody>
       {hasContent(footer) ? <div className={styles.footer}>{footer}</div> : null}
     </ModalShell>
   );

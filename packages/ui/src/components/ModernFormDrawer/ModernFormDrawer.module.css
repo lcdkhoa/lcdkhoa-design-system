@@ -47,6 +47,8 @@
   overflow-x: hidden;
   padding: 8px 12px 0 4px;
   overscroll-behavior: contain;
+  font-size: var(--lh-type-body1-size);
+  line-height: var(--lh-type-body1-leading);
 }
 
 .footer {

@@ -1,10 +1,9 @@
 "use client";
 
-import { useId, useRef, type CSSProperties, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import XIcon from "../../icons/XIcon";
 import { hasContent } from "../../internal/hasContent";
-import { ModalShell, ModalShellTitle, modalScrollRegionClass } from "../../internal/ModalShell";
-import { useScrollableTabStop } from "../../internal/useScrollableTabStop";
+import { ModalShell, ModalShellBody, ModalShellTitle } from "../../internal/ModalShell";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
 import styles from "./ModernFormDrawer.module.css";
@@ -38,15 +37,12 @@ export function ModernFormDrawer({
   style,
 }: ModernFormDrawerProps) {
   const { messages } = useModernUI();
-  const bodyRef = useRef<HTMLDivElement | null>(null);
-  useScrollableTabStop(bodyRef);
 
   const frameClassName = [styles.frame, className ?? ""].filter(Boolean).join(" ");
   const mergedStyle = {
     "--lcd-drawer-width": `${width}px`,
     ...style,
   } as CSSProperties;
-  const bodyClassName = [styles.body, modalScrollRegionClass].filter(Boolean).join(" ");
 
   return (
     <ModalShell
@@ -61,13 +57,11 @@ export function ModernFormDrawer({
         <div className={styles.headerActions}>
           {headerAction}
           <ModernIconButton size="medium" label={messages.close} onClick={onClose}>
-            <XIcon size={20} />
+            <XIcon size={24} />
           </ModernIconButton>
         </div>
       </div>
-      <div ref={bodyRef} className={bodyClassName}>
-        {children}
-      </div>
+      <ModalShellBody className={styles.body}>{children}</ModalShellBody>
       {hasContent(footer) ? <div className={styles.footer}>{footer}</div> : null}
     </ModalShell>
   );
