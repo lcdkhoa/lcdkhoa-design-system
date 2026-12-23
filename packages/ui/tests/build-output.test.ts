@@ -281,4 +281,12 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toContain("outline: 2px solid Highlight");
     expect(css).toContain("border-color: Highlight");
   });
+
+  it("keeps overlay z-index, forced-colors highlight, and safe-area hooks in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    expect(css).toContain("z-index: var(--lh-z-overlay)");
+    expect(css).toContain("z-index: var(--lh-z-toast)");
+    expect(css).toMatch(/\.lcd-ModernMenu-item\[data-highlighted\]\s*\{[^}]*Highlight/);
+    expect(css).toContain("env(safe-area-inset-bottom)");
+  });
 });
