@@ -66,3 +66,4 @@ export {
   type ModernImportButtonProps,
   type ModernImportOption,
 } from "./components/ModernImportButton";
+export { ModernPopover, type ModernPopoverProps } from "./components/ModernPopover";

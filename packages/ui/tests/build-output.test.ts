@@ -86,6 +86,8 @@ const MUST_BE_CLIENT = [
   "components/ModernMenu/index.cjs",
   "components/ModernImportButton/index.js",
   "components/ModernImportButton/index.cjs",
+  "components/ModernPopover/index.js",
+  "components/ModernPopover/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

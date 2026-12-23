@@ -37,6 +37,7 @@ const ENTRIES: Record<string, string> = {
   ),
   "components/ModernMenu/index": resolve(srcDir, "components/ModernMenu/index.tsx"),
   "components/ModernImportButton/index": resolve(srcDir, "components/ModernImportButton/index.tsx"),
+  "components/ModernPopover/index": resolve(srcDir, "components/ModernPopover/index.tsx"),
 };
 
 /**

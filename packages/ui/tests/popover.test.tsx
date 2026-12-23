@@ -1,0 +1,105 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernPopover } from "../src/components/ModernPopover";
+import { ModernSelect } from "../src/components/ModernSelect";
+
+afterEach(cleanup);
+
+describe("ModernPopover", () => {
+  it("opens with trigger name, focuses first control, and returns focus on Escape", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ModernPopover trigger={<button type="button">Bộ lọc</button>}>
+        <button type="button">Áp dụng</button>
+      </ModernPopover>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Bộ lọc" });
+    await user.click(trigger);
+
+    const dialog = screen.getByRole("dialog", { name: "Bộ lọc" });
+    expect(dialog).not.toBeNull();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Áp dụng" }));
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("choosing an option in a ModernSelect inside does not close the popover", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ModernPopover trigger={<button type="button">Mở bộ lọc</button>}>
+        <ModernSelect
+          label="Môn học"
+          defaultValue="math"
+          options={[
+            { value: "math", label: "Toán" },
+            { value: "lit", label: "Ngữ văn" },
+          ]}
+        />
+      </ModernPopover>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Mở bộ lọc" }));
+    const combobox = screen.getByRole("combobox");
+    combobox.focus();
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("{Enter}");
+
+    expect(screen.getByRole("dialog", { name: "Mở bộ lọc" })).not.toBeNull();
+  });
+
+  it("stops form submit and click events from bubbling to parent React elements", async () => {
+    const user = userEvent.setup();
+    const parentSubmit = vi.fn((event: React.FormEvent) => event.preventDefault());
+    const parentClick = vi.fn();
+
+    render(
+      <form onSubmit={parentSubmit} onClick={parentClick}>
+        <ModernPopover trigger={<button type="button">Chỉnh sửa</button>}>
+          <form onSubmit={(event) => event.preventDefault()}>
+            <button type="submit">Lưu trong khung</button>
+          </form>
+        </ModernPopover>
+      </form>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Chỉnh sửa" }));
+    parentClick.mockClear();
+
+    const submitButton = screen.getByRole("button", { name: "Lưu trong khung" });
+    fireEvent.click(submitButton);
+    fireEvent.submit(submitButton.closest("form")!);
+
+    expect(parentClick).not.toHaveBeenCalled();
+    expect(parentSubmit).not.toHaveBeenCalled();
+  });
+
+  it("supports aria-label override and preserves existing trigger id", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <ModernPopover
+        aria-label="Tên tuỳ chỉnh"
+        trigger={
+          <button id="custom-trigger" type="button">
+            Mở
+          </button>
+        }
+      >
+        <p>Nội dung</p>
+      </ModernPopover>,
+    );
+
+    const trigger = screen.getByRole("button", { name: "Mở" });
+    expect(trigger.getAttribute("id")).toBe("custom-trigger");
+
+    await user.click(trigger);
+    expect(screen.getByRole("dialog", { name: "Tên tuỳ chỉnh" })).not.toBeNull();
+  });
+});

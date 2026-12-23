@@ -80,6 +80,9 @@
       ],
       "ModernImportButton": [
         "./dist/components/ModernImportButton/index.d.ts"
+      ],
+      "ModernPopover": [
+        "./dist/components/ModernPopover/index.d.ts"
       ]
     }
   },
@@ -332,6 +335,16 @@
       "require": {
         "types": "./dist/components/ModernImportButton/index.d.cts",
         "default": "./dist/components/ModernImportButton/index.cjs"
+      }
+    },
+    "./ModernPopover": {
+      "import": {
+        "types": "./dist/components/ModernPopover/index.d.ts",
+        "default": "./dist/components/ModernPopover/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPopover/index.d.cts",
+        "default": "./dist/components/ModernPopover/index.cjs"
       }
     },
     "./styles.css": {
