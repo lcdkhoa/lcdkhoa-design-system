@@ -147,29 +147,21 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
     );
   };
 
-  const {
-    hourWheelRef,
-    minWheelRef,
-    ampmWheelRef,
-    alignTick,
-    dropPending,
-    flushWheels,
-    scheduleWheelFlush,
-  } = useWheelFlush({ h12, minutes, pm, onCommit: setTime });
+  const wheels = useWheelFlush({ h12, minutes, pm, onCommit: setTime });
 
   // Close immediately without calling onChange if disabled becomes true while open.
   useEffect(() => {
     if (disabled && open) {
-      dropPending();
+      wheels.dropPending();
       openRef.current = false;
       setOpen(false);
     }
-  }, [disabled, open, dropPending]);
+  }, [disabled, open, wheels.dropPending]);
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (nextOpen && disabled) return;
     if (!nextOpen) {
-      flushWheels();
+      wheels.flushWheels();
       openRef.current = false;
       setOpen(false);
       return;
@@ -183,7 +175,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
   const closePop = () => handleOpenChange(false);
 
   const handleCancelTime = () => {
-    dropPending();
+    wheels.dropPending();
     commitSingle(snapshotSingleRef.current);
     openRef.current = false;
     setOpen(false);
@@ -264,6 +256,7 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
       customPresets={customPresets}
       defaultPresets={defaultPresets}
       onApplyDate={(d) => {
+        wheels.discardAndAlign();
         commitSingle(mode === "datetime" ? clampDateTime(d, minLimit, maxLimit) : d);
         popup.setView(startOfMonth(d));
         popup.setCalView("day");
@@ -355,15 +348,18 @@ export function ModernDateTimePicker(props: ModernDateTimePickerProps) {
           yearInputRef={yearInputRef}
           prevArrowRef={prevArrowRef}
           nextArrowRef={nextArrowRef}
-          hourWheelRef={hourWheelRef}
-          minWheelRef={minWheelRef}
-          ampmWheelRef={ampmWheelRef}
+          hourWheelRef={wheels.hourWheelRef}
+          minWheelRef={wheels.minWheelRef}
+          ampmWheelRef={wheels.ampmWheelRef}
           onChangeTime={setTime}
-          alignTick={alignTick}
-          onScrollActivity={scheduleWheelFlush}
+          alignTick={wheels.alignTick}
+          onScrollActivity={wheels.scheduleWheelFlush}
           onPickDay={pickDay}
           onYearInput={handleYearInput}
-          onClear={() => (isRange ? commitRange([null, null]) : commitSingle(null))}
+          onClear={() => {
+            wheels.discardAndAlign();
+            return isRange ? commitRange([null, null]) : commitSingle(null);
+          }}
           onDone={closePop}
           onCancel={handleCancelTime}
         />

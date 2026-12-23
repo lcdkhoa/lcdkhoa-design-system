@@ -80,6 +80,11 @@ export function DayGrid({
       (d) => isSameMonth(d, month) && !isDayDisabled(d, minDateTime, maxDateTime),
     );
     if (firstOwn) return { key: format(firstOwn, "yyyy-MM-dd"), allowDim: false };
+    const focusedKey = format(focusedDate, "yyyy-MM-dd");
+    const enabledDimmedFocused = days.find(
+      (d) => format(d, "yyyy-MM-dd") === focusedKey && !isDayDisabled(d, minDateTime, maxDateTime),
+    );
+    if (enabledDimmedFocused) return { key: focusedKey, allowDim: true };
     const firstAny = days.find((d) => !isDayDisabled(d, minDateTime, maxDateTime));
     return firstAny ? { key: format(firstAny, "yyyy-MM-dd"), allowDim: true } : null;
   }, [isActiveGrid, focusedDate, month, days, minDateTime, maxDateTime]);

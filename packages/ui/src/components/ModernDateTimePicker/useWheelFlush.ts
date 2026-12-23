@@ -35,6 +35,11 @@ export function useWheelFlush({ h12, minutes, pm, onCommit }: UseWheelFlushOptio
     ampmWheelRef.current?.takePending();
   }, [clearScrollTimer]);
 
+  const discardAndAlign = useCallback(() => {
+    dropPending();
+    setAlignTick((n) => n + 1);
+  }, [dropPending]);
+
   const flushWheels = () => {
     clearScrollTimer();
     const hIdx = hourWheelRef.current?.takePending() ?? null;
@@ -64,6 +69,7 @@ export function useWheelFlush({ h12, minutes, pm, onCommit }: UseWheelFlushOptio
     ampmWheelRef,
     alignTick,
     dropPending,
+    discardAndAlign,
     flushWheels,
     scheduleWheelFlush,
   };

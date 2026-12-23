@@ -6,6 +6,7 @@ import {
   useImperativeHandle,
   useLayoutEffect,
   useRef,
+  useState,
   type KeyboardEvent,
   type Ref,
 } from "react";
@@ -66,6 +67,7 @@ export function TimeWheel({
   const typeBufferRef = useRef("");
   const typeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const indexRef = useRef(index);
+  const [localAlignTick, setLocalAlignTick] = useState(0);
 
   useEffect(() => {
     indexRef.current = index;
@@ -129,7 +131,7 @@ export function TimeWheel({
     } else {
       paint();
     }
-  }, [index, alignTick, topFor, setScrollProgrammatically, paint]);
+  }, [index, alignTick, localAlignTick, topFor, setScrollProgrammatically, paint]);
 
   useEffect(() => {
     return () => {
@@ -149,9 +151,16 @@ export function TimeWheel({
     onScrollActivity?.();
   };
 
-  const step = (delta: number) => {
-    const next = cyclic ? wrap(index + delta) : clamp(index + delta);
+  const selectExplicit = (next: number) => {
+    pendingIndexRef.current = null;
+    setLocalAlignTick((n) => n + 1);
     if (next !== index) onIndex(next);
+  };
+
+  const step = (delta: number) => {
+    const base = pendingIndexRef.current ?? index;
+    const next = cyclic ? wrap(base + delta) : clamp(base + delta);
+    selectExplicit(next);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -174,11 +183,11 @@ export function TimeWheel({
         return;
       case "Home":
         event.preventDefault();
-        onIndex(0);
+        selectExplicit(0);
         return;
       case "End":
         event.preventDefault();
-        onIndex(N - 1);
+        selectExplicit(N - 1);
         return;
       default:
         break;
@@ -194,7 +203,7 @@ export function TimeWheel({
       }, 700);
       const buf = typeBufferRef.current;
       const matched = labels.findIndex((l) => l === buf || l === buf.padStart(2, "0"));
-      if (matched >= 0) onIndex(matched);
+      if (matched >= 0) selectExplicit(matched);
     }
   };
 
@@ -243,7 +252,7 @@ export function TimeWheel({
             aria-hidden="true"
             className={styles.wheelItem}
             style={{ height: rowH }}
-            onClick={() => onIndex(i)}
+            onClick={() => selectExplicit(i)}
           >
             {text}
           </div>

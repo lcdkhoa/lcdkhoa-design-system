@@ -1100,7 +1100,7 @@ describe("ModernDateTimePicker", () => {
       const stops = Array.from(document.querySelectorAll('[role="gridcell"][tabindex="0"]'));
       expect(stops).toHaveLength(1);
       expect((stops[0] as HTMLButtonElement).disabled).toBe(false);
-      expect(stops[0]!.getAttribute("data-day")).toBe("2010-12-27");
+      expect(stops[0]!.getAttribute("data-day")).toBe("2010-12-28");
     });
   });
 
@@ -1232,4 +1232,202 @@ describe("ModernDateTimePicker", () => {
       }
     }
   }, 15_000);
+
+  it("drops pending wheel scroll when a preset with the same time is clicked 40ms later", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="datetime"
+          label="Preset sau scroll"
+          value={new Date(2026, 5, 15, 10, 20)}
+          presets={[{ label: "10:20", get: () => new Date(2026, 5, 15, 10, 20) }]}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Preset sau scroll/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const minSpin = screen.getByRole("spinbutton", { name: "Phút" });
+    let mTop = 34 * (120 + 23 - 2); // +3 min (23)
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => mTop,
+      set: (v: number) => {
+        mTop = v;
+      },
+    });
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(40);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "10:20" }));
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    const last = onChange.mock.calls.at(-1)?.[0] as Date;
+    expect(last.getHours()).toBe(10);
+    expect(last.getMinutes()).toBe(20);
+    expect(mTop).toBe(34 * (120 + 20 - 2));
+  });
+
+  it("drops pending wheel scroll when Clear is clicked 40ms later", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="datetime"
+          label="Clear sau scroll"
+          value={new Date(2026, 5, 15, 10, 20)}
+          presets={false}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Clear sau scroll/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const minSpin = screen.getByRole("spinbutton", { name: "Phút" });
+    let mTop = 34 * (120 + 23 - 2); // 23
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => mTop,
+      set: (v: number) => {
+        mTop = v;
+      },
+    });
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(40);
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Xóa trắng" }));
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(onChange.mock.calls[0]![0]).toBeNull();
+  });
+
+  it("steps from pending wheel scroll index on ArrowUp 40ms later", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="time"
+          label="Arrow sau scroll"
+          value={new Date(2026, 5, 15, 10, 20)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Arrow sau scroll/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const minSpin = screen.getByRole("spinbutton", { name: "Phút" });
+    let mTop = 44 * (120 + 23 - 2); // 23
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => mTop,
+      set: (v: number) => {
+        mTop = v;
+      },
+    });
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(40);
+    });
+    fireEvent.keyDown(minSpin, { key: "ArrowUp" });
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expect(onChange).toHaveBeenCalledTimes(1);
+    const result = onChange.mock.calls[0]![0] as Date;
+    expect(result.getHours()).toBe(10);
+    expect(result.getMinutes()).toBe(24);
+  });
+
+  it("re-aligns wheel with zero onChange when clicking item matching old index after scroll", async () => {
+    const onChange = vi.fn();
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="time"
+          label="Click old index"
+          value={new Date(2026, 5, 15, 10, 20)}
+          onChange={onChange}
+        />
+      </ModernUIProvider>,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /Click old index/i }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    onChange.mockClear();
+
+    const minSpin = screen.getByRole("spinbutton", { name: "Phút" });
+    let mTop = 44 * (120 + 23 - 2); // 23
+    Object.defineProperty(minSpin, "scrollTop", {
+      configurable: true,
+      get: () => mTop,
+      set: (v: number) => {
+        mTop = v;
+      },
+    });
+    fireEvent.scroll(minSpin);
+    await act(async () => {
+      vi.advanceTimersByTime(40);
+    });
+    const item20 = Array.from(minSpin.querySelectorAll<HTMLElement>("[data-wheel-item]")).find(
+      (el) => el.textContent === "20",
+    )!;
+    fireEvent.click(item20);
+    await act(async () => {
+      vi.advanceTimersByTime(150);
+    });
+
+    expect(onChange).not.toHaveBeenCalled();
+    expect(mTop).toBe(44 * (120 + 20 - 2));
+  });
+
+  it("puts tab stop on focused dimmed day when month has no enabled own days", async () => {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(
+      <ModernUIProvider locale="vi">
+        <ModernDateTimePicker
+          mode="date"
+          label="Dimmed focus"
+          value={new Date(2010, 11, 28)}
+          maxDateTime={new Date(2010, 11, 31)}
+          presets={false}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("button", { name: /Dimmed focus/i }));
+    await user.click(screen.getByRole("button", { name: "Tháng tiếp theo" })); // Jan 2011
+    const dim31 = document.querySelector<HTMLButtonElement>('button[data-day="2010-12-31"]')!;
+    fireEvent.click(dim31);
+    await waitFor(() => {
+      const stops = Array.from(document.querySelectorAll('[role="gridcell"][tabindex="0"]'));
+      expect(stops).toHaveLength(1);
+      expect(stops[0]!.getAttribute("data-day")).toBe("2010-12-31");
+    });
+  });
 });
