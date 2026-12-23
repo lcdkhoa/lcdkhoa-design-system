@@ -50,11 +50,14 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble
     env:
       HOME: /root
-      PW_IMAGE_TAG: v1.66.1-noble
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -62,14 +65,22 @@ jobs:
       - name: Check Playwright image matches package.json
         run: |
           node -e '
+            const fs = require("fs");
             const pkg = require("./package.json");
             const expected = "v" + pkg.devDependencies["@playwright/test"] + "-noble";
-            const actual = process.env.PW_IMAGE_TAG;
-            if (actual !== expected) {
-              console.error(`Playwright container tag (${actual}) does not match package.json @playwright/test (${expected}).`);
+            const yml = fs.readFileSync(".github/workflows/ci.yml", "utf8");
+            const tags = [...yml.matchAll(/mcr\.microsoft\.com\/playwright:(\S+)/g)].map((m) => m[1]);
+            if (tags.length === 0) {
+              console.error("No mcr.microsoft.com/playwright: tag found in .github/workflows/ci.yml.");
               process.exit(1);
             }
-            console.log(`Playwright image matches package.json: ${actual}`);
+            for (const actual of tags) {
+              if (actual !== expected) {
+                console.error(`Playwright container tag (${actual}) does not match package.json @playwright/test (${expected}).`);
+                process.exit(1);
+              }
+            }
+            console.log(`Playwright image matches package.json (${tags.length} occurrence(s)): ${expected}`);
           '
 
       - name: Check Node.js version matches .nvmrc
@@ -100,12 +111,12 @@ jobs:
         run: npm run build-storybook
 
       - name: Run browser tests
-        run: npm run test:browser
+        run: npx playwright test --shard=${{ matrix.shard }}/2
 
       - name: Upload Playwright report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
-          name: playwright-report
+          name: playwright-report-shard-${{ matrix.shard }}
           path: playwright-report/
           if-no-files-found: ignore
