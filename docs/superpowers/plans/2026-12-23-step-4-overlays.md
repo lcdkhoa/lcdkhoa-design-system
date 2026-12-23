@@ -199,9 +199,11 @@ interface ModernDialogProps {
 
 - [ ] `src/internal/ModalShell`: Radix Dialog, nền mờ, khoá cuộn trang, giữ focus, các luật Escape và bấm ngoài ở Review Focus. Dialog và drawer không tự viết lại phần này.
 - [ ] Khung theo baseline: bo `--lh-radius-lg`, viền, nền chuyển từ `--lh-surface-card` sang `--lh-surface-raised` góc 145°, bóng `--lh-shadow-dialog`, cách mép 32px. Đầu 20/24/14, thân 20/24, chân 16/24; dưới 600px đệm ngang 16px. Chỉ thân cuộn; tiêu đề và chân đứng yên.
-- [ ] Dùng `dvh`, để bàn phím ảo và thanh địa chỉ của điện thoại không che chân dialog.
+- [ ] Dùng `dvh`, để thanh địa chỉ của điện thoại không che chân dialog. `dvh` không đổi khi bàn phím ảo mở (trừ khi app đặt `interactive-widget=resizes-content`), nên lúc đó chân dialog có thể bị che; LH cũng vậy.
 - [ ] Mở thì focus vào khung, trừ khi bên trong có `autoFocus`; như LH. Focus vào ô nhập đầu tiên sẽ bật bàn phím ảo che dialog. Đóng thì trả focus; phần tử cũ không còn thì về nút đã mở menu.
 - [ ] App chặn đóng khi đang lưu bằng cách không đổi `open` trong `onClose` (LH đang làm ở 4 chỗ): dialog đứng yên, không nháy.
+- [ ] Escape theo cách của MUI: phần tử bên trong gọi `stopPropagation` trên `keydown` thì dialog không đóng (`ModernSearchBar` đang làm vậy). Radix nghe Escape ở pha capture, nên `ModalShell` tự quyết ở `onKeyDown` của khung.
+- [ ] Thân dialog cuộn được mà không có gì bên trong nhận focus thì tự nhận focus, để cuộn bằng bàn phím.
 - [ ] Hai dialog chồng nhau: Escape đóng cái trên, tên của mỗi cái đúng tiêu đề của nó.
 - [ ] Test: từng điểm của Review Focus kiểm được bằng jsdom; phần còn lại controller đo bằng trình duyệt.
 - [ ] Commit `feat(ui): ModernDialog`.
