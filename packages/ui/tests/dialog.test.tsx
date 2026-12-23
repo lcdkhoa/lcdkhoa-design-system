@@ -540,6 +540,23 @@ describe("ModernDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(0);
   });
 
+  it("does not call onClose on Ctrl + primary press on the overlay", () => {
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernDialog open onClose={onClose} title="Ctrl click">
+        <p>Body</p>
+      </ModernDialog>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+    fireEvent.pointerDown(overlay as Element, { button: 0, ctrlKey: true });
+    fireEvent.pointerUp(overlay as Element, { button: 0, ctrlKey: true });
+    fireEvent.click(overlay as Element, { button: 0, ctrlKey: true });
+    expect(onClose).toHaveBeenCalledTimes(0);
+  });
+
   it("moves focus from the start sentinel to the first control after the frame, and to the last control otherwise", () => {
     renderWithProvider(
       <ModernDialog open onClose={() => {}} title="Sentinel direction">
@@ -779,6 +796,64 @@ describe("ModernDialog", () => {
     fireEvent.focus(sentinels[1]!, { relatedTarget: stopLast });
     expect(document.activeElement).toBe(stopFirst);
   });
+
+  it("closes only an open ModernPopover on the first overlay click, then calls onClose on the second", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernDialog open onClose={onClose} title="Popover host">
+        <ModernPopover trigger={<ModernButton>Open popover</ModernButton>}>
+          <div style={{ padding: 12 }}>Popover body</div>
+        </ModernPopover>
+      </ModernDialog>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Open popover" }));
+    expect(screen.getByRole("dialog", { name: "Open popover" })).not.toBeNull();
+
+    await user.click(overlay as Element);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Open popover" })).toBeNull();
+    });
+    expect(onClose).toHaveBeenCalledTimes(0);
+    expect(screen.getByRole("dialog", { name: "Popover host" })).not.toBeNull();
+
+    await user.click(overlay as Element);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("calls onClose on the next overlay click after closing a ModernMenu by clicking the overlay", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernDialog open onClose={onClose} title="Menu host">
+        <ModernMenu
+          trigger={<ModernButton>Open menu</ModernButton>}
+          items={[{ key: "a", label: "Action A", onSelect: () => {} }]}
+        />
+      </ModernDialog>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(screen.getByRole("menu")).not.toBeNull();
+
+    await user.click(overlay as Element);
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    expect(onClose).toHaveBeenCalledTimes(0);
+
+    await user.click(overlay as Element);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("ModernFormDrawer", () => {
@@ -803,5 +878,33 @@ describe("ModernFormDrawer", () => {
 
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes only an open ModernPopover on the first overlay click, then calls onClose on the second", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+
+    renderWithProvider(
+      <ModernFormDrawer open onClose={onClose} title="Drawer host">
+        <ModernPopover trigger={<ModernButton>Open popover</ModernButton>}>
+          <div style={{ padding: 12 }}>Popover body</div>
+        </ModernPopover>
+      </ModernFormDrawer>,
+    );
+
+    const overlay = document.querySelector(".lcd-ModalShell-overlay, [class*='overlay']");
+    expect(overlay).not.toBeNull();
+
+    await user.click(screen.getByRole("button", { name: "Open popover" }));
+    expect(screen.getByRole("dialog", { name: "Open popover" })).not.toBeNull();
+
+    await user.click(overlay as Element);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog", { name: "Open popover" })).toBeNull();
+    });
+    expect(onClose).toHaveBeenCalledTimes(0);
+
+    await user.click(overlay as Element);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

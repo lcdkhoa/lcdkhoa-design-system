@@ -322,7 +322,12 @@ describe.skipIf(!hasDist)("ui build output", () => {
     const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
     expect(css).toContain("z-index: var(--lh-z-overlay)");
     expect(css).toContain("z-index: var(--lh-z-toast)");
-    expect(css).toContain("z-index: var(--lh-z-drawer)");
+    const modalZRule =
+      /\.lcd-ModalShell-dialog,\s*\.lcd-ModalShell-drawer\s*\{\s*z-index:\s*(var\(--lh-z-[^)]+\));/.exec(
+        css,
+      );
+    expect(modalZRule, "dialog and drawer must share the same z-index variable").not.toBeNull();
+    expect(modalZRule![1]).toBe("var(--lh-z-popup)");
     expect(css).toContain("100dvh");
     expect(css).toMatch(/prefers-reduced-motion:\s*no-preference[\s\S]*lcdModalDialogIn/);
     expect(css).toMatch(/\.lcd-ModernMenu-item\[data-highlighted\]\s*\{[^}]*Highlight/);

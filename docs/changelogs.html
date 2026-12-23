@@ -711,6 +711,15 @@
             'The owner agreed to all seven after the review of step 4d. Why: (1) a user on a page past the end had no way back; (2) the next page\'s link lost the chosen size; (3) the prop did nothing in Little House and no caller passes `medium`; (4) React bubbles portal events to the row; (5) "dai so" now finds "Đại số"; (6) a wrapped title is taller than the frame\'s `scroll-padding-top` and hides part of the focused row; (7) Little House never disabled them, step 3 did, and in the filter "Yesterday" then blocked "Last 7 days": a preset replaces both ends, so the limit of one field must not apply. Single-date presets still respect the limits. Traps: `ModernTabs` selects in `onClick`, because Radix selects on mousedown and keydown and the click of the same press then lands on whatever `onChange` opened. The filter popup is modal through `src/internal/PopoverShell.tsx`, so the click that closes it does not reach the page. `ModernPopover` is not modal: inside a dialog, one click on the overlay closes both. That is not fixed yet.',
           tags: ["Components"],
         },
+        {
+          id: "D-27",
+          date: "2026-12-23",
+          decision:
+            "**How `0.1.0` is tested and released.** (1) Both packages share one version and one tag `vX.Y.Z`. (2) CI only stages packages on npm; the owner approves each release with 2FA before it is public. (3) Screenshots cover one story per component plus the pattern pages, in `nha-nho` light and `ink-mist` light and dark. (4) CI fails when lines, statements, functions or branches fall below 90% coverage.",
+          notes:
+            "The owner agreed to all four with the plan of step 5, which holds the details. This settles the tag format that D-17 left open. Why: (1) `ui` nearly always changes with `design-tokens`, and one tag cannot name the wrong package; the cost is an occasional version with nothing new in one of them. (2) A taken-over workflow cannot publish on its own; the cost is one approval on npm per release. (3) All 188 stories in three themes would put more than 560 images in a public repository. (4) Measured at `ac51888`: lines 92.2%, statements 89.8%, functions 93.3%, branches 87.0%. From npm's documentation on this date: a trusted publisher is set in the settings of an existing package, so the owner first stages each package by hand, and that setting expires after 2 days without a successful publish.",
+          tags: ["Release", "Process"],
+        },
       ];
 
       // <</DECISIONS>>

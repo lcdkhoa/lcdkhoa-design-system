@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import ChevronIcon from "../../icons/ChevronIcon";
 import { ModernButton } from "../ModernButton";
+import { ModernDialog } from "../ModernDialog";
 import { ModernIconButton } from "../ModernIconButton";
 import { ModernSelect } from "../ModernSelect";
 import { ModernTextField } from "../ModernTextField";
@@ -134,6 +135,58 @@ function WidthDemo() {
   );
 }
 
+function StackedWithDialogDemo() {
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  return (
+    <>
+      <ModernButton buttonVariant="secondary" onClick={() => setDialogOpen(true)}>
+        Mở hộp thoại trước
+      </ModernButton>
+      <ModernDialog
+        open={dialogOpen}
+        onClose={() => setDialogOpen(false)}
+        title="Hộp thoại nền"
+        showClose
+        footer={<ModernButton onClick={() => setDialogOpen(false)}>Đóng</ModernButton>}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+          <p style={{ margin: 0 }}>
+            Ngăn biểu mẫu mở từ đây phải nằm trên hộp thoại, và hộp thoại xác nhận mở từ ngăn phải
+            nằm trên ngăn.
+          </p>
+          <ModernButton buttonVariant="secondary" onClick={() => setDrawerOpen(true)}>
+            Mở ngăn biểu mẫu
+          </ModernButton>
+        </div>
+        <ModernFormDrawer
+          open={drawerOpen}
+          onClose={() => setDrawerOpen(false)}
+          title="Ngăn mở từ hộp thoại"
+          footer={<ModernButton onClick={() => setDrawerOpen(false)}>Xong</ModernButton>}
+        >
+          <ModernDrawerSection title="Thao tác lồng nhau">
+            <ModernButton buttonVariant="secondary" onClick={() => setConfirmOpen(true)}>
+              Mở hộp thoại từ ngăn
+            </ModernButton>
+          </ModernDrawerSection>
+          <ModernDialog
+            open={confirmOpen}
+            onClose={() => setConfirmOpen(false)}
+            title="Hộp thoại mở từ ngăn"
+            maxWidth="xs"
+            showClose
+            footer={<ModernButton onClick={() => setConfirmOpen(false)}>Đóng</ModernButton>}
+          >
+            <p style={{ margin: 0 }}>Lớp này nằm trên cả ngăn biểu mẫu và hộp thoại nền.</p>
+          </ModernDialog>
+        </ModernFormDrawer>
+      </ModernDialog>
+    </>
+  );
+}
+
 export const Default: Story = {
   render: () => <DefaultDemo />,
 };
@@ -144,4 +197,8 @@ export const HeaderAction: Story = {
 
 export const Width: Story = {
   render: () => <WidthDemo />,
+};
+
+export const StackedWithDialog: Story = {
+  render: () => <StackedWithDialogDemo />,
 };
