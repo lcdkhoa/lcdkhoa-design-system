@@ -32,7 +32,9 @@ export function ModernStat({ icon, value, label, tone = "primary" }: ModernStatP
       </div>
       <div className={styles.text}>
         <div className={styles.value}>{value}</div>
-        <div className={styles.label}>{label}</div>
+        <div className={styles.label}>
+          <span className={styles.labelText}>{label}</span>
+        </div>
       </div>
     </div>
   );

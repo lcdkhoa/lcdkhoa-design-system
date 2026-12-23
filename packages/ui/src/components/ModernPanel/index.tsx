@@ -63,13 +63,15 @@ export function ModernPanel({
             </div>
             {hasAction ? <div className={styles.action}>{action}</div> : null}
           </div>
-          {hasDescription ? <p className={styles.description}>{description}</p> : null}
+          {hasDescription ? <div className={styles.description}>{description}</div> : null}
         </div>
       ) : null}
 
       {hasToolbar ? <div className={styles.toolbar}>{toolbar}</div> : null}
 
-      <div className={bodyPadding ? styles.body : undefined}>{children}</div>
+      <div className={bodyPadding ? `${styles.content} ${styles.body}` : styles.content}>
+        {children}
+      </div>
     </Tag>
   );
 }

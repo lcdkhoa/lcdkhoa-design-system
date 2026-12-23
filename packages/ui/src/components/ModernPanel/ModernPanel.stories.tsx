@@ -52,3 +52,19 @@ export const LongTitle: Story = {
     children: "Tiêu đề dài tự xuống dòng, không đẩy nút ra ngoài màn hình.",
   },
 };
+
+export const MultipleActions: Story = {
+  args: {
+    title: "Bài tập",
+    count: "6 mục",
+    action: (
+      <>
+        <ModernButton buttonVariant="secondary" size="small">
+          Xuất tệp
+        </ModernButton>
+        <ModernButton size="small">Thêm bài</ModernButton>
+      </>
+    ),
+    children: "Hai nút hành động tự xuống dòng khi khung hẹp (320px).",
+  },
+};

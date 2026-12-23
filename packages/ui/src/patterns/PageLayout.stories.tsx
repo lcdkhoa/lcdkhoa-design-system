@@ -46,7 +46,6 @@ export const Overview: Story = {
           title="Lịch nộp bài"
           count="2 mục"
           description="Theo dõi các bài tập cần chấm trong tuần."
-          bodyPadding={false}
         >
           <ModernMarginRow margin="23/12" action={<ModernButton size="small">Chấm</ModernButton>}>
             Bài kiểm tra Đại số chương 1

@@ -58,11 +58,19 @@ export function ModernPageHeader({
   const heading = (
     <h1 className={`${styles.title} ${flexTitle ? styles.titleFlex : ""}`}>
       {titleText}
-      {hasCount ? <span className={styles.count}>{count}</span> : null}
+      {hasCount ? (
+        <>
+          {" "}
+          <span className={styles.count}>{count}</span>
+        </>
+      ) : null}
       {hasAdornment ? (
-        <span className={`${styles.adornment} ${flexTitle ? styles.adornmentFlex : ""}`}>
-          {titleAdornment}
-        </span>
+        <>
+          {" "}
+          <span className={`${styles.adornment} ${flexTitle ? styles.adornmentFlex : ""}`}>
+            {titleAdornment}
+          </span>
+        </>
       ) : null}
     </h1>
   );
@@ -92,7 +100,7 @@ export function ModernPageHeader({
         {hasAction ? <div className={styles.action}>{action}</div> : null}
       </div>
 
-      {hasSubtitle ? <p className={styles.subtitle}>{subtitle}</p> : null}
+      {hasSubtitle ? <div className={styles.subtitle}>{subtitle}</div> : null}
       {hasMeta ? <div className={styles.meta}>{meta}</div> : null}
     </header>
   );

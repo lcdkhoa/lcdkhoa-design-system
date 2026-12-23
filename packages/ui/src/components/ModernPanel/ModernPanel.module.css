@@ -47,6 +47,12 @@
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
   flex-shrink: 0;
 }
 
@@ -62,6 +68,10 @@
   padding: 12px 20px;
   border-bottom: 1px solid var(--lh-border-subtle);
   overflow-wrap: break-word;
+}
+
+.content {
+  display: flow-root;
 }
 
 .body {

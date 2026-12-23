@@ -15,7 +15,7 @@
   border: 0;
   border-radius: var(--lh-radius-pill);
   background-color: transparent;
-  color: var(--lh-text-secondary);
+  color: var(--lcd-on-foil, var(--lh-text-secondary));
   font-family: var(--font-body);
   line-height: 0;
   text-decoration: none;
@@ -51,15 +51,15 @@
 }
 
 .neutral {
-  color: var(--lh-text-secondary);
+  color: var(--lcd-on-foil, var(--lh-text-secondary));
 }
 
 .primary {
-  color: var(--lh-tone-primary-fill);
+  color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .error {
-  color: var(--lh-tone-error-fill);
+  color: var(--lcd-on-foil, var(--lh-tone-error-fill));
 }
 
 .inherit {

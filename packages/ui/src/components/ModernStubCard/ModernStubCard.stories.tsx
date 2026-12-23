@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { ModernButton } from "../ModernButton";
 import { ModernStubCard } from "./index";
 
 const meta: Meta<typeof ModernStubCard> = {
@@ -40,4 +41,51 @@ export const CustomWidth: Story = {
     children: "NoidungdaikhongcokhoangtrangratdaidekiemtraxuongdongtrongStubCard",
     stub: "Cuongxekhongcokhoangtrangratdai",
   },
+};
+
+export const FoilButtons: Story = {
+  render: () => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+      <ModernStubCard
+        tone="foil"
+        foilTone="primary"
+        aria-label="Thẻ foil primary với các nút"
+        stub={
+          <>
+            <ModernButton buttonVariant="primary" size="small">
+              Chính
+            </ModernButton>
+            <ModernButton buttonVariant="secondary" size="small">
+              Phụ
+            </ModernButton>
+            <ModernButton buttonVariant="ghost" size="small">
+              Mờ
+            </ModernButton>
+          </>
+        }
+      >
+        Nền foil primary với nút secondary, ghost và vòng focus theo màu chữ trên foil.
+      </ModernStubCard>
+      <ModernStubCard
+        tone="foil"
+        foilTone="warning"
+        aria-label="Thẻ foil warning với các nút"
+        stub={
+          <>
+            <ModernButton buttonVariant="primary" size="small">
+              Chính
+            </ModernButton>
+            <ModernButton buttonVariant="secondary" size="small">
+              Phụ
+            </ModernButton>
+            <ModernButton buttonVariant="ghost" size="small">
+              Mờ
+            </ModernButton>
+          </>
+        }
+      >
+        Nền foil warning với nút secondary, ghost và vòng focus theo màu chữ trên foil.
+      </ModernStubCard>
+    </div>
+  ),
 };

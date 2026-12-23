@@ -9,7 +9,8 @@
   white-space: nowrap;
 }
 
-span.noWrap {
+span.noWrap,
+label.noWrap {
   display: block;
 }
 

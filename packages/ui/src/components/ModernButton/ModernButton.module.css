@@ -105,20 +105,20 @@
 }
 
 .secondary {
-  --lcd-btn-fg: var(--lh-tone-primary-fill);
-  color: var(--lh-tone-primary-fill);
+  --lcd-btn-fg: var(--lcd-on-foil, var(--lh-tone-primary-fill));
+  color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
   background-color: transparent;
-  border: 1.5px solid var(--lh-tone-primary-fill);
+  border: 1.5px solid var(--lcd-on-foil, var(--lh-tone-primary-fill));
 }
 
 .secondary:hover:not(:disabled):not([aria-disabled="true"]) {
   background-color: var(--lh-state-hover);
-  border-color: var(--lh-tone-primary-fill-hover);
+  border-color: var(--lcd-on-foil, var(--lh-tone-primary-fill-hover));
 }
 
 .ghost {
-  --lcd-btn-fg: var(--lh-text-primary);
-  color: var(--lh-text-primary);
+  --lcd-btn-fg: var(--lcd-on-foil, var(--lh-text-primary));
+  color: var(--lcd-on-foil, var(--lh-text-primary));
   background-color: transparent;
 }
 

@@ -83,18 +83,25 @@
 }
 
 .count {
-  margin-left: 8px;
+  margin-left: 2px;
   font-size: 13px;
   font-weight: 500;
   color: var(--lh-text-secondary);
   font-family: var(--font-body);
   font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  overflow-wrap: normal;
+}
+
+.titleFlex .count {
+  margin-left: 0;
+  white-space: nowrap;
 }
 
 .adornment {
   display: inline-flex;
   vertical-align: middle;
-  margin-left: 8px;
+  margin-left: 2px;
 }
 
 .adornmentFlex {
@@ -103,8 +110,13 @@
 }
 
 .action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
   flex-shrink: 0;
   max-width: 100%;
+  min-width: 0;
 }
 
 .subtitle {

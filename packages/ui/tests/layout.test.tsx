@@ -7,6 +7,7 @@ import { ModernBreadcrumb } from "../src/components/ModernBreadcrumb";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernLazyBoundary } from "../src/components/ModernLazyBoundary";
 import { ModernMarginRow } from "../src/components/ModernMarginRow";
+import { ModernPageHeader } from "../src/components/ModernPageHeader";
 import { ModernPanel } from "../src/components/ModernPanel";
 import { ModernText } from "../src/components/ModernText";
 
@@ -189,5 +190,12 @@ describe("ModernLazyBoundary", () => {
 
     expect(screen.getByTestId("outer").textContent).toBe("Boom");
     spy.mockRestore();
+  });
+});
+
+describe("ModernPageHeader", () => {
+  it("keeps a space between the title and count in the heading accessible name", () => {
+    render(<ModernPageHeader title="Học sinh" count={3} />);
+    expect(screen.getByRole("heading", { name: "Học sinh 3" })).toBeTruthy();
   });
 });

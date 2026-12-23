@@ -12,7 +12,7 @@
 .body {
   padding: 24px;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .stub {
@@ -23,17 +23,21 @@
   gap: 12px;
   border-left: 2px dashed currentColor;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .foilPrimary {
   background-image: var(--lh-foil-primary);
   color: var(--lh-tone-primary-on);
+  --lh-focus-ring: var(--lh-tone-primary-on);
+  --lcd-on-foil: var(--lh-tone-primary-on);
 }
 
 .foilWarning {
   background-image: var(--lh-foil-warning);
   color: var(--lh-tone-warning-on);
+  --lh-focus-ring: var(--lh-tone-warning-on);
+  --lcd-on-foil: var(--lh-tone-warning-on);
 }
 
 .plain {

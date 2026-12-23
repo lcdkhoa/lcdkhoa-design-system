@@ -26,6 +26,7 @@ export interface ModernTextProps extends HTMLAttributes<HTMLElement> {
   as?: ModernTextElement;
   tone?: "inherit" | "primary" | "secondary" | "disabled";
   noWrap?: boolean;
+  htmlFor?: string;
   ref?: Ref<HTMLElement>;
 }
 

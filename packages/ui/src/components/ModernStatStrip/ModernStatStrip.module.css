@@ -89,6 +89,10 @@
   overflow-wrap: anywhere;
 }
 
+.labelText {
+  min-width: 0;
+}
+
 @media (max-width: 599.95px) {
   .strip {
     padding: 16px;

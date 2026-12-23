@@ -15,7 +15,7 @@
   color: var(--lh-text-secondary);
   font-size: var(--lh-text-sm);
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .warning {
@@ -25,7 +25,7 @@
 .content {
   padding: 10px 0 10px 16px;
   min-width: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .action {
