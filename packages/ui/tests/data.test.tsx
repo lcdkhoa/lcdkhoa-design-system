@@ -1,10 +1,12 @@
+import { useState } from "react";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernUIProvider, useModernUI } from "../src/provider/ModernUIProvider";
-import { resolvePaginationMessages } from "../src/provider/paginationMessages";
+import { resolvePaginationMessages } from "../src/components/ModernPagination/messages";
 import { resolveFilterMessages } from "../src/provider/filterMessages";
 import { ModernTabs } from "../src/components/ModernTabs";
+import { ModernPagination } from "../src/components/ModernPagination";
 
 afterEach(cleanup);
 
@@ -132,5 +134,83 @@ describe("ModernTabs", () => {
       expect(tab.getAttribute("aria-selected")).toBe("false");
     }
     expect(screen.getByRole("tab", { name: "B" }).getAttribute("tabindex")).toBe("0");
+  });
+});
+
+describe("ModernPagination", () => {
+  it("preserves params, keeps page 1 clean, and keeps pageSize when defaultPageSize is omitted", () => {
+    render(
+      <ModernPagination
+        page={2}
+        pageSize={20}
+        total={100}
+        basePath="/students"
+        params={{ q: "an" }}
+        pageSizeOptions={[10, 20, 50]}
+      />,
+    );
+
+    const page1 = screen.getByRole("link", { name: "Tới trang 1" });
+    expect(page1.getAttribute("href")).toBe("/students?q=an&pageSize=20");
+
+    const page3 = screen.getByRole("link", { name: "Tới trang 3" });
+    expect(page3.getAttribute("href")).toBe("/students?q=an&page=3&pageSize=20");
+  });
+
+  it("omits pageSize when it equals defaultPageSize and shows unknown pageSize", () => {
+    render(
+      <ModernPagination
+        page={1}
+        pageSize={15}
+        total={60}
+        basePath="/students"
+        pageSizeOptions={[10, 20, 50]}
+        defaultPageSize={10}
+      />,
+    );
+
+    expect(screen.getByRole("combobox", { name: "Dòng / trang" }).textContent).toContain("15 dòng");
+    expect(screen.getByRole("link", { name: "Tới trang 2" }).getAttribute("href")).toBe(
+      "/students?page=2&pageSize=15",
+    );
+  });
+
+  it("calls navigate on page size change in link mode", async () => {
+    const user = userEvent.setup();
+    const navigate = vi.fn();
+    render(
+      <ModernUIProvider navigate={navigate}>
+        <ModernPagination
+          page={3}
+          pageSize={10}
+          total={100}
+          basePath="/students"
+          params={{ q: "binh" }}
+          pageSizeOptions={[10, 20, 50]}
+          defaultPageSize={10}
+        />
+      </ModernUIProvider>,
+    );
+
+    await user.click(screen.getByRole("combobox", { name: "Dòng / trang" }));
+    await user.click(screen.getByRole("option", { name: "20 dòng" }));
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith("/students?q=binh&pageSize=20");
+  });
+
+  it("keeps focus inside nav when pressing Next up to the last page in client mode", async () => {
+    const user = userEvent.setup();
+    function Harness() {
+      const [page, setPage] = useState(1);
+      return <ModernPagination page={page} pageSize={10} total={20} onPageChange={setPage} />;
+    }
+    render(<Harness />);
+
+    const nav = screen.getByRole("navigation", { name: "Phân trang" });
+    const nextBtn = screen.getByRole("button", { name: "Sau" });
+    await user.click(nextBtn);
+    expect(nextBtn.getAttribute("aria-disabled")).toBe("true");
+    expect(nav.contains(document.activeElement)).toBe(true);
+    expect(screen.getByRole("button", { name: "Trang 2, đang xem" })).toBeTruthy();
   });
 });

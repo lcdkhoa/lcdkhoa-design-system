@@ -134,6 +134,9 @@
       ],
       "ModernTabs": [
         "./dist/components/ModernTabs/index.d.ts"
+      ],
+      "ModernPagination": [
+        "./dist/components/ModernPagination/index.d.ts"
       ]
     }
   },
@@ -566,6 +569,16 @@
       "require": {
         "types": "./dist/components/ModernTabs/index.d.cts",
         "default": "./dist/components/ModernTabs/index.cjs"
+      }
+    },
+    "./ModernPagination": {
+      "import": {
+        "types": "./dist/components/ModernPagination/index.d.ts",
+        "default": "./dist/components/ModernPagination/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernPagination/index.d.cts",
+        "default": "./dist/components/ModernPagination/index.cjs"
       }
     },
     "./styles.css": {

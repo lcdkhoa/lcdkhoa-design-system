@@ -1,0 +1,153 @@
+.root {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.info {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.showing {
+  margin: 0;
+  color: var(--lh-text-secondary);
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-body2-leading);
+}
+
+.bold {
+  color: var(--lh-text-primary);
+  font-weight: 600;
+}
+
+.sizeSelect {
+  min-width: 120px;
+  width: 120px;
+}
+
+.sizeSelect button {
+  height: 30px;
+  min-height: 30px;
+  font-size: var(--lh-text-sm);
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.nav {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.pages {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 4px;
+}
+
+.control {
+  appearance: none;
+  box-sizing: border-box;
+  min-width: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--lh-radius-sm);
+  background-color: transparent;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  line-height: 1;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.control:hover:not(.current):not(.disabled) {
+  background-color: var(--lh-state-hover);
+}
+
+.control:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.edge {
+  border: 1px solid var(--lh-border-subtle);
+}
+
+.current {
+  background-color: var(--lh-tone-primary-fill);
+  color: var(--lh-tone-primary-on);
+  cursor: default;
+}
+
+.current:hover {
+  background-color: var(--lh-tone-primary-fill);
+}
+
+.disabled {
+  color: var(--lh-text-disabled);
+  cursor: default;
+}
+
+.disabled:hover {
+  background-color: transparent;
+}
+
+.gap {
+  min-width: 30px;
+  text-align: center;
+  color: var(--lh-text-secondary);
+  font-size: var(--lh-text-sm);
+}
+
+.mobilePageOf {
+  display: none;
+  align-items: center;
+  color: var(--lh-text-secondary);
+  font-size: var(--lh-text-sm);
+  padding: 0 8px;
+}
+
+.chevronPrev {
+  transform: rotate(90deg);
+}
+
+.chevronNext {
+  transform: rotate(-90deg);
+}
+
+@media (max-width: 599.95px) {
+  .root {
+    flex-direction: column-reverse;
+  }
+
+  .pages {
+    display: none;
+  }
+
+  .mobilePageOf {
+    display: inline-flex;
+  }
+}
+
+@media (forced-colors: active) {
+  .current {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    border: 1px solid Highlight;
+  }
+}

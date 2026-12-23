@@ -299,3 +299,31 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
   </ModernDrawerSection>
 </ModernFormDrawer>
 ```
+
+### `ModernPagination` with Next.js (`scroll={false}` and `navigate`)
+
+`ModernPagination` does not expose a `scroll` prop. When a paged list sits below the top of a page and you want Next.js links to keep the scroll position, wrap that pager in a nested `ModernUIProvider` with a `LinkComponent` that sets `scroll={false}`:
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ModernPagination, ModernUIProvider, type ModernLinkComponent } from "@lcdkhoa/ui";
+
+const NoScrollLink: ModernLinkComponent = (props) => <Link scroll={false} {...props} />;
+
+export function StudentsPager(props: { page: number; pageSize: number; total: number }) {
+  const router = useRouter();
+  return (
+    <ModernUIProvider LinkComponent={NoScrollLink} navigate={(href) => router.push(href)}>
+      <ModernPagination
+        {...props}
+        basePath="/teach/students"
+        pageSizeOptions={[10, 20, 50, 100]}
+        defaultPageSize={10}
+      />
+    </ModernUIProvider>
+  );
+}
+```

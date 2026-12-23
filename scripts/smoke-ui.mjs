@@ -54,6 +54,7 @@ const COMPONENTS = [
   "ModernAppPage",
   "ModernLazyBoundary",
   "ModernTabs",
+  "ModernPagination",
 ];
 
 function run(cmd, args, cwd) {
