@@ -129,7 +129,7 @@
 /* Same default width (224px at 17px font) for button-backed controls (Select, DateTimePicker). */
 .root > button {
   contain: inline-size;
-  contain-intrinsic-inline-size: 13.176em;
+  contain-intrinsic-inline-size: calc(13.176em - 28px);
 }
 
 /* Pure-CSS auto-growing textarea when supported */

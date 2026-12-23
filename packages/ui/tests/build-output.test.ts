@@ -255,7 +255,7 @@ describe.skipIf(!hasDist)("ui build output", () => {
     const btnRuleMatch = /\.lcd-FieldShell-root\s*>\s*button\s*\{([^}]*)\}/.exec(css);
     expect(btnRuleMatch, "missing .lcd-FieldShell-root > button rule").not.toBeNull();
     expect(btnRuleMatch![1]).toContain("contain: inline-size");
-    expect(btnRuleMatch![1]).toContain("contain-intrinsic-inline-size: 13.176em");
+    expect(btnRuleMatch![1]).toContain("contain-intrinsic-inline-size: calc(13.176em - 28px)");
     expect(css).toContain(":has(> button:disabled)");
     expect(css).toMatch(/\.lcd-ModernSelect-trigger:disabled\s*\{/);
   });
