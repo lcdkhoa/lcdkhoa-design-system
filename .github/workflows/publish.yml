@@ -91,7 +91,12 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "${NPM_CONFIG_USERCONFIG:-}" ] && [ -f "$NPM_CONFIG_USERCONFIG" ]; then
-            grep -v ':_authToken=' "$NPM_CONFIG_USERCONFIG" > "$NPM_CONFIG_USERCONFIG.tmp" || true
+            grep_rc=0
+            grep -v ':_authToken=' "$NPM_CONFIG_USERCONFIG" > "$NPM_CONFIG_USERCONFIG.tmp" || grep_rc=$?
+            if [ "$grep_rc" -ne 0 ] && [ "$grep_rc" -ne 1 ]; then
+              rm -f "$NPM_CONFIG_USERCONFIG.tmp"
+              exit "$grep_rc"
+            fi
             mv "$NPM_CONFIG_USERCONFIG.tmp" "$NPM_CONFIG_USERCONFIG"
           fi
 
@@ -122,15 +127,41 @@ jobs:
           failed_lines=""
           exit_code=0
 
+          view_out_file=$(mktemp)
+          view_err_file=$(mktemp)
+          trap 'rm -f "$view_out_file" "$view_err_file"' EXIT
+
+          write_summary() {
+            {
+              echo "### npm staging summary"
+              echo ""
+              echo "**Staged:**"
+              if [ -n "$staged_lines" ]; then printf '%s' "$staged_lines"; else echo "- (none)"; fi
+              echo ""
+              echo "**Skipped:**"
+              if [ -n "$skipped_lines" ]; then printf '%s' "$skipped_lines"; else echo "- (none)"; fi
+              if [ -n "$failed_lines" ]; then
+                echo ""
+                echo "**Failed:**"
+                printf '%s' "$failed_lines"
+              fi
+              echo ""
+              echo "Approve on npm with 2FA in order: **@lcdkhoa/design-tokens** first, then **@lcdkhoa/ui**."
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
+
           tokens_matches=(tarballs/lcdkhoa-design-tokens-*.tgz)
           ui_matches=(tarballs/lcdkhoa-ui-*.tgz)
 
           if [ "${#tokens_matches[@]}" -ne 1 ] || [ "${#ui_matches[@]}" -ne 1 ]; then
             echo "Expected exactly one tarball for each package in tarballs/." >&2
+            failed_lines="- tarballs/ (expected exactly one tarball for each package)"$'\n'
+            write_summary
             exit 1
           fi
 
           for tgz in "${tokens_matches[0]}" "${ui_matches[0]}"; do
+            tgz_arg="./${tgz#./}"
             pkg_json=$(tar -xOzf "$tgz" package/package.json) || {
               echo "ERROR: Failed to read package/package.json from ${tgz}." >&2
               failed_lines="${failed_lines}- ${tgz} (unreadable manifest)"$'\n'
@@ -142,26 +173,36 @@ jobs:
             spec="${name}@${version}"
 
             echo "Checking registry for ${spec}..."
-            view_out=$(npm view "$spec" version 2>&1)
-            view_rc=$?
+            view_rc=0
+            npm view "$spec" version >"$view_out_file" 2>"$view_err_file" || view_rc=$?
+            view_stdout=$(cat "$view_out_file")
+            view_stderr=$(cat "$view_err_file")
 
-            if [ "$view_rc" -eq 0 ] && [ "$view_out" = "$version" ]; then
+            if [ "$view_rc" -eq 0 ] && [ "$view_stdout" = "$version" ]; then
               echo "SKIP: ${spec} is already published."
+              if [ -n "$view_stderr" ]; then
+                printf '%s\n' "$view_stderr" >&2
+              fi
               skipped_lines="${skipped_lines}- ${spec} (already published)"$'\n'
               continue
             fi
 
-            if [ "$view_rc" -eq 0 ] || ! printf '%s' "$view_out" | grep -qE 'E404|404 Not Found'; then
+            if [ "$view_rc" -eq 0 ] || ! printf '%s' "$view_stderr" | grep -qE 'E404|404 Not Found'; then
               echo "ERROR: Unexpected response from npm view ${spec} (exit ${view_rc}):" >&2
-              printf '%s\n' "$view_out" >&2
+              if [ -n "$view_stdout" ]; then
+                printf 'stdout:\n%s\n' "$view_stdout" >&2
+              fi
+              if [ -n "$view_stderr" ]; then
+                printf 'stderr:\n%s\n' "$view_stderr" >&2
+              fi
               failed_lines="${failed_lines}- ${spec} (registry check failed)"$'\n'
               exit_code=1
               break
             fi
 
-            echo "Staging ${spec} from ${tgz}..."
-            stage_out=$(npm stage publish "$tgz" 2>&1)
-            stage_rc=$?
+            echo "Staging ${spec} from ${tgz_arg}..."
+            stage_rc=0
+            stage_out=$(npm stage publish "$tgz_arg" 2>&1) || stage_rc=$?
 
             if [ "$stage_rc" -eq 0 ]; then
               printf '%s\n' "$stage_out"
@@ -187,21 +228,5 @@ jobs:
             exit_code=1
           done
 
-          {
-            echo "### npm staging summary"
-            echo ""
-            echo "**Staged:**"
-            if [ -n "$staged_lines" ]; then printf '%s' "$staged_lines"; else echo "- (none)"; fi
-            echo ""
-            echo "**Skipped:**"
-            if [ -n "$skipped_lines" ]; then printf '%s' "$skipped_lines"; else echo "- (none)"; fi
-            if [ -n "$failed_lines" ]; then
-              echo ""
-              echo "**Failed:**"
-              printf '%s' "$failed_lines"
-            fi
-            echo ""
-            echo "Approve on npm with 2FA in order: **@lcdkhoa/design-tokens** first, then **@lcdkhoa/ui**."
-          } >> "$GITHUB_STEP_SUMMARY"
-
+          write_summary
           exit "$exit_code"
