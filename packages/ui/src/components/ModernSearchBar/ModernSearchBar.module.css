@@ -1,0 +1,114 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 34px;
+  width: var(--lcd-sb-width, 240px);
+  padding-inline: 10px;
+  border: 1px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-sm);
+  background-color: var(--lh-state-hover);
+  color: var(--lh-text-primary);
+  transition:
+    width 0.28s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.root:hover,
+.root:focus-within {
+  background-color: var(--lh-surface-card);
+}
+
+.root:focus-within {
+  border-color: var(--lh-tone-primary-fill);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--lh-tone-primary-fill) 16%, transparent);
+}
+
+.expanded {
+  width: var(--lcd-sb-expanded, 320px);
+}
+
+.disabled,
+.root:has(> input:disabled) {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.disabled:hover,
+.root:has(> input:disabled):hover {
+  background-color: var(--lh-state-hover);
+}
+
+.disabled .input,
+.root > input:disabled {
+  cursor: not-allowed;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  color: var(--lh-text-secondary);
+}
+
+.root:focus-within .icon {
+  color: var(--lh-tone-primary-text);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background-color: transparent;
+  color: var(--lh-text-primary);
+  font-family: var(--font-body);
+  font-size: var(--lh-text-sm);
+  line-height: 1.4;
+}
+
+.input::placeholder {
+  color: var(--lh-text-secondary);
+  opacity: 1;
+}
+
+.clearButton {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  color: var(--lh-text-secondary);
+}
+
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--lh-border-subtle);
+  border-bottom-width: 2px;
+  border-radius: var(--lh-radius-xs);
+  color: var(--lh-text-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--lh-text-xs);
+  line-height: 1;
+}
+
+@media (max-width: 599.95px) {
+  .root,
+  .expanded {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    transition: none;
+  }
+}

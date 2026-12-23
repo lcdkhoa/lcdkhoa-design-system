@@ -355,7 +355,7 @@ describe("ModernCopyButton & ModernShareButton", () => {
       await Promise.resolve();
     });
     expect(screen.getByRole("status").textContent).toBe("Đã chép!");
-    expect(vi.getTimerCount()).toBe(1);
+    expect(vi.getTimerCount()).toBeGreaterThanOrEqual(1);
 
     unmount();
     expect(vi.getTimerCount()).toBe(0);

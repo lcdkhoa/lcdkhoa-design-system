@@ -1,10 +1,11 @@
 "use client";
 
-import type { CSSProperties, MouseEvent, Ref } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type MouseEvent, type Ref } from "react";
 import CheckIcon from "../../icons/CheckIcon";
 import CopyIcon from "../../icons/CopyIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
+import { Tooltip } from "../../internal/Tooltip";
 import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
@@ -39,6 +40,15 @@ export function ModernCopyButton({
 }: ModernCopyButtonProps) {
   const { messages } = useModernUI();
   const [copied, markCopied] = useTemporaryFlag(2000);
+  const [closeSignal, setCloseSignal] = useState(0);
+  const wasCopiedRef = useRef(false);
+
+  useEffect(() => {
+    if (wasCopiedRef.current && !copied) {
+      setCloseSignal((s) => s + 1);
+    }
+    wasCopiedRef.current = copied;
+  }, [copied]);
 
   const handleCopy = async (event: MouseEvent<HTMLButtonElement>) => {
     event.stopPropagation();
@@ -88,21 +98,30 @@ export function ModernCopyButton({
     .filter(Boolean)
     .join(" ");
 
+  const baseLabel = tooltipText ?? messages.copy;
+
   return (
     <>
-      <ModernIconButton
-        ref={ref}
-        id={id}
-        label={tooltipText ?? messages.copy}
-        size={size}
-        tone="neutral"
-        disabled={disabled}
-        className={iconBtnClasses}
-        style={style}
-        onClick={(e) => void handleCopy(e)}
+      <Tooltip
+        content={copied ? messages.copied : baseLabel}
+        keepOpenOnClick
+        closeSignal={closeSignal}
+        describeByTooltip={false}
       >
-        {copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
-      </ModernIconButton>
+        <ModernIconButton
+          ref={ref}
+          id={id}
+          label={baseLabel}
+          size={size}
+          tone="neutral"
+          disabled={disabled}
+          className={iconBtnClasses}
+          style={style}
+          onClick={(e) => void handleCopy(e)}
+        >
+          {copied ? <CheckIcon size={20} /> : <CopyIcon size={20} />}
+        </ModernIconButton>
+      </Tooltip>
       {liveRegion}
     </>
   );

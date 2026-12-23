@@ -40,6 +40,10 @@ const MUST_BE_CLIENT = [
   "provider/ModernUIProvider.cjs",
   "internal/ActionElement.js",
   "internal/ActionElement.cjs",
+  "internal/Tooltip.js",
+  "internal/Tooltip.cjs",
+  "internal/FieldShell.js",
+  "internal/FieldShell.cjs",
   "components/ModernButton/index.js",
   "components/ModernButton/index.cjs",
   "components/ModernIconButton/index.js",
@@ -54,6 +58,24 @@ const MUST_BE_CLIENT = [
   "components/ModernCopyButton/index.cjs",
   "components/ModernShareButton/index.js",
   "components/ModernShareButton/index.cjs",
+  "components/ModernHelpTooltip/index.js",
+  "components/ModernHelpTooltip/index.cjs",
+  "components/ModernField/index.js",
+  "components/ModernField/index.cjs",
+  "components/ModernTextField/index.js",
+  "components/ModernTextField/index.cjs",
+  "components/ModernCheckbox/index.js",
+  "components/ModernCheckbox/index.cjs",
+  "components/ModernRadio/index.js",
+  "components/ModernRadio/index.cjs",
+  "components/ModernRadioGroup/index.js",
+  "components/ModernRadioGroup/index.cjs",
+  "components/ModernToggle/index.js",
+  "components/ModernToggle/index.cjs",
+  "components/ModernSearchBar/index.js",
+  "components/ModernSearchBar/index.cjs",
+  "components/ModernDropzone/index.js",
+  "components/ModernDropzone/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -179,6 +201,31 @@ describe.skipIf(!hasDist)("ui build output", () => {
       const content = readFileSync(file, "utf8");
       const rel = relative(distDir, file).replaceAll("\\", "/");
       expect(content, `${rel} leaks @radix-ui`).not.toContain("@radix-ui");
+    }
+  });
+
+  it("includes data-auto-grow (with contain: inline-size) and data-search-clear hooks in styles.css", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const supportsIdx = css.indexOf("@supports (field-sizing: content)");
+    expect(supportsIdx).toBeGreaterThanOrEqual(0);
+    const supportsBlock = css.slice(supportsIdx, css.indexOf("\n}", supportsIdx) + 2);
+    expect(supportsBlock).toContain('data-auto-grow="true"');
+    expect(supportsBlock).toContain("contain: inline-size");
+    expect(css).toContain('data-search-clear="true"');
+
+    const taRuleMatch = /\.lcd-FieldShell-root\s*>\s*textarea:not\(\[cols\]\)\s*\{([^}]*)\}/.exec(
+      css,
+    );
+    expect(taRuleMatch, "missing .lcd-FieldShell-root > textarea:not([cols]) rule").not.toBeNull();
+    expect(taRuleMatch![1]).toContain("contain: inline-size");
+    expect(taRuleMatch![1]).toContain("contain-intrinsic-inline-size: calc(13.176em - 28px)");
+
+    // Ensure no textarea rule sets a fixed em width.
+    const ruleRegex = /([^{}]*textarea[^{]*)\{([^}]*)\}/gi;
+    for (const match of css.matchAll(ruleRegex)) {
+      expect(match[2], `textarea rule ${match[1]!.trim()} must not set fixed em width`).not.toMatch(
+        /\bwidth\s*:\s*[\d.]+em\b/,
+      );
     }
   });
 });

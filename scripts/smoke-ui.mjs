@@ -23,6 +23,15 @@ const COMPONENTS = [
   "ModernSaveStatus",
   "ModernCopyButton",
   "ModernShareButton",
+  "ModernHelpTooltip",
+  "ModernField",
+  "ModernTextField",
+  "ModernCheckbox",
+  "ModernRadio",
+  "ModernRadioGroup",
+  "ModernToggle",
+  "ModernSearchBar",
+  "ModernDropzone",
 ];
 
 function run(cmd, args, cwd) {
@@ -181,20 +190,28 @@ try {
     "utf8",
   );
 
-  // Client Component using onClick.
+  // Client Component using onClick + form controls.
   writeFileSync(
     join(appDir, "app/components/CounterButton.tsx"),
     [
       '"use client";',
       'import { useState } from "react";',
       'import { ModernButton } from "@lcdkhoa/ui/ModernButton";',
+      'import { ModernCheckbox } from "@lcdkhoa/ui/ModernCheckbox";',
+      'import { ModernTextField } from "@lcdkhoa/ui/ModernTextField";',
+      'import { ModernToggle } from "@lcdkhoa/ui/ModernToggle";',
       "",
       "export function CounterButton() {",
       "  const [count, setCount] = useState(0);",
       "  return (",
-      "    <ModernButton onClick={() => setCount((c) => c + 1)}>",
-      "      Clicked {count}",
-      "    </ModernButton>",
+      "    <form onSubmit={(e) => { e.preventDefault(); setCount((c) => c + 1); }}>",
+      '      <ModernTextField name="title" label="Course title" />',
+      '      <ModernCheckbox name="agree" label="Agree" />',
+      '      <ModernToggle name="notify" label="Notify" />',
+      '      <ModernButton type="submit">',
+      "        Clicked {count}",
+      "      </ModernButton>",
+      "    </form>",
       "  );",
       "}",
       "",

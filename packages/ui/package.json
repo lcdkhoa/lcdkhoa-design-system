@@ -41,6 +41,33 @@
       ],
       "ModernShareButton": [
         "./dist/components/ModernShareButton/index.d.ts"
+      ],
+      "ModernHelpTooltip": [
+        "./dist/components/ModernHelpTooltip/index.d.ts"
+      ],
+      "ModernField": [
+        "./dist/components/ModernField/index.d.ts"
+      ],
+      "ModernTextField": [
+        "./dist/components/ModernTextField/index.d.ts"
+      ],
+      "ModernCheckbox": [
+        "./dist/components/ModernCheckbox/index.d.ts"
+      ],
+      "ModernRadio": [
+        "./dist/components/ModernRadio/index.d.ts"
+      ],
+      "ModernRadioGroup": [
+        "./dist/components/ModernRadioGroup/index.d.ts"
+      ],
+      "ModernToggle": [
+        "./dist/components/ModernToggle/index.d.ts"
+      ],
+      "ModernSearchBar": [
+        "./dist/components/ModernSearchBar/index.d.ts"
+      ],
+      "ModernDropzone": [
+        "./dist/components/ModernDropzone/index.d.ts"
       ]
     }
   },
@@ -165,6 +192,96 @@
         "default": "./dist/components/ModernShareButton/index.cjs"
       }
     },
+    "./ModernHelpTooltip": {
+      "import": {
+        "types": "./dist/components/ModernHelpTooltip/index.d.ts",
+        "default": "./dist/components/ModernHelpTooltip/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernHelpTooltip/index.d.cts",
+        "default": "./dist/components/ModernHelpTooltip/index.cjs"
+      }
+    },
+    "./ModernField": {
+      "import": {
+        "types": "./dist/components/ModernField/index.d.ts",
+        "default": "./dist/components/ModernField/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernField/index.d.cts",
+        "default": "./dist/components/ModernField/index.cjs"
+      }
+    },
+    "./ModernTextField": {
+      "import": {
+        "types": "./dist/components/ModernTextField/index.d.ts",
+        "default": "./dist/components/ModernTextField/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernTextField/index.d.cts",
+        "default": "./dist/components/ModernTextField/index.cjs"
+      }
+    },
+    "./ModernCheckbox": {
+      "import": {
+        "types": "./dist/components/ModernCheckbox/index.d.ts",
+        "default": "./dist/components/ModernCheckbox/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernCheckbox/index.d.cts",
+        "default": "./dist/components/ModernCheckbox/index.cjs"
+      }
+    },
+    "./ModernRadio": {
+      "import": {
+        "types": "./dist/components/ModernRadio/index.d.ts",
+        "default": "./dist/components/ModernRadio/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernRadio/index.d.cts",
+        "default": "./dist/components/ModernRadio/index.cjs"
+      }
+    },
+    "./ModernRadioGroup": {
+      "import": {
+        "types": "./dist/components/ModernRadioGroup/index.d.ts",
+        "default": "./dist/components/ModernRadioGroup/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernRadioGroup/index.d.cts",
+        "default": "./dist/components/ModernRadioGroup/index.cjs"
+      }
+    },
+    "./ModernToggle": {
+      "import": {
+        "types": "./dist/components/ModernToggle/index.d.ts",
+        "default": "./dist/components/ModernToggle/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernToggle/index.d.cts",
+        "default": "./dist/components/ModernToggle/index.cjs"
+      }
+    },
+    "./ModernSearchBar": {
+      "import": {
+        "types": "./dist/components/ModernSearchBar/index.d.ts",
+        "default": "./dist/components/ModernSearchBar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSearchBar/index.d.cts",
+        "default": "./dist/components/ModernSearchBar/index.cjs"
+      }
+    },
+    "./ModernDropzone": {
+      "import": {
+        "types": "./dist/components/ModernDropzone/index.d.ts",
+        "default": "./dist/components/ModernDropzone/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernDropzone/index.d.cts",
+        "default": "./dist/components/ModernDropzone/index.cjs"
+      }
+    },
     "./styles.css": {
       "types": "./dist/css.d.ts",
       "default": "./dist/styles.css"
@@ -193,7 +310,8 @@
   },
   "dependencies": {
     "@lcdkhoa/design-tokens": "^0.0.0",
-    "@radix-ui/react-slot": "^1.2.4"
+    "@radix-ui/react-slot": "^1.2.4",
+    "@radix-ui/react-tooltip": "^1.5.1"
   },
   "peerDependencies": {
     "react": "^19",

@@ -90,6 +90,35 @@ export default function RootLayout({ children }: { children: ReactNode }) {
 }
 ```
 
+### `portalContainer` (native modal `<dialog>`)
+
+Floating layers (such as tooltips) render into `document.body` by default. Inside a native modal `<dialog>`, pass the dialog element via a **state callback ref** (not a `useRef` object, which is `null` on the first render and never triggers a re-render) and open it with `showModal()`:
+
+```tsx
+"use client";
+
+import { useEffect, useState } from "react";
+import { ModernHelpTooltip, ModernUIProvider } from "@lcdkhoa/ui";
+
+export function ModalExample() {
+  const [dialog, setDialog] = useState<HTMLDialogElement | null>(null);
+
+  useEffect(() => {
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  }, [dialog]);
+
+  return (
+    <dialog ref={setDialog}>
+      <ModernUIProvider portalContainer={dialog}>
+        <ModernHelpTooltip title="Visible inside the modal top layer." />
+      </ModernUIProvider>
+    </dialog>
+  );
+}
+```
+
 ## Components
 
 Every component is available from the root entry `@lcdkhoa/ui` and from its own subpath (named exports only):
@@ -104,8 +133,57 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernSaveStatus` — `@lcdkhoa/ui/ModernSaveStatus`
 - `ModernCopyButton` — `@lcdkhoa/ui/ModernCopyButton`
 - `ModernShareButton` — `@lcdkhoa/ui/ModernShareButton`
+- `ModernHelpTooltip` — `@lcdkhoa/ui/ModernHelpTooltip`
+- `ModernField` — `@lcdkhoa/ui/ModernField`
+- `ModernTextField` — `@lcdkhoa/ui/ModernTextField`
+- `ModernCheckbox` — `@lcdkhoa/ui/ModernCheckbox`
+- `ModernRadio` — `@lcdkhoa/ui/ModernRadio`
+- `ModernRadioGroup` — `@lcdkhoa/ui/ModernRadioGroup`
+- `ModernToggle` — `@lcdkhoa/ui/ModernToggle`
+- `ModernSearchBar` — `@lcdkhoa/ui/ModernSearchBar`
+- `ModernDropzone` — `@lcdkhoa/ui/ModernDropzone`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
+
+## Form controls
+
+On form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`, `ModernSearchBar`, `ModernDropzone`), **`className` and `style` apply to the outer element** while **`ref`, `id`, `name`, `data-*`, `aria-*`, and other native attributes go directly to the underlying control** (`<input>`, `<textarea>`, `<button>`, or `role="radiogroup"`). There are no `inputRef` or `inputProps` wrappers.
+
+### Native `<form>` and `react-hook-form`
+
+Named form controls (`ModernTextField`, `ModernCheckbox`, `ModernRadio`, `ModernRadioGroup`, `ModernToggle`) work uncontrolled in a native `<form>` (including `FormData` submission and native `reset()`) and with `react-hook-form`. `ModernSearchBar` is controlled-only (`value`/`onChange`) and `ModernDropzone` has no `name` prop. `ModernRadioGroup`'s `ref` follows `value`/`defaultValue` when enabled, otherwise the first enabled option.
+
+```tsx
+import { Controller, useForm } from "react-hook-form";
+import { ModernCheckbox, ModernRadioGroup, ModernTextField, ModernToggle } from "@lcdkhoa/ui";
+
+const { register, control, handleSubmit } = useForm({
+  defaultValues: { title: "", visibility: "public", notify: false, agree: false },
+});
+
+<form onSubmit={handleSubmit(onSubmit)}>
+  <ModernTextField label="Title" {...register("title", { required: true })} />
+  <Controller
+    name="visibility"
+    control={control}
+    render={({ field }) => (
+      <ModernRadioGroup
+        ref={field.ref}
+        name={field.name}
+        value={field.value}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+        options={[
+          { value: "public", label: "Public" },
+          { value: "private", label: "Private" },
+        ]}
+      />
+    )}
+  />
+  <ModernToggle label="Notify" {...register("notify")} />
+  <ModernCheckbox label="Agree" {...register("agree")} />
+</form>;
+```
 
 ## `asChild`
 

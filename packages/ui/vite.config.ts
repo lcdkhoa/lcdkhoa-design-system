@@ -21,6 +21,15 @@ const ENTRIES: Record<string, string> = {
   "components/ModernSaveStatus/index": resolve(srcDir, "components/ModernSaveStatus/index.tsx"),
   "components/ModernCopyButton/index": resolve(srcDir, "components/ModernCopyButton/index.tsx"),
   "components/ModernShareButton/index": resolve(srcDir, "components/ModernShareButton/index.tsx"),
+  "components/ModernHelpTooltip/index": resolve(srcDir, "components/ModernHelpTooltip/index.tsx"),
+  "components/ModernField/index": resolve(srcDir, "components/ModernField/index.tsx"),
+  "components/ModernTextField/index": resolve(srcDir, "components/ModernTextField/index.tsx"),
+  "components/ModernCheckbox/index": resolve(srcDir, "components/ModernCheckbox/index.tsx"),
+  "components/ModernRadio/index": resolve(srcDir, "components/ModernRadio/index.tsx"),
+  "components/ModernRadioGroup/index": resolve(srcDir, "components/ModernRadioGroup/index.tsx"),
+  "components/ModernToggle/index": resolve(srcDir, "components/ModernToggle/index.tsx"),
+  "components/ModernSearchBar/index": resolve(srcDir, "components/ModernSearchBar/index.tsx"),
+  "components/ModernDropzone/index": resolve(srcDir, "components/ModernDropzone/index.tsx"),
 };
 
 /**

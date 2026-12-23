@@ -1,0 +1,76 @@
+.trigger {
+  --lcd-help-icon: var(--lh-tone-info-fill);
+  --lcd-help-bg: var(--lh-tone-info-fill);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--lcd-help-bg) 10%, transparent);
+  color: var(--lcd-help-icon);
+  cursor: default;
+  appearance: none;
+  transition: background-color 0.15s ease;
+}
+
+.trigger:hover {
+  background-color: color-mix(in srgb, var(--lcd-help-bg) 18%, transparent);
+}
+
+.trigger:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.small {
+  width: 24px;
+  height: 24px;
+}
+
+.medium {
+  width: 32px;
+  height: 32px;
+}
+
+.bare {
+  width: auto;
+  height: auto;
+  padding: 2px;
+  background-color: transparent;
+}
+
+.bare:hover {
+  background-color: transparent;
+}
+
+/* Ensure at least a 24x24px hit target for inline bare hints. */
+.bare::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+
+.help,
+.info {
+  --lcd-help-icon: var(--lh-tone-info-fill);
+  --lcd-help-bg: var(--lh-tone-info-fill);
+}
+
+.warning {
+  --lcd-help-icon: var(--lh-tone-warning-text);
+  --lcd-help-bg: var(--lh-tone-warning-fill);
+}
+
+.error {
+  --lcd-help-icon: var(--lh-tone-error-fill);
+  --lcd-help-bg: var(--lh-tone-error-fill);
+}

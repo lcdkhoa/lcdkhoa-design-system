@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, type CSSProperties, type Ref } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type Ref } from "react";
 import SendIcon from "../../icons/SendIcon";
 import { writeClipboardText } from "../../internal/clipboard";
 import srOnlyStyles from "../../internal/srOnly.module.css";
+import { Tooltip } from "../../internal/Tooltip";
 import { useTemporaryFlag } from "../../internal/useTemporaryFlag";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import { ModernIconButton } from "../ModernIconButton";
@@ -44,7 +45,16 @@ export function ModernShareButton({
 }: ModernShareButtonProps) {
   const { messages } = useModernUI();
   const [linkCopied, markLinkCopied] = useTemporaryFlag(2000);
+  const [closeSignal, setCloseSignal] = useState(0);
+  const wasCopiedRef = useRef(false);
   const sharingRef = useRef(false);
+
+  useEffect(() => {
+    if (wasCopiedRef.current && !linkCopied) {
+      setCloseSignal((s) => s + 1);
+    }
+    wasCopiedRef.current = linkCopied;
+  }, [linkCopied]);
 
   const handleShare = async () => {
     if (disabled || sharingRef.current) return;
@@ -62,6 +72,7 @@ export function ModernShareButton({
         }
       } finally {
         sharingRef.current = false;
+        setCloseSignal((s) => s + 1);
       }
       if (shared) {
         onShared?.("share");
@@ -82,19 +93,26 @@ export function ModernShareButton({
 
   return (
     <>
-      <ModernIconButton
-        ref={ref}
-        id={id}
-        label={messages.share}
-        size={size}
-        tone="neutral"
-        disabled={disabled}
-        className={className}
-        style={style}
-        onClick={() => void handleShare()}
+      <Tooltip
+        content={linkCopied ? messages.linkCopied : messages.share}
+        keepOpenOnClick
+        closeSignal={closeSignal}
+        describeByTooltip={false}
       >
-        <SendIcon size={size === "small" ? 18 : 22} />
-      </ModernIconButton>
+        <ModernIconButton
+          ref={ref}
+          id={id}
+          label={messages.share}
+          size={size}
+          tone="neutral"
+          disabled={disabled}
+          className={className}
+          style={style}
+          onClick={() => void handleShare()}
+        >
+          <SendIcon size={size === "small" ? 18 : 22} />
+        </ModernIconButton>
+      </Tooltip>
       <span role="status" className={srOnlyStyles.srOnly}>
         {linkCopied ? messages.linkCopied : ""}
       </span>
