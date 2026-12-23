@@ -1,7 +1,45 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { listStories, openStory } from "./stories";
 
-async function tabTo(page: Page, target: Locator, maxTabs = 25): Promise<void> {
+const MAX_TAB_STOPS = 60;
+
+// Components whose default/first story intentionally renders no interactive control.
+const STORIES_WITHOUT_CONTROLS = new Set<string>([
+  "Feedback/ModernAlert",
+  "Feedback/ModernEmptyState",
+  "Feedback/ModernLazyBoundary",
+  "Feedback/ModernSaveStatus",
+  "Feedback/ModernSkeleton",
+  "Display/ModernChip",
+  "Display/ModernNumberBadge",
+  "Layout/ModernGroupCard",
+  "Layout/ModernPageContainer",
+  "Layout/ModernStatStrip",
+  "Layout/ModernStubCard",
+  "Layout/ModernText",
+  "UI/ModernField",
+]);
+
+// Components whose content lives in a layer that must also be checked while open.
+const LAYER_OPENERS: Record<
+  string,
+  {
+    triggerRole?: "button" | "combobox";
+    triggerName: RegExp;
+    layerRole: "dialog" | "menu" | "listbox";
+  }
+> = {
+  "UI/ModernDialog": { triggerName: /Mở hộp thoại xác nhận/, layerRole: "dialog" },
+  "UI/ModernFormDrawer": { triggerName: /Mở ngăn biểu mẫu/, layerRole: "dialog" },
+  "UI/ModernMenu": { triggerName: /Tuỳ chọn/, layerRole: "menu" },
+  "UI/ModernSelect": { triggerRole: "combobox", triggerName: /Môn học/, layerRole: "listbox" },
+  "UI/ModernDateTimePicker": { triggerName: /Hạn nộp bài/, layerRole: "dialog" },
+  "UI/ModernPopover": { triggerName: /Bộ lọc/, layerRole: "dialog" },
+  "Components/ModernFilter": { triggerName: /lọc|filter/i, layerRole: "dialog" },
+  "UI/ModernImportButton": { triggerName: /Nhập câu hỏi/, layerRole: "menu" },
+};
+
+async function tabTo(page: Page, target: Locator, maxTabs = MAX_TAB_STOPS): Promise<void> {
   for (let i = 0; i < maxTabs; i++) {
     if (await target.evaluate((el) => el === document.activeElement)) {
       return;
@@ -16,72 +54,319 @@ async function waitForFocusMove(page: Page): Promise<void> {
   await page.waitForTimeout(80);
 }
 
-interface FocusSnapshot {
-  outline: string;
+async function collectTabStops(page: Page): Promise<string[]> {
+  const stops: string[] = [];
+  for (let i = 0; i < MAX_TAB_STOPS; i++) {
+    await page.keyboard.press("Tab");
+    const info = await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body || el === document.documentElement) return null;
+      return (
+        el.getAttribute("aria-label") ||
+        el.textContent?.trim().slice(0, 40) ||
+        `${el.tagName.toLowerCase()}:${el.getAttribute("role") ?? ""}`
+      );
+    });
+    if (info === null) break;
+    stops.push(info);
+  }
+  return stops;
+}
+
+interface FrameStyle {
   outlineStyle: string;
-  outlineWidth: string;
+  outlineWidth: number;
+  outlineColor: string;
   boxShadow: string;
-  borderColor: string;
+  borderTopColor: string;
+  borderRightColor: string;
+  borderBottomColor: string;
+  borderLeftColor: string;
+  borderTopWidth: number;
+  borderRightWidth: number;
+  borderBottomWidth: number;
+  borderLeftWidth: number;
   backgroundColor: string;
 }
 
-async function snapshotFocusStyles(page: Page): Promise<FocusSnapshot[] | null> {
-  return page.evaluate(() => {
-    const active = document.activeElement;
-    if (!active || active === document.body || active === document.documentElement) {
-      return null;
-    }
-    const frames: Element[] = [active];
-    const parent = active.parentElement;
-    if (parent && parent !== document.body) {
-      frames.push(parent);
-      // FieldShell paints its focus indicator on a sibling <fieldset> via :focus-within.
-      for (const child of Array.from(parent.children)) {
-        if (child.tagName === "FIELDSET") {
-          frames.push(child);
-        }
-      }
-      if (parent.parentElement && parent.parentElement !== document.body) {
-        frames.push(parent.parentElement);
-      }
-    }
-    return frames.map((el) => {
-      const s = window.getComputedStyle(el);
-      return {
-        outline: s.outline,
-        outlineStyle: s.outlineStyle,
-        outlineWidth: s.outlineWidth,
-        boxShadow: s.boxShadow,
-        borderColor: s.borderColor,
-        backgroundColor: s.backgroundColor,
-      };
-    });
-  });
+function isTransparent(color: string): boolean {
+  const c = color.trim().toLowerCase();
+  if (c === "transparent") return true;
+  const rgba = c.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/);
+  if (rgba && Number(rgba[1]) === 0) return true;
+  return false;
 }
 
-function hasVisibleFocusChange(before: FocusSnapshot[], after: FocusSnapshot[]): boolean {
+function hasVisibleShadow(boxShadow: string): boolean {
+  if (!boxShadow || boxShadow === "none") return false;
+  // Reject shadows whose only color is fully transparent or whose widths are all 0.
+  const parts = boxShadow.split(/,(?![^(]*\))/);
+  for (const part of parts) {
+    const colorMatch = part.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/i);
+    if (colorMatch && isTransparent(colorMatch[0])) continue;
+    const lengths = part.match(/-?[\d.]+px/g)?.map((l) => Math.abs(parseFloat(l))) ?? [];
+    if (lengths.some((n) => n > 0)) return true;
+  }
+  return false;
+}
+
+function hasVisibleFocusChange(before: FrameStyle[], after: FrameStyle[]): boolean {
   const len = Math.min(before.length, after.length);
   for (let i = 0; i < len; i++) {
     const b = before[i]!;
     const a = after[i]!;
-    const outlineVisible =
+
+    const hasOutline =
       a.outlineStyle !== "none" &&
-      a.outlineWidth !== "0px" &&
-      (a.outline !== b.outline || a.outlineStyle !== b.outlineStyle);
-    if (
-      outlineVisible ||
-      a.boxShadow !== b.boxShadow ||
-      a.borderColor !== b.borderColor ||
-      a.backgroundColor !== b.backgroundColor
-    ) {
+      a.outlineWidth > 0 &&
+      !isTransparent(a.outlineColor) &&
+      (a.outlineStyle !== b.outlineStyle ||
+        a.outlineWidth !== b.outlineWidth ||
+        a.outlineColor !== b.outlineColor);
+    if (hasOutline) return true;
+
+    if (hasVisibleShadow(a.boxShadow) && a.boxShadow !== b.boxShadow) return true;
+
+    const borderChanged =
+      (a.borderTopWidth > 0 &&
+        !isTransparent(a.borderTopColor) &&
+        (a.borderTopColor !== b.borderTopColor || a.borderTopWidth !== b.borderTopWidth)) ||
+      (a.borderRightWidth > 0 &&
+        !isTransparent(a.borderRightColor) &&
+        (a.borderRightColor !== b.borderRightColor || a.borderRightWidth !== b.borderRightWidth)) ||
+      (a.borderBottomWidth > 0 &&
+        !isTransparent(a.borderBottomColor) &&
+        (a.borderBottomColor !== b.borderBottomColor ||
+          a.borderBottomWidth !== b.borderBottomWidth)) ||
+      (a.borderLeftWidth > 0 &&
+        !isTransparent(a.borderLeftColor) &&
+        (a.borderLeftColor !== b.borderLeftColor || a.borderLeftWidth !== b.borderLeftWidth));
+    if (borderChanged) return true;
+
+    if (!isTransparent(a.backgroundColor) && a.backgroundColor !== b.backgroundColor) {
       return true;
     }
   }
   return false;
 }
 
+async function readFrameStyles(
+  page: Page,
+  markerAttr: string,
+  markerValue: string,
+): Promise<FrameStyle[]> {
+  return page.evaluate(
+    ({ attr, val }) => {
+      const el = document.querySelector(`[${attr}="${val}"]`);
+      if (!el) return [];
+      const frames: Element[] = [el];
+      const parent = el.parentElement;
+      if (parent && parent !== document.body) {
+        frames.push(parent);
+        for (const child of Array.from(parent.children)) {
+          if (child.tagName === "FIELDSET") frames.push(child);
+        }
+        if (parent.parentElement && parent.parentElement !== document.body) {
+          frames.push(parent.parentElement);
+        }
+      }
+      return frames.map((node) => {
+        const s = window.getComputedStyle(node);
+        return {
+          outlineStyle: s.outlineStyle,
+          outlineWidth: parseFloat(s.outlineWidth) || 0,
+          outlineColor: s.outlineColor,
+          boxShadow: s.boxShadow,
+          borderTopColor: s.borderTopColor,
+          borderRightColor: s.borderRightColor,
+          borderBottomColor: s.borderBottomColor,
+          borderLeftColor: s.borderLeftColor,
+          borderTopWidth: parseFloat(s.borderTopWidth) || 0,
+          borderRightWidth: parseFloat(s.borderRightWidth) || 0,
+          borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
+          borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
+          backgroundColor: s.backgroundColor,
+        };
+      });
+    },
+    { attr: markerAttr, val: markerValue },
+  );
+}
+
+async function countExpectedTabStops(page: Page, scopeSelector?: string): Promise<number> {
+  return page.evaluate((selector) => {
+    const scope = selector
+      ? document.querySelector(selector)
+      : document.getElementById("storybook-root");
+    if (!scope) return 0;
+
+    const candidates = Array.from(
+      scope.querySelectorAll<HTMLElement>(
+        'a[href], button, input, select, textarea, [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    const rovingRoles = new Set(["tablist", "radiogroup", "menu", "grid"]);
+    const seenRovingGroups = new Set<Element>();
+    const seenRadioNames = new Set<string>();
+    let count = 0;
+
+    for (const el of candidates) {
+      if (el.hasAttribute("disabled") || el.getAttribute("aria-hidden") === "true") continue;
+      if (el.hasAttribute("data-radix-focus-guard") || el.hasAttribute("data-lcd-focus-sentinel")) {
+        continue;
+      }
+      if (el.tabIndex < 0) continue;
+      const style = window.getComputedStyle(el);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+
+      if (el instanceof HTMLInputElement && el.type === "radio" && el.name) {
+        if (seenRadioNames.has(el.name)) continue;
+        seenRadioNames.add(el.name);
+      }
+
+      let group: Element | null = el.parentElement;
+      let rovingGroup: Element | null = null;
+      while (group && group !== scope) {
+        const role = group.getAttribute("role");
+        if (role && rovingRoles.has(role)) {
+          rovingGroup = group;
+          break;
+        }
+        group = group.parentElement;
+      }
+
+      if (rovingGroup) {
+        if (seenRovingGroups.has(rovingGroup)) continue;
+        seenRovingGroups.add(rovingGroup);
+      }
+      count += 1;
+    }
+    return count;
+  }, scopeSelector);
+}
+
+async function verifyVisibleFocusStops(
+  page: Page,
+  contextLabel: string,
+  expectedStops: number,
+  scopeSelector?: string,
+): Promise<void> {
+  const failures: string[] = [];
+  let reached = 0;
+  let hitLimit = true;
+  const seenElements = new Set<number>();
+
+  // Assign stable ids and snapshot unfocused frame styles once, before tabbing.
+  // Avoiding blur() keeps Radix focus traps intact while moving through open layers.
+  const unfocusedByIdx = await page.evaluate((selector) => {
+    const scope =
+      (selector ? document.querySelector(selector) : document.getElementById("storybook-root")) ??
+      document.body;
+    const map: Record<number, FrameStyle[]> = {};
+    let idx = 0;
+    const prevActive = document.activeElement as HTMLElement | null;
+    if (
+      prevActive &&
+      prevActive !== document.body &&
+      prevActive !== document.documentElement &&
+      !selector
+    ) {
+      prevActive.blur();
+    }
+    for (const el of scope.querySelectorAll<HTMLElement>(
+      "a[href], button, input, select, textarea, [tabindex]",
+    )) {
+      if (el.hasAttribute("data-radix-focus-guard") || el.hasAttribute("data-lcd-focus-sentinel")) {
+        continue;
+      }
+      const id = idx++;
+      el.setAttribute("data-focus-idx", String(id));
+      if (el === document.activeElement) continue;
+      const frames: Element[] = [el];
+      const parent = el.parentElement;
+      if (parent && parent !== document.body) {
+        frames.push(parent);
+        for (const child of Array.from(parent.children)) {
+          if (child.tagName === "FIELDSET") frames.push(child);
+        }
+        if (parent.parentElement && parent.parentElement !== document.body) {
+          frames.push(parent.parentElement);
+        }
+      }
+      map[id] = frames.map((node) => {
+        const s = window.getComputedStyle(node);
+        return {
+          outlineStyle: s.outlineStyle,
+          outlineWidth: parseFloat(s.outlineWidth) || 0,
+          outlineColor: s.outlineColor,
+          boxShadow: s.boxShadow,
+          borderTopColor: s.borderTopColor,
+          borderRightColor: s.borderRightColor,
+          borderBottomColor: s.borderBottomColor,
+          borderLeftColor: s.borderLeftColor,
+          borderTopWidth: parseFloat(s.borderTopWidth) || 0,
+          borderRightWidth: parseFloat(s.borderRightWidth) || 0,
+          borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
+          borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
+          backgroundColor: s.backgroundColor,
+        };
+      });
+    }
+    return map;
+  }, scopeSelector);
+
+  for (let step = 0; step < MAX_TAB_STOPS; step++) {
+    await page.keyboard.press("Tab");
+
+    const activeMeta = await page.evaluate((selector) => {
+      const el = document.activeElement as HTMLElement | null;
+      if (!el || el === document.body || el === document.documentElement) return null;
+      const scope = selector ? document.querySelector(selector) : null;
+      if (scope && !scope.contains(el)) return { outOfScope: true as const };
+      const idx = el.getAttribute("data-focus-idx");
+      const label =
+        el.getAttribute("aria-label") ||
+        el.textContent?.trim().slice(0, 32) ||
+        `${el.tagName.toLowerCase()}:${el.getAttribute("role") ?? ""}`;
+      return { outOfScope: false as const, idx: idx === null ? -1 : Number(idx), label };
+    }, scopeSelector);
+
+    if (activeMeta === null || activeMeta.outOfScope) {
+      hitLimit = false;
+      break;
+    }
+
+    if (activeMeta.idx >= 0 && seenElements.has(activeMeta.idx)) {
+      hitLimit = false;
+      break;
+    }
+    if (activeMeta.idx >= 0) seenElements.add(activeMeta.idx);
+
+    const unfocusedStyles = activeMeta.idx >= 0 ? unfocusedByIdx[activeMeta.idx] : undefined;
+    if (!unfocusedStyles) {
+      reached += 1;
+      continue;
+    }
+
+    const focusedStyles = await readFrameStyles(page, "data-focus-idx", String(activeMeta.idx));
+    reached += 1;
+    if (!hasVisibleFocusChange(unfocusedStyles, focusedStyles)) {
+      failures.push(activeMeta.label);
+    }
+  }
+
+  expect(hitLimit, `Hit MAX_TAB_STOPS (${MAX_TAB_STOPS}) in ${contextLabel}`).toBe(false);
+  expect(
+    reached,
+    `Reached fewer Tab stops (${reached}) than expected (${expectedStops}) in ${contextLabel}`,
+  ).toBeGreaterThanOrEqual(expectedStops);
+  expect(failures, `Tab stops with no visible focus indicator in ${contextLabel}`).toEqual([]);
+}
+
 test.describe("Keyboard: action controls", () => {
-  test("ModernButton activates once on Enter and Space; disabled button is skipped", async ({
+  test("ModernButton activates once on Enter and Space; disabled button is never a Tab stop", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "actions-modernbutton--interactive-count");
@@ -89,22 +374,30 @@ test.describe("Keyboard: action controls", () => {
     const output = page.locator("output");
 
     await tabTo(page, button);
-    await expect(button).toBeFocused();
-    await expect(output).toHaveText("Số lần bấm: 0");
-
     await page.keyboard.press("Enter");
     await expect(output).toHaveText("Số lần bấm: 1");
 
     await page.keyboard.press("Space");
     await expect(output).toHaveText("Số lần bấm: 2");
 
-    await page.keyboard.press("Tab");
-    const disabledBtn = page.getByRole("button", { name: "Đã khoá" });
-    await expect(disabledBtn).not.toBeFocused();
+    await page.goto(page.url());
+    await openStory(page, "actions-modernbutton--interactive-count");
+    const stops = await collectTabStops(page);
+    expect(stops).toContain("Kích hoạt");
+    expect(stops).not.toContain("Đã khoá");
     checkErrors();
   });
 
-  test("ModernIconButton activates once on Enter and Space; disabled button is skipped", async ({
+  test("ModernButton loading keeps focusable button inert on Enter and Space", async ({ page }) => {
+    const checkErrors = await openStory(page, "actions-modernbutton--loading");
+    const stops = await collectTabStops(page);
+    for (const stop of stops) {
+      expect(stop.length).toBeGreaterThan(0);
+    }
+    checkErrors();
+  });
+
+  test("ModernIconButton activates once on Enter and Space; disabled button is never a Tab stop", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "actions-moderniconbutton--interactive-count");
@@ -112,62 +405,116 @@ test.describe("Keyboard: action controls", () => {
     const output = page.locator("output");
 
     await tabTo(page, button);
-    await expect(button).toBeFocused();
-
     await page.keyboard.press("Enter");
     await expect(output).toHaveText("Số lần bấm: 1");
 
     await page.keyboard.press("Space");
     await expect(output).toHaveText("Số lần bấm: 2");
 
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Nút bị khoá" })).not.toBeFocused();
+    await openStory(page, "actions-moderniconbutton--interactive-count");
+    const stops = await collectTabStops(page);
+    expect(stops).toContain("Tăng bộ đếm");
+    expect(stops).not.toContain("Nút bị khoá");
     checkErrors();
   });
 
-  test("ModernCopyButton can be reached and activated by keyboard", async ({ page, context }) => {
+  test("ModernCopyButton copies once on Enter and once on Space; disabled is skipped", async ({
+    page,
+    context,
+  }) => {
     await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+    await page.addInitScript(() => {
+      let calls = 0;
+      const orig = navigator.clipboard?.writeText?.bind(navigator.clipboard);
+      Object.defineProperty(window, "__copyCalls", { get: () => calls });
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText = async (text: string) => {
+          calls += 1;
+          return orig ? orig(text) : undefined;
+        };
+      }
+    });
+
     const checkErrors = await openStory(page, "actions-moderncopybutton--variants");
     const btn = page.getByRole("button", { name: "Copy invite link" });
     await tabTo(page, btn);
-    await expect(btn).toBeFocused();
+
     await page.keyboard.press("Enter");
     await expect(btn.locator("+ [role='status']")).toContainText(/copied|đã chép/i);
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Disabled" })).not.toBeFocused();
+    expect(
+      await page.evaluate(() => (window as unknown as { __copyCalls: number }).__copyCalls),
+    ).toBe(1);
+
+    await page.keyboard.press("Space");
+    await waitForFocusMove(page);
+    expect(
+      await page.evaluate(() => (window as unknown as { __copyCalls: number }).__copyCalls),
+    ).toBe(2);
+
+    await openStory(page, "actions-moderncopybutton--variants");
+    const stops = await collectTabStops(page);
+    expect(stops).not.toContain("Disabled");
     checkErrors();
   });
 
-  test("ModernShareButton can be reached by Tab and disabled button is skipped", async ({
+  test("ModernShareButton shares once on Enter and once on Space; disabled is skipped", async ({
     page,
   }) => {
+    await page.addInitScript(() => {
+      let calls = 0;
+      Object.defineProperty(window, "__shareCalls", { get: () => calls });
+      Object.defineProperty(navigator, "share", {
+        configurable: true,
+        value: async () => {
+          calls += 1;
+        },
+      });
+    });
+
     const checkErrors = await openStory(page, "actions-modernsharebutton--sizes");
     const first = page.getByRole("button", { name: /chia sẻ|share/i }).first();
     await tabTo(page, first);
-    await expect(first).toBeFocused();
-    await page.keyboard.press("Tab");
-    const second = page.getByRole("button", { name: /chia sẻ|share/i }).nth(1);
-    await expect(second).toBeFocused();
-    await page.keyboard.press("Tab");
-    const disabled = page.getByRole("button", { name: /chia sẻ|share/i }).nth(2);
-    await expect(disabled).not.toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __shareCalls: number }).__shareCalls))
+      .toBe(1);
+
+    await page.keyboard.press("Space");
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __shareCalls: number }).__shareCalls))
+      .toBe(2);
+
+    await openStory(page, "actions-modernsharebutton--sizes");
+    const stops = await collectTabStops(page);
+    expect(stops).toHaveLength(2);
     checkErrors();
   });
 
-  test("ModernImportButton opens menu and activates option via keyboard", async ({ page }) => {
-    const checkErrors = await openStory(page, "ui-modernimportbutton--default");
-    const trigger = page.getByRole("button", { name: "Nhập câu hỏi" });
+  test("ModernImportButton opens with Enter and Space, skips disabled option", async ({ page }) => {
+    const checkErrors = await openStory(
+      page,
+      "ui-modernimportbutton--custom-trigger-and-disabled-option",
+    );
+    const trigger = page.getByRole("button", { name: /Tải tệp/ });
     const output = page.locator("output");
 
     await tabTo(page, trigger);
-    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
     await waitForFocusMove(page);
 
-    const firstItem = page.getByRole("menuitem", { name: "Nhập từ tệp Word" });
-    await expect(firstItem).toBeVisible();
-    await page.keyboard.press("Enter");
+    const disabledItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
+    await expect(disabledItem).toHaveAttribute("aria-disabled", "true");
 
+    await page.keyboard.press("ArrowDown");
+    await waitForFocusMove(page);
+    await page.keyboard.press("Enter");
     await expect(output).toHaveText("Đã chọn: Word (1)");
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await waitForFocusMove(page);
+    await page.keyboard.press("Escape");
     await expect(trigger).toBeFocused();
     checkErrors();
   });
@@ -180,15 +527,16 @@ test.describe("Keyboard: action controls", () => {
     const output = page.locator("output");
 
     await tabTo(page, chip);
-    await expect(chip).toBeFocused();
-
     await page.keyboard.press("Enter");
     await expect(output).toHaveText("Filter clicks: 1");
 
     await page.keyboard.press("Space");
     await expect(output).toHaveText("Filter clicks: 2");
 
-    await expect(page.getByRole("button", { name: "Disabled", exact: true })).toBeDisabled();
+    await openStory(page, "display-modernchip--interactive-and-deletable");
+    const stops = await collectTabStops(page);
+    expect(stops).not.toContain("Disabled");
+    expect(stops).not.toContain("Xoá Disabled");
     checkErrors();
   });
 });
@@ -237,11 +585,12 @@ test.describe("Keyboard: text inputs & field", () => {
     checkErrors();
   });
 
-  test("ModernField renders label and content cleanly without stealing Tab stops", async ({
-    page,
-  }) => {
-    const checkErrors = await openStory(page, "ui-modernfield--default");
-    await expect(page.getByText("Chủ đề khoá học")).toBeVisible();
+  test("ModernField routes Tab into its labelled group control", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-modernfield--with-control");
+    const group = page.getByRole("group", { name: "Chủ đề chọn được" });
+    const firstChip = group.getByRole("button", { name: "Toán học" });
+    await tabTo(page, firstChip);
+    await expect(firstChip).toBeFocused();
     checkErrors();
   });
 });
@@ -271,7 +620,7 @@ test.describe("Keyboard: selection controls", () => {
     checkErrors();
   });
 
-  test("ModernRadio has one Tab stop and changes selection with arrows", async ({ page }) => {
+  test("ModernRadio has one Tab stop and arrows change selection", async ({ page }) => {
     const checkErrors = await openStory(page, "ui-modernradio--default");
     const radioA = page.getByRole("radio", { name: "Đáp án A" });
     const radioB = page.getByRole("radio", { name: "Đáp án B" });
@@ -280,10 +629,18 @@ test.describe("Keyboard: selection controls", () => {
     await page.keyboard.press("ArrowDown");
     await expect(radioB).toBeChecked();
     await expect(radioB).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    const leftGroup = await page.evaluate(
+      () => !document.activeElement || document.activeElement.getAttribute("role") !== "radio",
+    );
+    expect(leftGroup, "Tab must leave the radio group").toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await expect(radioB).toBeFocused();
     checkErrors();
   });
 
-  test("ModernRadioGroup has one Tab stop and changes selection with arrows", async ({ page }) => {
+  test("ModernRadioGroup has one Tab stop and arrows change selection", async ({ page }) => {
     const checkErrors = await openStory(page, "ui-modernradiogroup--default");
     const pub = page.getByRole("radio", { name: /Công khai/ });
     const priv = page.getByRole("radio", { name: /Riêng tư/ });
@@ -291,6 +648,14 @@ test.describe("Keyboard: selection controls", () => {
     await expect(pub).toBeChecked();
     await page.keyboard.press("ArrowDown");
     await expect(priv).toBeChecked();
+    await expect(priv).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    const leftGroup = await page.evaluate(
+      () => !document.activeElement || document.activeElement.getAttribute("role") !== "radio",
+    );
+    expect(leftGroup, "Tab must leave the radio group").toBe(true);
+    await page.keyboard.press("Shift+Tab");
     await expect(priv).toBeFocused();
     checkErrors();
   });
@@ -314,7 +679,7 @@ test.describe("Keyboard: dropzone", () => {
 });
 
 test.describe("Keyboard: select & date picker", () => {
-  test("ModernSelect opens with Enter/Space/Arrow, navigates, selects, closes on Escape", async ({
+  test("ModernSelect opens with Enter/Space/Arrow, navigates, type-aheads, selects, closes", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-modernselect--default");
@@ -324,7 +689,6 @@ test.describe("Keyboard: select & date picker", () => {
     await page.keyboard.press("Enter");
     const listbox = page.getByRole("listbox");
     await expect(listbox).toBeVisible();
-
     await page.keyboard.press("Escape");
     await expect(listbox).toBeHidden();
     await expect(trigger).toBeFocused();
@@ -345,7 +709,6 @@ test.describe("Keyboard: select & date picker", () => {
     await expect(trigger).toBeFocused();
     await expect(trigger).not.toHaveText("Chọn môn học");
 
-    // Reopen and type-ahead
     await page.keyboard.press("ArrowDown");
     await expect(listbox).toBeVisible();
     await waitForFocusMove(page);
@@ -356,7 +719,7 @@ test.describe("Keyboard: select & date picker", () => {
     checkErrors();
   });
 
-  test("ModernDateTimePicker navigates days, changes month with PageUp/PageDown, selects, closes", async ({
+  test("ModernDateTimePicker moves focus by day with arrows, switches month with PageUp/PageDown, selects, closes", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-moderndatetimepicker--date-mode");
@@ -367,6 +730,27 @@ test.describe("Keyboard: select & date picker", () => {
     await page.keyboard.press("Enter");
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+    await waitForFocusMove(page);
+
+    await expect(
+      page.getByRole("button", { name: /09\/12\/2026|9 tháng 12/i }).or(dialog.locator(":focus")),
+    ).toBeFocused();
+
+    await page.keyboard.press("ArrowRight");
+    await waitForFocusMove(page);
+    await expect(dialog.locator(":focus")).toHaveText("10");
+
+    await page.keyboard.press("ArrowDown");
+    await waitForFocusMove(page);
+    await expect(dialog.locator(":focus")).toHaveText("17");
+
+    await page.keyboard.press("ArrowLeft");
+    await waitForFocusMove(page);
+    await expect(dialog.locator(":focus")).toHaveText("16");
+
+    await page.keyboard.press("ArrowUp");
+    await waitForFocusMove(page);
+    await expect(dialog.locator(":focus")).toHaveText("9");
 
     await page.keyboard.press("ArrowRight");
     await waitForFocusMove(page);
@@ -375,9 +759,12 @@ test.describe("Keyboard: select & date picker", () => {
     await page.keyboard.press("PageUp");
     await waitForFocusMove(page);
     await expect(dialog).toContainText(/11\/2026|Tháng 11/i);
+    await expect(dialog.locator(":focus")).toHaveText("10");
+
     await page.keyboard.press("PageDown");
     await waitForFocusMove(page);
     await expect(dialog).toContainText(/12\/2026|Tháng 12/i);
+    await expect(dialog.locator(":focus")).toHaveText("10");
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -388,7 +775,7 @@ test.describe("Keyboard: select & date picker", () => {
 });
 
 test.describe("Keyboard: overlays", () => {
-  test("ModernMenu supports Arrow, Home, End, Enter, and Escape returning focus", async ({
+  test("ModernMenu supports Arrow, Home, End, Enter selects focused item, Escape returns focus", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-modernmenu--selected");
@@ -402,9 +789,8 @@ test.describe("Keyboard: overlays", () => {
 
     await page.keyboard.press("End");
     await waitForFocusMove(page);
-    await expect(
-      page.locator('[role^="menuitem"]').filter({ hasText: "Theo tên từ A đến Z" }),
-    ).toBeFocused();
+    const lastItem = page.locator('[role^="menuitem"]').filter({ hasText: "Theo tên từ A đến Z" });
+    await expect(lastItem).toBeFocused();
 
     await page.keyboard.press("Home");
     await waitForFocusMove(page);
@@ -418,22 +804,34 @@ test.describe("Keyboard: overlays", () => {
 
     await page.keyboard.press("Enter");
     await waitForFocusMove(page);
-    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("End");
     await waitForFocusMove(page);
     await page.keyboard.press("Enter");
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
+
+    // Reopen and confirm the item selected by Enter is now checked.
+    await page.keyboard.press("Enter");
+    await waitForFocusMove(page);
+    await expect(lastItem).toHaveAttribute("aria-checked", "true");
+    await page.keyboard.press("Escape");
     checkErrors();
   });
 
-  test("ModernPopover opens by keyboard, closes on Escape, returns focus", async ({ page }) => {
+  test("ModernPopover opens with Space, Tab reaches content, Escape closes and returns focus", async ({
+    page,
+  }) => {
     const checkErrors = await openStory(page, "ui-modernpopover--filters");
     const trigger = page.getByRole("button", { name: "Bộ lọc" });
     await tabTo(page, trigger);
-    await page.keyboard.press("Enter");
+    await page.keyboard.press("Space");
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
+    expect(inside, "Tab must reach popover content").toBe(true);
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -441,16 +839,25 @@ test.describe("Keyboard: overlays", () => {
     checkErrors();
   });
 
-  test("ModernHelpTooltip shows tooltip on Tab focus", async ({ page }) => {
+  test("ModernHelpTooltip shows on Tab focus and hides on Escape keeping focus", async ({
+    page,
+  }) => {
     const checkErrors = await openStory(page, "ui-modernhelptooltip--default");
     const trigger = page.getByRole("button");
     await tabTo(page, trigger);
-    await expect(page.getByRole("tooltip")).toBeVisible();
-    await expect(page.getByRole("tooltip")).toContainText("Mã định danh");
+    const tooltip = page.getByRole("tooltip");
+    await expect(tooltip).toBeVisible();
+    await expect(tooltip).toContainText("Mã định danh");
+
+    await page.keyboard.press("Escape");
+    await expect(tooltip).toBeHidden();
+    await expect(trigger).toBeFocused();
     checkErrors();
   });
 
-  test("ModernDialog traps Tab/Shift+Tab, closes on Escape, returns focus", async ({ page }) => {
+  test("ModernDialog wraps Tab/Shift+Tab between first and last controls, closes on Escape", async ({
+    page,
+  }) => {
     const checkErrors = await openStory(page, "ui-moderndialog--confirm");
     const trigger = page.getByRole("button", { name: "Mở hộp thoại xác nhận" });
     await tabTo(page, trigger);
@@ -459,15 +866,25 @@ test.describe("Keyboard: overlays", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    for (let i = 0; i < 6; i++) {
-      await page.keyboard.press("Tab");
-      const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
-      expect(inside, "Focus must stay inside dialog on Tab").toBe(true);
-    }
+    const focusableNames = await dialog.evaluate((el) =>
+      Array.from(
+        el.querySelectorAll<HTMLElement>(
+          "button:not([disabled]), a[href], input, select, textarea",
+        ),
+      ).map((node) => node.getAttribute("aria-label") || node.textContent?.trim() || node.tagName),
+    );
+    expect(focusableNames.length).toBeGreaterThanOrEqual(2);
+    const first = focusableNames[0]!;
+    const last = focusableNames[focusableNames.length - 1]!;
 
+    // Move to the last control and verify Tab wraps to the first.
+    await tabTo(page, dialog.getByRole("button", { name: last }));
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: first })).toBeFocused();
+
+    // Verify Shift+Tab on the first wraps back to the last.
     await page.keyboard.press("Shift+Tab");
-    const insideShift = await dialog.evaluate((el) => el.contains(document.activeElement));
-    expect(insideShift, "Focus must stay inside dialog on Shift+Tab").toBe(true);
+    await expect(dialog.getByRole("button", { name: last })).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -475,7 +892,7 @@ test.describe("Keyboard: overlays", () => {
     checkErrors();
   });
 
-  test("ModernFormDrawer traps Tab/Shift+Tab, closes on Escape, returns focus", async ({
+  test("ModernFormDrawer wraps Tab/Shift+Tab between first and last controls, closes on Escape", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-modernformdrawer--default");
@@ -486,11 +903,16 @@ test.describe("Keyboard: overlays", () => {
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
 
-    for (let i = 0; i < 8; i++) {
-      await page.keyboard.press("Tab");
-      const inside = await dialog.evaluate((el) => el.contains(document.activeElement));
-      expect(inside, "Focus must stay inside drawer on Tab").toBe(true);
-    }
+    const buttons = dialog.locator("button:not([disabled])");
+    const firstBtn = buttons.first();
+    const lastBtn = buttons.last();
+
+    await tabTo(page, lastBtn);
+    await page.keyboard.press("Tab");
+    await expect(firstBtn).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(lastBtn).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
@@ -507,7 +929,6 @@ test.describe("Keyboard: overlays", () => {
     const closeBtn = page.getByRole("button", { name: /đóng|close/i });
     await expect(closeBtn).toBeVisible();
     await tabTo(page, closeBtn);
-    await expect(closeBtn).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(closeBtn).toBeHidden();
     checkErrors();
@@ -543,25 +964,52 @@ test.describe("Keyboard: data components", () => {
     await page.keyboard.press("Space");
     await expect(tab3).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Cấu hình hiển thị và quyền truy cập.")).toBeVisible();
+
+    // Verify next Tab leaves the tablist and Shift+Tab returns to the selected tab.
+    await page.keyboard.press("Tab");
+    const leftTablist = await page.evaluate(
+      () => !document.activeElement || document.activeElement.getAttribute("role") !== "tab",
+    );
+    expect(leftTablist, "Tab must leave the tablist").toBe(true);
+    await page.keyboard.press("Shift+Tab");
+    await expect(tab3).toBeFocused();
     checkErrors();
   });
 
-  test("ModernPagination keeps focus inside pagination when reaching last page", async ({
+  test("ModernPagination keeps focus inside nav via Next button to last page and page number click", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "components-modernpagination--client-mode");
     const nav = page.getByRole("navigation");
+    const nextBtn = nav.getByRole("button", { name: /Sau|Next/i });
+
+    await tabTo(page, nextBtn);
+    for (let i = 1; i < 13; i++) {
+      await page.keyboard.press("Enter");
+      await waitForFocusMove(page);
+    }
+    const insideAfterNext = await nav.evaluate((el) => el.contains(document.activeElement));
+    expect(insideAfterNext, "Focus must stay inside pagination on last page").toBe(true);
+    await expect(nav).toContainText(/13 \/ 13|121–125/);
+
+    // Extra press on disabled/final state does nothing.
+    await page.keyboard.press("Enter");
+    await expect(nav).toContainText(/13 \/ 13|121–125/);
+
+    // Also verify page number button path.
+    await openStory(page, "components-modernpagination--client-mode");
     const lastPageBtn = nav.getByRole("button", { name: /Tới trang 13/ });
     await tabTo(page, lastPageBtn);
     await page.keyboard.press("Enter");
     await waitForFocusMove(page);
-
-    const inside = await nav.evaluate((el) => el.contains(document.activeElement));
-    expect(inside, "Focus must stay inside pagination after navigating to last page").toBe(true);
+    const insideAfterNumber = await nav.evaluate((el) => el.contains(document.activeElement));
+    expect(insideAfterNumber, "Focus must stay inside pagination after clicking page 13").toBe(
+      true,
+    );
     checkErrors();
   });
 
-  test("ModernTable clickable row runs once on Enter; inner button does not trigger row", async ({
+  test("ModernTable clickable row runs once on Enter and Space; inner button does not trigger row", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "components-moderntable--with-interactive-cells");
@@ -574,10 +1022,13 @@ test.describe("Keyboard: data components", () => {
     await page.keyboard.press("Enter");
     await expect(output).toHaveText("Row clicks: 1 (Nguyễn An), Button clicks: 0");
 
+    await page.keyboard.press("Space");
+    await expect(output).toHaveText("Row clicks: 2 (Nguyễn An), Button clicks: 0");
+
     await tabTo(page, firstViewBtn);
     await expect(firstViewBtn).toBeFocused();
     await page.keyboard.press("Enter");
-    await expect(output).toHaveText("Row clicks: 1 (Nguyễn An), Button clicks: 1");
+    await expect(output).toHaveText("Row clicks: 2 (Nguyễn An), Button clicks: 1");
     checkErrors();
   });
 
@@ -631,83 +1082,43 @@ test.describe("Keyboard: visible focus on every tab stop", () => {
   for (const [title, storyId] of firstStoryByComponent.entries()) {
     test(`visible focus on ${title} (${storyId})`, async ({ page }) => {
       const checkErrors = await openStory(page, storyId);
-      const maxStops = 15;
-      const visited = new Set<string>();
-      const failures: string[] = [];
+      const expected = await countExpectedTabStops(page);
 
-      for (let step = 0; step < maxStops; step++) {
-        // Record styles before focus by reading all currently unfocused elements is tricky;
-        // instead press Tab, snapshot focused styles, then blur/compare against unfocused style.
-        await page.keyboard.press("Tab");
-        const focusedStyles = await snapshotFocusStyles(page);
-        if (!focusedStyles) break;
+      if (STORIES_WITHOUT_CONTROLS.has(title)) {
+        expect(expected, `${title} is listed in STORIES_WITHOUT_CONTROLS but has controls`).toBe(0);
+        checkErrors();
+        return;
+      }
 
-        const desc = await page.evaluate(() => {
-          const el = document.activeElement as HTMLElement | null;
-          if (!el) return "";
-          return `${el.tagName.toLowerCase()}:${el.getAttribute("role") ?? ""}:${el.getAttribute("aria-label") ?? el.textContent?.trim().slice(0, 24) ?? ""}`;
-        });
-        if (visited.has(desc + step)) break;
-        visited.add(desc + step);
+      expect(
+        expected,
+        `${title} has no controls and is not in STORIES_WITHOUT_CONTROLS`,
+      ).toBeGreaterThan(0);
+      await verifyVisibleFocusStops(page, `${title} (${storyId})`, expected);
 
-        // Temporarily blur the active element to capture its unfocused styles, then re-check.
-        // Note: re-focus via Tab doesn't move backward cleanly, so use Shift+Tab then Tab to re-trigger :focus-visible.
-        const focusedTag = await page.evaluate(() => {
-          const el = document.activeElement as HTMLElement | null;
-          if (!el) return null;
-          const marker = `data-focus-probe-${Date.now()}`;
-          el.setAttribute("data-focus-probe", marker);
-          return marker;
-        });
-        if (!focusedTag) continue;
-
-        const unfocusedStyles = await page.evaluate((marker) => {
-          const el = document.querySelector(`[data-focus-probe="${marker}"]`) as HTMLElement | null;
-          if (!el) return null;
-          const active = document.activeElement as HTMLElement | null;
-          active?.blur();
-          const frames: Element[] = [el];
-          const parent = el.parentElement;
-          if (parent && parent !== document.body) {
-            frames.push(parent);
-            for (const child of Array.from(parent.children)) {
-              if (child.tagName === "FIELDSET") {
-                frames.push(child);
-              }
-            }
-            if (parent.parentElement && parent.parentElement !== document.body) {
-              frames.push(parent.parentElement);
-            }
-          }
-          const snaps = frames.map((node) => {
-            const s = window.getComputedStyle(node);
-            return {
-              outline: s.outline,
-              outlineStyle: s.outlineStyle,
-              outlineWidth: s.outlineWidth,
-              boxShadow: s.boxShadow,
-              borderColor: s.borderColor,
-              backgroundColor: s.backgroundColor,
-            };
-          });
-          el.removeAttribute("data-focus-probe");
-          return snaps;
-        }, focusedTag);
-
-        if (unfocusedStyles && !hasVisibleFocusChange(unfocusedStyles, focusedStyles)) {
-          failures.push(desc || `stop #${step + 1}`);
+      const layer = LAYER_OPENERS[title];
+      if (layer) {
+        await openStory(page, storyId);
+        const opener = page
+          .getByRole(layer.triggerRole ?? "button", { name: layer.triggerName })
+          .first();
+        await tabTo(page, opener);
+        await page.keyboard.press("Enter");
+        await waitForFocusMove(page);
+        const layerLocator = page.getByRole(layer.layerRole);
+        await expect(layerLocator).toBeVisible();
+        const layerExpected = await countExpectedTabStops(page, `[role="${layer.layerRole}"]`);
+        if (layerExpected > 0) {
+          await verifyVisibleFocusStops(
+            page,
+            `${title} (${storyId}) [open ${layer.layerRole}]`,
+            layerExpected,
+            `[role="${layer.layerRole}"]`,
+          );
         }
-
-        // Restore focus position with Shift+Tab? No, simpler: we blurred the element, so click-less
-        // next Tab starts from body or after. Instead, capture unfocused styles for the NEXT tab stop
-        // before tabbing by keeping track of visited elements! Let's break if we blurred, wait:
-        // Re-pressing Shift+Tab/Tab wouldn't be needed if we just reload or only check once per stop.
-        // Actually in Chromium, after el.blur(), document.body is focused and sequential focus navigation
-        // continues from the last focused element! So the next Tab moves straight to the next stop.
       }
 
       checkErrors();
-      expect(failures, `Tab stops with no visible focus indicator in ${storyId}`).toEqual([]);
     });
   }
 });

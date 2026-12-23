@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type Page } from "@playwright/test";
+import { expect, type ConsoleMessage, type Page } from "@playwright/test";
 
 export type Theme = {
   skin: string;
@@ -59,8 +59,12 @@ const DISABLE_MOTION_CSS = `
 *, *::before, *::after {
   transition: none !important;
   animation: none !important;
+  caret-color: transparent !important;
 }
 `;
+
+// Stories that intentionally trigger console.error, mapped to the reason.
+const ALLOWED_CONSOLE_ERRORS: Record<string, string> = {};
 
 export interface OpenStoryOptions {
   theme?: Theme;
@@ -87,11 +91,18 @@ export async function openStory(
   const theme = options.theme ?? THEMES[0]!;
   const locale = options.locale ?? "vi";
   const pageErrors: string[] = [];
+  const consoleErrors: string[] = [];
 
   const onPageError = (err: Error) => {
     pageErrors.push(err.message);
   };
+  const onConsole = (msg: ConsoleMessage) => {
+    if (msg.type() === "error" && !Object.hasOwn(ALLOWED_CONSOLE_ERRORS, id)) {
+      consoleErrors.push(msg.text());
+    }
+  };
   page.on("pageerror", onPageError);
+  page.on("console", onConsole);
 
   const globals = [
     `skin:${theme.skin}`,
@@ -102,42 +113,72 @@ export async function openStory(
   const url = `/iframe.html?id=${encodeURIComponent(id)}&viewMode=story&globals=${globals}`;
 
   await page.goto(url, { waitUntil: "domcontentloaded" });
-
   await page.addStyleTag({ content: DISABLE_MOTION_CSS });
 
-  await page.waitForFunction(
+  // Wait until Storybook finishes showing either the story or its error screen.
+  const outcome = await page.waitForFunction(
     ({ skin, scheme }) => {
+      const body = document.body;
+      if (
+        body.classList.contains("sb-show-errordisplay") ||
+        body.classList.contains("sb-show-nopreview")
+      ) {
+        return "error";
+      }
+      if (!body.classList.contains("sb-show-main")) return false;
+
       const html = document.documentElement;
       if (html.getAttribute("data-lh-skin") !== skin) return false;
       if (html.getAttribute("data-lh-scheme") !== scheme) return false;
 
       const root = document.getElementById("storybook-root");
-      const hasRootContent = Boolean(root && root.childElementCount > 0);
-      const hasBodyLayer = Array.from(document.body.children).some(
-        (el) =>
-          el.id !== "storybook-root" &&
-          el.id !== "storybook-docs" &&
-          el.tagName !== "SCRIPT" &&
-          el.tagName !== "STYLE" &&
-          el.textContent?.trim(),
-      );
-      return hasRootContent || hasBodyLayer;
+      if (!root) return false;
+
+      // Preview decorator wraps <Story /> in a single div; a story that returns null leaves it empty.
+      const wrapper =
+        root.childElementCount === 1 && root.firstElementChild?.tagName === "DIV"
+          ? root.firstElementChild
+          : root;
+      const hasRootContent =
+        wrapper.childElementCount > 0 || (wrapper.textContent?.trim().length ?? 0) > 0;
+
+      const STORYBOOK_UI_CLASSES = [
+        "sb-wrapper",
+        "sb-nopreview",
+        "sb-preparing-story",
+        "sb-preparing-docs",
+        "sb-errordisplay",
+      ];
+      const hasBodyLayer = Array.from(body.children).some((el) => {
+        if (
+          el.id === "storybook-root" ||
+          el.id === "storybook-docs" ||
+          el.tagName === "SCRIPT" ||
+          el.tagName === "STYLE"
+        ) {
+          return false;
+        }
+        if (STORYBOOK_UI_CLASSES.some((cls) => el.classList.contains(cls))) {
+          return false;
+        }
+        return el.childElementCount > 0 || (el.textContent?.trim().length ?? 0) > 0;
+      });
+
+      if (hasRootContent || hasBodyLayer) return "ready";
+      return false;
     },
     theme,
     { timeout: 15_000 },
   );
 
-  // Check Storybook error screen
-  const errorScreen = await page.evaluate(() => {
-    const errorEl = document.querySelector(".sb-errordisplay, #error-message");
-    if (!errorEl) return null;
-    const style = window.getComputedStyle(errorEl);
-    if (style.display === "none" || style.visibility === "hidden") return null;
-    return errorEl.textContent?.trim() || "Storybook error display visible";
-  });
-
-  if (errorScreen) {
-    throw new Error(`Story "${id}" rendered Storybook error screen: ${errorScreen}`);
+  if ((await outcome.jsonValue()) === "error") {
+    const errText = await page.evaluate(() => {
+      const errorEl = document.querySelector(".sb-errordisplay, #error-message, .sb-nopreview");
+      return errorEl?.textContent?.trim() || "Storybook error display visible";
+    });
+    page.off("pageerror", onPageError);
+    page.off("console", onConsole);
+    throw new Error(`Story "${id}" failed to render: ${errText}`);
   }
 
   await page.evaluate(async () => {
@@ -146,10 +187,13 @@ export async function openStory(
   });
 
   expect(pageErrors, `Uncaught page errors in story "${id}"`).toEqual([]);
+  expect(consoleErrors, `console.error output in story "${id}"`).toEqual([]);
 
   return () => {
     page.off("pageerror", onPageError);
+    page.off("console", onConsole);
     expect(pageErrors, `Uncaught page errors in story "${id}"`).toEqual([]);
+    expect(consoleErrors, `console.error output in story "${id}"`).toEqual([]);
   };
 }
 

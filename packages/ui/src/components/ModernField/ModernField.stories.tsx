@@ -42,3 +42,15 @@ export const WithHelperText: Story = {
     helperText: "Học viên dùng chủ đề này để lọc khoá học trong danh mục.",
   },
 };
+
+export const WithControl: Story = {
+  args: {
+    label: "Chủ đề chọn được",
+    children: (
+      <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+        <ModernChip label="Toán học" onClick={() => undefined} />
+        <ModernChip label="Vật lý" onClick={() => undefined} />
+      </div>
+    ),
+  },
+};
