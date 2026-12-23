@@ -247,3 +247,34 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 ```tsx
 <ModernLoadingOverlay open={saving} label="Saving…" />
 ```
+
+- **`ModernDialog`** — modal dialog using the shared modal shell. `onClose` only asks to close: if your app keeps `open={true}` (for example while saving), the dialog stays open unchanged. A child that calls `stopPropagation()` on an Escape `keydown` event keeps the dialog open (as `ModernSearchBar` does while it has text). Opening focuses the dialog frame unless a descendant has `autoFocus`, which receives initial focus instead. **Do not open MUI popups inside a library dialog** — the dialog blocks pointer events and holds focus, so move those popups to `@lcdkhoa/ui` first.
+
+```tsx
+<ModernDialog
+  open={open}
+  onClose={() => {
+    if (!saving) setOpen(false);
+  }}
+  title="Edit note"
+  showClose
+  footer={<ModernButton onClick={save}>Save</ModernButton>}
+>
+  <ModernTextField autoFocus label="Title" />
+</ModernDialog>
+```
+
+- **`ModernFormDrawer`** — right-side drawer sharing the same modal rules as `ModernDialog` (`onClose` only asks, Escape respects `stopPropagation()`, `autoFocus` sets initial focus). Compose the body with `ModernDrawerSection`.
+
+```tsx
+<ModernFormDrawer
+  open={open}
+  onClose={() => setOpen(false)}
+  title="Course details"
+  footer={<ModernButton onClick={save}>Save</ModernButton>}
+>
+  <ModernDrawerSection title="Basic info">
+    <ModernTextField label="Name" labelPlacement="above" />
+  </ModernDrawerSection>
+</ModernFormDrawer>
+```

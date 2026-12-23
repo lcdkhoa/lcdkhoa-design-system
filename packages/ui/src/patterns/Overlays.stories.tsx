@@ -7,10 +7,14 @@ import PencilIcon from "../icons/PencilIcon";
 import TrashIcon from "../icons/TrashIcon";
 import { ModernButton } from "../components/ModernButton";
 import { ModernDateTimePicker } from "../components/ModernDateTimePicker";
+import { ModernDialog } from "../components/ModernDialog";
+import { ModernDrawerSection, ModernFormDrawer } from "../components/ModernFormDrawer";
+import { ModernHelpTooltip } from "../components/ModernHelpTooltip";
 import { ModernIconButton } from "../components/ModernIconButton";
 import { ModernLoadingOverlay } from "../components/ModernLoadingOverlay";
 import { ModernMenu } from "../components/ModernMenu";
 import { ModernPopover } from "../components/ModernPopover";
+import { ModernSearchBar } from "../components/ModernSearchBar";
 import { ModernSelect } from "../components/ModernSelect";
 import { ModernSnackbar } from "../components/ModernSnackbar";
 import { ModernTextField } from "../components/ModernTextField";
@@ -187,4 +191,183 @@ export const SaveFlow: Story = {
 
 export const FilterPopover: Story = {
   render: () => <FilterPopoverDemo />,
+};
+
+function OverlayFormFields({
+  search,
+  onSearchChange,
+}: {
+  search: string;
+  onSearchChange: (next: string) => void;
+}) {
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+        <span style={{ fontWeight: 600 }}>Thông tin bài giảng</span>
+        <ModernHelpTooltip title="Các lớp phủ bên trong dialog và drawer đều bấm được bình thường." />
+      </div>
+      <ModernTextField label="Tiêu đề" labelPlacement="above" defaultValue="Hình học không gian" />
+      <ModernSelect
+        label="Môn học"
+        defaultValue="math"
+        options={[
+          { value: "math", label: "Toán học" },
+          { value: "literature", label: "Ngữ văn" },
+          { value: "english", label: "Tiếng Anh" },
+        ]}
+      />
+      <ModernDateTimePicker mode="date" label="Ngày áp dụng" presets={false} />
+      <ModernSearchBar
+        value={search}
+        onChange={onSearchChange}
+        placeholder="Tìm thẻ liên quan…"
+        aria-label="Tìm thẻ"
+      />
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <ModernMenu
+          trigger={<ModernButton buttonVariant="secondary">Thao tác khác</ModernButton>}
+          items={[
+            { key: "dup", label: "Nhân bản", icon: <CopyIcon size={18} /> },
+            { key: "edit", label: "Sửa nhanh", icon: <PencilIcon size={18} /> },
+          ]}
+        />
+        <ModernPopover
+          width={260}
+          trigger={
+            <ModernButton buttonVariant="secondary" startIcon={<FilterIcon size={18} />}>
+              Gợi ý
+            </ModernButton>
+          }
+        >
+          <div style={{ padding: 12 }}>
+            <p style={{ margin: 0 }}>
+              Bấm chỗ khác trong khung để đóng gợi ý mà vẫn giữ hộp thoại.
+            </p>
+          </div>
+        </ModernPopover>
+      </div>
+    </div>
+  );
+}
+
+function useDelayedSave(onDone: () => void) {
+  const [saving, setSaving] = useState(false);
+  const [toastOpen, setToastOpen] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current !== null) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  const save = () => {
+    setSaving(true);
+    setToastOpen(false);
+    if (timerRef.current !== null) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      timerRef.current = null;
+      setSaving(false);
+      setToastOpen(true);
+      onDone();
+    }, 1200);
+  };
+
+  return { saving, toastOpen, setToastOpen, save };
+}
+
+function FormInDialogDemo() {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const { saving, toastOpen, setToastOpen, save } = useDelayedSave(() => setOpen(false));
+
+  return (
+    <>
+      <ModernButton onClick={() => setOpen(true)}>Mở biểu mẫu trong dialog</ModernButton>
+      <ModernDialog
+        open={open}
+        onClose={() => {
+          if (!saving) setOpen(false);
+        }}
+        title="Biểu mẫu trong hộp thoại"
+        maxWidth="sm"
+        showClose
+        footer={
+          <>
+            <ModernButton
+              buttonVariant="ghost"
+              disabled={saving}
+              onClick={() => {
+                if (!saving) setOpen(false);
+              }}
+            >
+              Huỷ
+            </ModernButton>
+            <ModernButton onClick={save}>Lưu</ModernButton>
+          </>
+        }
+      >
+        <OverlayFormFields search={search} onSearchChange={setSearch} />
+      </ModernDialog>
+      <ModernLoadingOverlay open={saving} label="Đang lưu…" />
+      <ModernSnackbar
+        open={toastOpen}
+        severity="success"
+        message="Đã lưu biểu mẫu trong dialog."
+        onClose={() => setToastOpen(false)}
+      />
+    </>
+  );
+}
+
+function FormInDrawerDemo() {
+  const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState("");
+  const { saving, toastOpen, setToastOpen, save } = useDelayedSave(() => setOpen(false));
+
+  return (
+    <>
+      <ModernButton onClick={() => setOpen(true)}>Mở biểu mẫu trong drawer</ModernButton>
+      <ModernFormDrawer
+        open={open}
+        onClose={() => {
+          if (!saving) setOpen(false);
+        }}
+        title="Biểu mẫu trong ngăn kéo"
+        footer={
+          <div style={{ display: "flex", justifyContent: "flex-end", gap: 8 }}>
+            <ModernButton
+              buttonVariant="ghost"
+              disabled={saving}
+              onClick={() => {
+                if (!saving) setOpen(false);
+              }}
+            >
+              Huỷ
+            </ModernButton>
+            <ModernButton onClick={save}>Lưu</ModernButton>
+          </div>
+        }
+      >
+        <ModernDrawerSection title="Nội dung chính">
+          <OverlayFormFields search={search} onSearchChange={setSearch} />
+        </ModernDrawerSection>
+      </ModernFormDrawer>
+      <ModernLoadingOverlay open={saving} label="Đang lưu…" />
+      <ModernSnackbar
+        open={toastOpen}
+        severity="success"
+        message="Đã lưu biểu mẫu trong drawer."
+        onClose={() => setToastOpen(false)}
+      />
+    </>
+  );
+}
+
+export const FormInDialog: Story = {
+  render: () => <FormInDialogDemo />,
+};
+
+export const FormInDrawer: Story = {
+  render: () => <FormInDrawerDemo />,
 };
