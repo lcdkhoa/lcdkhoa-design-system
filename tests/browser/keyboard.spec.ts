@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { listStories, openStory } from "./stories";
+import { listStories, openStory, THEMES, type Theme } from "./stories";
 
 const MAX_TAB_STOPS = 60;
 
@@ -15,6 +15,14 @@ const STORIES_WITHOUT_CONTROLS = new Set<string>([
   "Layout/ModernStatStrip",
   "Layout/ModernText",
 ]);
+
+// Extra non-visual stories checked for visible focus when a component's visual story has no controls.
+const EXTRA_FOCUS_STORIES: Array<{ title: string; storyId: string }> = [
+  {
+    title: "Display/ModernChip (interactive)",
+    storyId: "display-modernchip--interactive-and-deletable",
+  },
+];
 
 // Components whose content lives in a layer that must also be checked while open.
 const LAYER_OPENERS: Record<
@@ -69,6 +77,43 @@ async function collectTabStops(page: Page): Promise<string[]> {
   return stops;
 }
 
+type Rgb = [number, number, number];
+type Rgba = [number, number, number, number];
+
+function parseColor(color: string): Rgba | null {
+  const m = color
+    .trim()
+    .match(/^rgba?\(\s*([\d.]+)[,\s]+([\d.]+)[,\s]+([\d.]+)(?:\s*[,/]\s*([\d.]+))?\s*\)$/i);
+  if (!m) return null;
+  return [Number(m[1]), Number(m[2]), Number(m[3]), m[4] === undefined ? 1 : Number(m[4])];
+}
+
+function compositeOver(fg: Rgba, bg: Rgb): Rgb {
+  const a = fg[3];
+  return [fg[0] * a + bg[0] * (1 - a), fg[1] * a + bg[1] * (1 - a), fg[2] * a + bg[2] * (1 - a)];
+}
+
+function relLuminance([r, g, b]: Rgb): number {
+  const lin = (c: number) => {
+    const s = c / 255;
+    return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+}
+
+function contrastRatio(c1: Rgb, c2: Rgb): number {
+  const l1 = relLuminance(c1);
+  const l2 = relLuminance(c2);
+  const [hi, lo] = l1 >= l2 ? [l1, l2] : [l2, l1];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+function isTransparent(color: string): boolean {
+  if (color.trim().toLowerCase() === "transparent") return true;
+  const parsed = parseColor(color);
+  return parsed !== null && parsed[3] === 0;
+}
+
 interface FrameStyle {
   outlineStyle: string;
   outlineWidth: number;
@@ -83,34 +128,27 @@ interface FrameStyle {
   borderBottomWidth: number;
   borderLeftWidth: number;
   backgroundColor: string;
+  backdropColor: string;
 }
 
-function isTransparent(color: string): boolean {
-  const c = color.trim().toLowerCase();
-  if (c === "transparent") return true;
-  const rgba = c.match(/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*([\d.]+)\s*\)$/);
-  if (rgba && Number(rgba[1]) === 0) return true;
-  return false;
+interface FocusCheckResult {
+  visible: boolean;
+  ratio: number;
+  sign: string;
 }
 
-function hasVisibleShadow(boxShadow: string): boolean {
-  if (!boxShadow || boxShadow === "none") return false;
-  // Reject shadows whose only color is fully transparent or whose widths are all 0.
-  const parts = boxShadow.split(/,(?![^(]*\))/);
-  for (const part of parts) {
-    const colorMatch = part.match(/rgba?\([^)]+\)|#[0-9a-f]{3,8}/i);
-    if (colorMatch && isTransparent(colorMatch[0])) continue;
-    const lengths = part.match(/-?[\d.]+px/g)?.map((l) => Math.abs(parseFloat(l))) ?? [];
-    if (lengths.some((n) => n > 0)) return true;
-  }
-  return false;
-}
-
-function hasVisibleFocusChange(before: FrameStyle[], after: FrameStyle[]): boolean {
+function evaluateFocusContrast(before: FrameStyle[], after: FrameStyle[]): FocusCheckResult {
   const len = Math.min(before.length, after.length);
+  let bestRatio = 0;
+  let bestSign = "none";
+
   for (let i = 0; i < len; i++) {
     const b = before[i]!;
     const a = after[i]!;
+    const backdropParsed = parseColor(b.backdropColor) ?? parseColor(a.backdropColor);
+    const backdropRgb: Rgb = backdropParsed
+      ? compositeOver(backdropParsed, [255, 255, 255])
+      : [255, 255, 255];
 
     const hasOutline =
       a.outlineStyle !== "none" &&
@@ -119,73 +157,194 @@ function hasVisibleFocusChange(before: FrameStyle[], after: FrameStyle[]): boole
       (a.outlineStyle !== b.outlineStyle ||
         a.outlineWidth !== b.outlineWidth ||
         a.outlineColor !== b.outlineColor);
-    if (hasOutline) return true;
+    if (hasOutline) {
+      const parsed = parseColor(a.outlineColor);
+      if (parsed) {
+        const ratio = contrastRatio(compositeOver(parsed, backdropRgb), backdropRgb);
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestSign = "outline";
+        }
+        if (ratio >= 3) return { visible: true, ratio, sign: "outline" };
+      }
+    }
 
-    if (hasVisibleShadow(a.boxShadow) && a.boxShadow !== b.boxShadow) return true;
+    if (a.boxShadow && a.boxShadow !== "none" && a.boxShadow !== b.boxShadow) {
+      const parts = a.boxShadow.split(/,(?![^(]*\))/);
+      for (const part of parts) {
+        const colorMatch = part.match(/rgba?\([^)]+\)/i);
+        const lengths = part.match(/-?[\d.]+px/g)?.map((l) => Math.abs(parseFloat(l))) ?? [];
+        if (!colorMatch || !lengths.some((n) => n > 0)) continue;
+        const parsed = parseColor(colorMatch[0]);
+        if (!parsed || parsed[3] === 0) continue;
+        const ratio = contrastRatio(compositeOver(parsed, backdropRgb), backdropRgb);
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestSign = "box-shadow";
+        }
+        if (ratio >= 3) return { visible: true, ratio, sign: "box-shadow" };
+      }
+    }
 
-    const borderChanged =
-      (a.borderTopWidth > 0 &&
-        !isTransparent(a.borderTopColor) &&
-        (a.borderTopColor !== b.borderTopColor || a.borderTopWidth !== b.borderTopWidth)) ||
-      (a.borderRightWidth > 0 &&
-        !isTransparent(a.borderRightColor) &&
-        (a.borderRightColor !== b.borderRightColor || a.borderRightWidth !== b.borderRightWidth)) ||
-      (a.borderBottomWidth > 0 &&
-        !isTransparent(a.borderBottomColor) &&
-        (a.borderBottomColor !== b.borderBottomColor ||
-          a.borderBottomWidth !== b.borderBottomWidth)) ||
-      (a.borderLeftWidth > 0 &&
-        !isTransparent(a.borderLeftColor) &&
-        (a.borderLeftColor !== b.borderLeftColor || a.borderLeftWidth !== b.borderLeftWidth));
-    if (borderChanged) return true;
+    const sides: Array<[string, number, string, number, string]> = [
+      ["border-top", a.borderTopWidth, a.borderTopColor, b.borderTopWidth, b.borderTopColor],
+      [
+        "border-right",
+        a.borderRightWidth,
+        a.borderRightColor,
+        b.borderRightWidth,
+        b.borderRightColor,
+      ],
+      [
+        "border-bottom",
+        a.borderBottomWidth,
+        a.borderBottomColor,
+        b.borderBottomWidth,
+        b.borderBottomColor,
+      ],
+      ["border-left", a.borderLeftWidth, a.borderLeftColor, b.borderLeftWidth, b.borderLeftColor],
+    ];
+    for (const [label, aw, ac, bw, bc] of sides) {
+      if (aw <= 0 || isTransparent(ac)) continue;
+      if (ac === bc && aw === bw) continue;
+      const aParsed = parseColor(ac);
+      const bParsed = parseColor(bc);
+      if (!aParsed) continue;
+      const aRgb = compositeOver(aParsed, backdropRgb);
+      const bRgb = bParsed ? compositeOver(bParsed, backdropRgb) : backdropRgb;
+      const ratio = contrastRatio(aRgb, bRgb);
+      if (ratio > bestRatio) {
+        bestRatio = ratio;
+        bestSign = label;
+      }
+      if (ratio >= 3) return { visible: true, ratio, sign: label };
+    }
 
     if (!isTransparent(a.backgroundColor) && a.backgroundColor !== b.backgroundColor) {
-      return true;
+      const aParsed = parseColor(a.backgroundColor);
+      const bParsed = parseColor(b.backgroundColor);
+      if (aParsed) {
+        const aRgb = compositeOver(aParsed, backdropRgb);
+        const bRgb = bParsed ? compositeOver(bParsed, backdropRgb) : backdropRgb;
+        const ratio = contrastRatio(aRgb, bRgb);
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          bestSign = "background";
+        }
+        if (ratio >= 3) return { visible: true, ratio, sign: "background" };
+      }
     }
   }
-  return false;
+
+  return { visible: false, ratio: Number(bestRatio.toFixed(2)), sign: bestSign };
 }
 
-async function readFrameStyles(
-  page: Page,
-  markerAttr: string,
-  markerValue: string,
-): Promise<FrameStyle[]> {
-  return page.evaluate(
-    ({ attr, val }) => {
-      const el = document.querySelector(`[${attr}="${val}"]`);
-      if (!el) return [];
-      const frames: Element[] = [el];
-      const parent = el.parentElement;
-      if (parent && parent !== document.body) {
-        frames.push(parent);
-        for (const child of Array.from(parent.children)) {
-          if (child.tagName === "FIELDSET") frames.push(child);
-        }
-        if (parent.parentElement && parent.parentElement !== document.body) {
-          frames.push(parent.parentElement);
-        }
+function readElementFrames(el: Element): FrameStyle[] {
+  const getBackdrop = (start: Element): string => {
+    let cur: Element | null = start.parentElement;
+    while (cur) {
+      const bg = window.getComputedStyle(cur).backgroundColor;
+      if (
+        bg &&
+        bg !== "transparent" &&
+        !/^rgba\(\s*\d+\s*,\s*\d+\s*,\s*\d+\s*,\s*0\s*\)$/i.test(bg)
+      ) {
+        return bg;
       }
-      return frames.map((node) => {
-        const s = window.getComputedStyle(node);
-        return {
-          outlineStyle: s.outlineStyle,
-          outlineWidth: parseFloat(s.outlineWidth) || 0,
-          outlineColor: s.outlineColor,
-          boxShadow: s.boxShadow,
-          borderTopColor: s.borderTopColor,
-          borderRightColor: s.borderRightColor,
-          borderBottomColor: s.borderBottomColor,
-          borderLeftColor: s.borderLeftColor,
-          borderTopWidth: parseFloat(s.borderTopWidth) || 0,
-          borderRightWidth: parseFloat(s.borderRightWidth) || 0,
-          borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
-          borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
-          backgroundColor: s.backgroundColor,
-        };
-      });
+      cur = cur.parentElement;
+    }
+    return "rgb(255, 255, 255)";
+  };
+
+  const frames: Element[] = [el];
+  const parent = el.parentElement;
+  if (parent && parent !== document.body) {
+    frames.push(parent);
+    // FieldShell paints its focus indicator on a sibling <fieldset> via :focus-within.
+    for (const child of Array.from(parent.children)) {
+      if (child.tagName === "FIELDSET") frames.push(child);
+    }
+    if (parent.parentElement && parent.parentElement !== document.body) {
+      frames.push(parent.parentElement);
+    }
+  }
+  return frames.map((node) => {
+    const s = window.getComputedStyle(node);
+    return {
+      outlineStyle: s.outlineStyle,
+      outlineWidth: parseFloat(s.outlineWidth) || 0,
+      outlineColor: s.outlineColor,
+      boxShadow: s.boxShadow,
+      borderTopColor: s.borderTopColor,
+      borderRightColor: s.borderRightColor,
+      borderBottomColor: s.borderBottomColor,
+      borderLeftColor: s.borderLeftColor,
+      borderTopWidth: parseFloat(s.borderTopWidth) || 0,
+      borderRightWidth: parseFloat(s.borderRightWidth) || 0,
+      borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
+      borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
+      backgroundColor: s.backgroundColor,
+      backdropColor: getBackdrop(node),
+    };
+  });
+}
+
+async function snapshotFramesByAttr(page: Page, attr: string, val: string): Promise<FrameStyle[]> {
+  return page.evaluate(
+    ({ attrName, attrVal, readerSrc }) => {
+      const el = document.querySelector(`[${attrName}="${attrVal}"]`);
+      if (!el) return [];
+      const reader = new Function("return " + readerSrc)() as (node: Element) => FrameStyle[];
+      return reader(el);
     },
-    { attr: markerAttr, val: markerValue },
+    { attrName: attr, attrVal: val, readerSrc: readElementFrames.toString() },
+  );
+}
+
+async function snapshotAllFramesInScope(
+  page: Page,
+  scopeSelector?: string,
+): Promise<{ styles: Record<number, FrameStyle[]>; initiallyFocusedIdx: number }> {
+  return page.evaluate(
+    ({ selector, readerSrc }) => {
+      const reader = new Function("return " + readerSrc)() as (node: Element) => FrameStyle[];
+      const scope =
+        (selector ? document.querySelector(selector) : document.getElementById("storybook-root")) ??
+        document.body;
+      const styles: Record<number, FrameStyle[]> = {};
+      let initiallyFocusedIdx = -1;
+      let idx = 0;
+
+      const prevActive = document.activeElement as HTMLElement | null;
+      if (
+        prevActive &&
+        prevActive !== document.body &&
+        prevActive !== document.documentElement &&
+        !selector
+      ) {
+        prevActive.blur();
+      }
+
+      for (const el of scope.querySelectorAll<HTMLElement>(
+        "a[href], button, input, select, textarea, [tabindex]",
+      )) {
+        if (
+          el.hasAttribute("data-radix-focus-guard") ||
+          el.hasAttribute("data-lcd-focus-sentinel")
+        ) {
+          continue;
+        }
+        const id = idx++;
+        el.setAttribute("data-focus-idx", String(id));
+        if (el === document.activeElement) {
+          initiallyFocusedIdx = id;
+          continue;
+        }
+        styles[id] = reader(el);
+      }
+      return { styles, initiallyFocusedIdx };
+    },
+    { selector: scopeSelector, readerSrc: readElementFrames.toString() },
   );
 }
 
@@ -254,67 +413,53 @@ async function verifyVisibleFocusStops(
   let hitLimit = true;
   const seenElements = new Set<number>();
 
-  // Assign stable ids and snapshot unfocused frame styles once, before tabbing.
-  // Avoiding blur() keeps Radix focus traps intact while moving through open layers.
-  const unfocusedByIdx = await page.evaluate((selector) => {
-    const scope =
-      (selector ? document.querySelector(selector) : document.getElementById("storybook-root")) ??
-      document.body;
-    const map: Record<number, FrameStyle[]> = {};
-    let idx = 0;
-    const prevActive = document.activeElement as HTMLElement | null;
-    if (
-      prevActive &&
-      prevActive !== document.body &&
-      prevActive !== document.documentElement &&
-      !selector
-    ) {
-      prevActive.blur();
-    }
-    for (const el of scope.querySelectorAll<HTMLElement>(
-      "a[href], button, input, select, textarea, [tabindex]",
-    )) {
-      if (el.hasAttribute("data-radix-focus-guard") || el.hasAttribute("data-lcd-focus-sentinel")) {
-        continue;
-      }
-      const id = idx++;
-      el.setAttribute("data-focus-idx", String(id));
-      if (el === document.activeElement) continue;
-      const frames: Element[] = [el];
-      const parent = el.parentElement;
-      if (parent && parent !== document.body) {
-        frames.push(parent);
-        for (const child of Array.from(parent.children)) {
-          if (child.tagName === "FIELDSET") frames.push(child);
-        }
-        if (parent.parentElement && parent.parentElement !== document.body) {
-          frames.push(parent.parentElement);
-        }
-      }
-      map[id] = frames.map((node) => {
-        const s = window.getComputedStyle(node);
-        return {
-          outlineStyle: s.outlineStyle,
-          outlineWidth: parseFloat(s.outlineWidth) || 0,
-          outlineColor: s.outlineColor,
-          boxShadow: s.boxShadow,
-          borderTopColor: s.borderTopColor,
-          borderRightColor: s.borderRightColor,
-          borderBottomColor: s.borderBottomColor,
-          borderLeftColor: s.borderLeftColor,
-          borderTopWidth: parseFloat(s.borderTopWidth) || 0,
-          borderRightWidth: parseFloat(s.borderRightWidth) || 0,
-          borderBottomWidth: parseFloat(s.borderBottomWidth) || 0,
-          borderLeftWidth: parseFloat(s.borderLeftWidth) || 0,
-          backgroundColor: s.backgroundColor,
-        };
-      });
-    }
-    return map;
-  }, scopeSelector);
+  const { styles: unfocusedByIdx, initiallyFocusedIdx } = await snapshotAllFramesInScope(
+    page,
+    scopeSelector,
+  );
+
+  // If an element already had focus when a layer opened, capture its focused style now
+  // and compare it against its unfocused style once Tab moves focus away.
+  let pendingInitial: { idx: number; label: string; focused: FrameStyle[] } | null = null;
+  if (initiallyFocusedIdx >= 0) {
+    const label = await page.evaluate((id) => {
+      const el = document.querySelector(`[data-focus-idx="${id}"]`);
+      return (
+        el?.getAttribute("aria-label") ||
+        el?.textContent?.trim().slice(0, 32) ||
+        `${el?.tagName.toLowerCase() ?? "el"}`
+      );
+    }, initiallyFocusedIdx);
+    const focused = await snapshotFramesByAttr(page, "data-focus-idx", String(initiallyFocusedIdx));
+    pendingInitial = { idx: initiallyFocusedIdx, label, focused };
+  }
 
   for (let step = 0; step < MAX_TAB_STOPS; step++) {
     await page.keyboard.press("Tab");
+
+    if (pendingInitial && !unfocusedByIdx[pendingInitial.idx]) {
+      const stillFocused = await page.evaluate(
+        (id) => document.activeElement?.getAttribute("data-focus-idx") === String(id),
+        pendingInitial.idx,
+      );
+      if (!stillFocused) {
+        unfocusedByIdx[pendingInitial.idx] = await snapshotFramesByAttr(
+          page,
+          "data-focus-idx",
+          String(pendingInitial.idx),
+        );
+        const res = evaluateFocusContrast(
+          unfocusedByIdx[pendingInitial.idx]!,
+          pendingInitial.focused,
+        );
+        reached += 1;
+        seenElements.add(pendingInitial.idx);
+        if (!res.visible) {
+          failures.push(`${pendingInitial.label} (best ${res.sign}: ${res.ratio}:1)`);
+        }
+        pendingInitial = null;
+      }
+    }
 
     const activeMeta = await page.evaluate((selector) => {
       const el = document.activeElement as HTMLElement | null;
@@ -341,15 +486,20 @@ async function verifyVisibleFocusStops(
     if (activeMeta.idx >= 0) seenElements.add(activeMeta.idx);
 
     const unfocusedStyles = activeMeta.idx >= 0 ? unfocusedByIdx[activeMeta.idx] : undefined;
-    if (!unfocusedStyles) {
-      reached += 1;
-      continue;
-    }
+    expect(
+      unfocusedStyles,
+      `Missing unfocused snapshot for "${activeMeta.label}" in ${contextLabel}`,
+    ).toBeDefined();
 
-    const focusedStyles = await readFrameStyles(page, "data-focus-idx", String(activeMeta.idx));
+    const focusedStyles = await snapshotFramesByAttr(
+      page,
+      "data-focus-idx",
+      String(activeMeta.idx),
+    );
+    const res = evaluateFocusContrast(unfocusedStyles!, focusedStyles);
     reached += 1;
-    if (!hasVisibleFocusChange(unfocusedStyles, focusedStyles)) {
-      failures.push(activeMeta.label);
+    if (!res.visible) {
+      failures.push(`${activeMeta.label} (best ${res.sign}: ${res.ratio}:1)`);
     }
   }
 
@@ -358,7 +508,41 @@ async function verifyVisibleFocusStops(
     reached,
     `Reached fewer Tab stops (${reached}) than expected (${expectedStops}) in ${contextLabel}`,
   ).toBeGreaterThanOrEqual(expectedStops);
-  expect(failures, `Tab stops with no visible focus indicator in ${contextLabel}`).toEqual([]);
+  expect(failures, `Tab stops with insufficient focus contrast (<3:1) in ${contextLabel}`).toEqual(
+    [],
+  );
+}
+
+async function verifyHighlightDiffers(
+  page: Page,
+  item: Locator,
+  contextLabel: string,
+): Promise<void> {
+  const readStyle = async () =>
+    item.evaluate((el) => {
+      const s = window.getComputedStyle(el);
+      return {
+        backgroundColor: s.backgroundColor,
+        color: s.color,
+        outline: s.outline,
+        boxShadow: s.boxShadow,
+      };
+    });
+
+  const before = await readStyle();
+  await page.keyboard.press("ArrowDown");
+  await waitForFocusMove(page);
+  const after = await readStyle();
+
+  const changed =
+    before.backgroundColor !== after.backgroundColor ||
+    before.color !== after.color ||
+    before.outline !== after.outline ||
+    before.boxShadow !== after.boxShadow;
+  expect(
+    changed,
+    `Highlighted item in ${contextLabel} looks identical before and after ArrowDown`,
+  ).toBe(true);
 }
 
 test.describe("Keyboard: action controls", () => {
@@ -376,7 +560,6 @@ test.describe("Keyboard: action controls", () => {
     await page.keyboard.press("Space");
     await expect(output).toHaveText("Số lần bấm: 2");
 
-    await page.goto(page.url());
     await openStory(page, "actions-modernbutton--interactive-count");
     const stops = await collectTabStops(page);
     expect(stops).toContain("Kích hoạt");
@@ -384,12 +567,15 @@ test.describe("Keyboard: action controls", () => {
     checkErrors();
   });
 
-  test("ModernButton loading keeps focusable button inert on Enter and Space", async ({ page }) => {
-    const checkErrors = await openStory(page, "actions-modernbutton--loading");
+  test("ModernButton loading is inert and never a Tab stop", async ({ page }) => {
+    const checkErrors = await openStory(page, "actions-modernbutton--interactive-count");
+    const loadingBtn = page.getByRole("button", { name: /Đang tải/ });
+    await expect(loadingBtn).toHaveAttribute("aria-busy", "true");
+    await expect(loadingBtn).toHaveAttribute("aria-disabled", "true");
+    await expect(loadingBtn).toBeDisabled();
     const stops = await collectTabStops(page);
-    for (const stop of stops) {
-      expect(stop.length).toBeGreaterThan(0);
-    }
+    expect(stops).not.toContain("Đang tải");
+    await expect(page.locator("output")).toHaveText("Số lần bấm: 0");
     checkErrors();
   });
 
@@ -487,31 +673,34 @@ test.describe("Keyboard: action controls", () => {
     checkErrors();
   });
 
-  test("ModernImportButton opens with Enter and Space, skips disabled option", async ({ page }) => {
-    const checkErrors = await openStory(
-      page,
-      "ui-modernimportbutton--custom-trigger-and-disabled-option",
-    );
-    const trigger = page.getByRole("button", { name: /Tải tệp/ });
+  test("ModernImportButton opens with Space, highlights on ArrowDown, skips disabled option", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-modernimportbutton--default");
+    const trigger = page.getByRole("button", { name: "Nhập câu hỏi" });
     const output = page.locator("output");
 
     await tabTo(page, trigger);
     await page.keyboard.press("Space");
     await waitForFocusMove(page);
 
-    const disabledItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
-    await expect(disabledItem).toHaveAttribute("aria-disabled", "true");
-
-    await page.keyboard.press("ArrowDown");
-    await waitForFocusMove(page);
+    const secondItem = page.getByRole("menuitem", { name: "Nhập từ bảng tính" });
+    await verifyHighlightDiffers(page, secondItem, "ModernImportButton menu");
     await page.keyboard.press("Enter");
-    await expect(output).toHaveText("Đã chọn: Word (1)");
+    await expect(output).toHaveText("Đã chọn: Excel (1)");
     await expect(trigger).toBeFocused();
 
+    await openStory(page, "ui-modernimportbutton--custom-trigger-and-disabled-option");
+    const customTrigger = page.getByRole("button", { name: /Tải tệp/ });
+    await tabTo(page, customTrigger);
     await page.keyboard.press("Enter");
     await waitForFocusMove(page);
+    await expect(page.getByRole("menuitem", { name: "Nhập từ bảng tính" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
     await page.keyboard.press("Escape");
-    await expect(trigger).toBeFocused();
+    await expect(customTrigger).toBeFocused();
     checkErrors();
   });
 
@@ -675,7 +864,7 @@ test.describe("Keyboard: dropzone", () => {
 });
 
 test.describe("Keyboard: select & date picker", () => {
-  test("ModernSelect opens with Enter/Space/Arrow, navigates, type-aheads, selects, closes", async ({
+  test("ModernSelect opens with Enter/Space/Arrow, highlights, type-aheads, selects, closes", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-modernselect--default");
@@ -698,12 +887,12 @@ test.describe("Keyboard: select & date picker", () => {
     await page.keyboard.press("ArrowDown");
     await expect(listbox).toBeVisible();
     await waitForFocusMove(page);
-    await page.keyboard.press("ArrowDown");
-    await waitForFocusMove(page);
+    const secondOption = page.getByRole("option", { name: "Toán học" });
+    await verifyHighlightDiffers(page, secondOption, "ModernSelect listbox");
     await page.keyboard.press("Enter");
     await expect(listbox).toBeHidden();
     await expect(trigger).toBeFocused();
-    await expect(trigger).not.toHaveText("Chọn môn học");
+    await expect(trigger).toContainText("Toán học");
 
     await page.keyboard.press("ArrowDown");
     await expect(listbox).toBeVisible();
@@ -728,9 +917,7 @@ test.describe("Keyboard: select & date picker", () => {
     await expect(dialog).toBeVisible();
     await waitForFocusMove(page);
 
-    await expect(
-      page.getByRole("button", { name: /09\/12\/2026|9 tháng 12/i }).or(dialog.locator(":focus")),
-    ).toBeFocused();
+    await expect(dialog.locator(":focus")).toHaveText("9");
 
     await page.keyboard.press("ArrowRight");
     await waitForFocusMove(page);
@@ -771,7 +958,7 @@ test.describe("Keyboard: select & date picker", () => {
 });
 
 test.describe("Keyboard: overlays", () => {
-  test("ModernMenu supports Arrow, Home, End, Enter selects focused item, Escape returns focus", async ({
+  test("ModernMenu highlights on ArrowDown, supports Home/End, Enter selects focused item, Escape returns focus", async ({
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-modernmenu--selected");
@@ -783,16 +970,17 @@ test.describe("Keyboard: overlays", () => {
     const menu = page.getByRole("menu");
     await expect(menu).toBeVisible();
 
+    const firstItem = page.locator('[role^="menuitem"]').filter({ hasText: "Mới nhất trước" });
+    const lastItem = page.locator('[role^="menuitem"]').filter({ hasText: "Theo tên từ A đến Z" });
+    await verifyHighlightDiffers(page, firstItem, "ModernMenu");
+
     await page.keyboard.press("End");
     await waitForFocusMove(page);
-    const lastItem = page.locator('[role^="menuitem"]').filter({ hasText: "Theo tên từ A đến Z" });
     await expect(lastItem).toBeFocused();
 
     await page.keyboard.press("Home");
     await waitForFocusMove(page);
-    await expect(
-      page.locator('[role^="menuitem"]').filter({ hasText: "Mới nhất trước" }),
-    ).toBeFocused();
+    await expect(firstItem).toBeFocused();
 
     await page.keyboard.press("Escape");
     await expect(menu).toBeHidden();
@@ -806,7 +994,6 @@ test.describe("Keyboard: overlays", () => {
     await expect(menu).toBeHidden();
     await expect(trigger).toBeFocused();
 
-    // Reopen and confirm the item selected by Enter is now checked.
     await page.keyboard.press("Enter");
     await waitForFocusMove(page);
     await expect(lastItem).toHaveAttribute("aria-checked", "true");
@@ -873,12 +1060,10 @@ test.describe("Keyboard: overlays", () => {
     const first = focusableNames[0]!;
     const last = focusableNames[focusableNames.length - 1]!;
 
-    // Move to the last control and verify Tab wraps to the first.
     await tabTo(page, dialog.getByRole("button", { name: last }));
     await page.keyboard.press("Tab");
     await expect(dialog.getByRole("button", { name: first })).toBeFocused();
 
-    // Verify Shift+Tab on the first wraps back to the last.
     await page.keyboard.press("Shift+Tab");
     await expect(dialog.getByRole("button", { name: last })).toBeFocused();
 
@@ -961,7 +1146,6 @@ test.describe("Keyboard: data components", () => {
     await expect(tab3).toHaveAttribute("aria-selected", "true");
     await expect(page.getByText("Cấu hình hiển thị và quyền truy cập.")).toBeVisible();
 
-    // Verify next Tab leaves the tablist and Shift+Tab returns to the selected tab.
     await page.keyboard.press("Tab");
     const leftTablist = await page.evaluate(
       () => !document.activeElement || document.activeElement.getAttribute("role") !== "tab",
@@ -988,11 +1172,9 @@ test.describe("Keyboard: data components", () => {
     expect(insideAfterNext, "Focus must stay inside pagination on last page").toBe(true);
     await expect(nav).toContainText(/13 \/ 13|121–125/);
 
-    // Extra press on disabled/final state does nothing.
     await page.keyboard.press("Enter");
     await expect(nav).toContainText(/13 \/ 13|121–125/);
 
-    // Also verify page number button path.
     await openStory(page, "components-modernpagination--client-mode");
     const lastPageBtn = nav.getByRole("button", { name: /Tới trang 13/ });
     await tabTo(page, lastPageBtn);
@@ -1064,7 +1246,7 @@ test.describe("Keyboard: data components", () => {
   });
 });
 
-// Visible focus check on each component's representative `visual` story.
+// Visible focus check on each component's representative `visual` story across all three themes.
 const stories = listStories();
 const visualStoryByComponent = new Map<string, string>();
 for (const story of stories) {
@@ -1073,47 +1255,63 @@ for (const story of stories) {
   visualStoryByComponent.set(story.title, story.id);
 }
 
-test.describe("Keyboard: visible focus on every tab stop", () => {
-  for (const [title, storyId] of visualStoryByComponent.entries()) {
-    test(`visible focus on ${title} (${storyId})`, async ({ page }) => {
-      const checkErrors = await openStory(page, storyId);
-      const expected = await countExpectedTabStops(page);
+const focusTargets: Array<{ title: string; storyId: string }> = [
+  ...Array.from(visualStoryByComponent.entries()).map(([title, storyId]) => ({ title, storyId })),
+  ...EXTRA_FOCUS_STORIES,
+];
 
-      if (STORIES_WITHOUT_CONTROLS.has(title)) {
-        expect(expected, `${title} is listed in STORIES_WITHOUT_CONTROLS but has controls`).toBe(0);
-        checkErrors();
-        return;
-      }
+test.describe("Keyboard: visible focus on every tab stop (3 themes)", () => {
+  for (const theme of THEMES) {
+    for (const { title, storyId } of focusTargets) {
+      test(`visible focus on ${title} (${storyId}) [${theme.skin}/${theme.scheme}]`, async ({
+        page,
+      }) => {
+        const themeOpts: { theme: Theme } = { theme };
+        const checkErrors = await openStory(page, storyId, themeOpts);
+        const expected = await countExpectedTabStops(page);
 
-      expect(
-        expected,
-        `${title} has no controls and is not in STORIES_WITHOUT_CONTROLS`,
-      ).toBeGreaterThan(0);
-      await verifyVisibleFocusStops(page, `${title} (${storyId})`, expected);
-
-      const layer = LAYER_OPENERS[title];
-      if (layer) {
-        await openStory(page, storyId);
-        const opener = page
-          .getByRole(layer.triggerRole ?? "button", { name: layer.triggerName })
-          .first();
-        await tabTo(page, opener);
-        await page.keyboard.press("Enter");
-        await waitForFocusMove(page);
-        const layerLocator = page.getByRole(layer.layerRole);
-        await expect(layerLocator).toBeVisible();
-        const layerExpected = await countExpectedTabStops(page, `[role="${layer.layerRole}"]`);
-        if (layerExpected > 0) {
-          await verifyVisibleFocusStops(
-            page,
-            `${title} (${storyId}) [open ${layer.layerRole}]`,
-            layerExpected,
-            `[role="${layer.layerRole}"]`,
+        if (STORIES_WITHOUT_CONTROLS.has(title)) {
+          expect(expected, `${title} is listed in STORIES_WITHOUT_CONTROLS but has controls`).toBe(
+            0,
           );
+          checkErrors();
+          return;
         }
-      }
 
-      checkErrors();
-    });
+        expect(
+          expected,
+          `${title} has no controls and is not in STORIES_WITHOUT_CONTROLS`,
+        ).toBeGreaterThan(0);
+        await verifyVisibleFocusStops(
+          page,
+          `${title} (${storyId}) [${theme.skin}/${theme.scheme}]`,
+          expected,
+        );
+
+        const layer = LAYER_OPENERS[title];
+        if (layer && layer.layerRole === "dialog") {
+          await openStory(page, storyId, themeOpts);
+          const opener = page
+            .getByRole(layer.triggerRole ?? "button", { name: layer.triggerName })
+            .first();
+          await tabTo(page, opener);
+          await page.keyboard.press("Enter");
+          await waitForFocusMove(page);
+          const layerLocator = page.getByRole(layer.layerRole);
+          await expect(layerLocator).toBeVisible();
+          const layerExpected = await countExpectedTabStops(page, `[role="${layer.layerRole}"]`);
+          if (layerExpected > 0) {
+            await verifyVisibleFocusStops(
+              page,
+              `${title} (${storyId}) [${theme.skin}/${theme.scheme}] [open ${layer.layerRole}]`,
+              layerExpected,
+              `[role="${layer.layerRole}"]`,
+            );
+          }
+        }
+
+        checkErrors();
+      });
+    }
   }
 });

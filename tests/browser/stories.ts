@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type ConsoleMessage, type Page } from "@playwright/test";
+import { expect, type ConsoleMessage, type Locator, type Page } from "@playwright/test";
 
 export type Theme = {
   skin: string;
@@ -229,4 +229,55 @@ export async function readStoryA11yParameter(page: Page): Promise<StoryA11yParam
     }
     return undefined;
   });
+}
+
+export interface OpenLayerSpec {
+  triggerRole?: "button" | "combobox";
+  triggerName: RegExp;
+  waitRole: "dialog" | "menu" | "listbox" | "tooltip" | "status";
+  visibleText?: RegExp;
+}
+
+export const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
+  "ui-moderndatetimepicker--default": { triggerName: /Hạn nộp bài/, waitRole: "dialog" },
+  "ui-moderndialog--confirm": { triggerName: /Mở hộp thoại xác nhận/, waitRole: "dialog" },
+  "ui-modernformdrawer--default": { triggerName: /Mở ngăn biểu mẫu/, waitRole: "dialog" },
+  "ui-modernhelptooltip--default": { triggerName: /./, waitRole: "tooltip" },
+  "ui-modernimportbutton--default": { triggerName: /Nhập câu hỏi/, waitRole: "menu" },
+  "ui-modernloadingoverlay--default": { triggerName: /^Lưu$/, waitRole: "dialog" },
+  "ui-modernmenu--with-header": { triggerName: /Tài khoản/, waitRole: "menu" },
+  "ui-modernpopover--filters": { triggerName: /Bộ lọc/, waitRole: "dialog" },
+  "ui-modernselect--default": {
+    triggerRole: "combobox",
+    triggerName: /Môn học/,
+    waitRole: "listbox",
+  },
+  "ui-modernsnackbar--with-close": {
+    triggerName: /Mở thông báo giữ nguyên/,
+    waitRole: "status",
+    visibleText: /Thông báo này không tự đóng/,
+  },
+  "components-modernfilter--with-active-filters": {
+    triggerName: /lọc|filter/i,
+    waitRole: "dialog",
+  },
+};
+
+export async function openLayer(page: Page, storyId: string): Promise<Locator | null> {
+  const spec = OPEN_LAYERS[storyId];
+  if (!spec) return null;
+
+  const trigger = page.getByRole(spec.triggerRole ?? "button", { name: spec.triggerName }).first();
+  if (spec.waitRole === "tooltip") {
+    await trigger.focus();
+  } else {
+    await trigger.click();
+  }
+
+  const target = spec.visibleText
+    ? page.getByText(spec.visibleText).first()
+    : page.getByRole(spec.waitRole).first();
+  await expect(target).toBeVisible();
+  await page.waitForTimeout(100);
+  return target;
 }

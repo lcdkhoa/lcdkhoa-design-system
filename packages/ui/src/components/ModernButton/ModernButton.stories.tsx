@@ -193,6 +193,9 @@ function InteractiveCountDemo() {
   return (
     <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
       <ModernButton onClick={() => setCount((c) => c + 1)}>Kích hoạt</ModernButton>
+      <ModernButton loading onClick={() => setCount((c) => c + 1)}>
+        Đang tải
+      </ModernButton>
       <ModernButton disabled onClick={() => setCount((c) => c + 1)}>
         Đã khoá
       </ModernButton>
