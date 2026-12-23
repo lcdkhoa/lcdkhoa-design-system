@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
@@ -131,5 +131,36 @@ describe("ModernPopover", () => {
 
     const stillOpenInput = screen.getByLabelText("Nội dung") as HTMLInputElement;
     expect(stillOpenInput.value).toBe("Xin chào");
+  });
+
+  it("closes the inner popover when clicking the outer panel", async () => {
+    const user = userEvent.setup();
+    const onWrapperClick = vi.fn();
+
+    render(
+      <div onClick={onWrapperClick}>
+        <ModernPopover trigger={<button type="button">Khung ngoài</button>}>
+          <p>Nội dung ngoài</p>
+          <ModernPopover trigger={<button type="button">Khung trong</button>}>
+            <p>Nội dung trong</p>
+          </ModernPopover>
+        </ModernPopover>
+      </div>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Khung ngoài" }));
+    await user.click(screen.getByRole("button", { name: "Khung trong" }));
+
+    expect(screen.getByText("Nội dung ngoài")).toBeTruthy();
+    expect(screen.getByText("Nội dung trong")).toBeTruthy();
+
+    onWrapperClick.mockClear();
+    await user.click(screen.getByText("Nội dung ngoài"));
+
+    await waitFor(() => {
+      expect(screen.queryByText("Nội dung trong")).toBeNull();
+    });
+    expect(screen.getByText("Nội dung ngoài")).toBeTruthy();
+    expect(onWrapperClick).not.toHaveBeenCalled();
   });
 });
