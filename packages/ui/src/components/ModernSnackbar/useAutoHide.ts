@@ -52,9 +52,13 @@ export function useAutoHide(
   }, [duration, pausedRef]);
 
   useEffect(() => {
-    // When a new toast mounts after a key change, keep paused only while the
-    // viewport is still hovered; focus on the old toast is gone and won't resume.
-    if (pausedRef.current && !viewportRef.current?.matches(":hover")) {
+    // Keep paused while the viewport is hovered or holds keyboard focus (e.g.
+    // when only `duration` changes); after a message-key remount focus on the
+    // old toast is gone so it resets.
+    const viewport = viewportRef.current;
+    const isHovered = viewport?.matches(":hover") ?? false;
+    const hasFocus = viewport?.contains(document.activeElement) ?? false;
+    if (pausedRef.current && !isHovered && !hasFocus) {
       pausedRef.current = false;
     }
 

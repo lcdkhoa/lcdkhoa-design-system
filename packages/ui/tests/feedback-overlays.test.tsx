@@ -131,6 +131,35 @@ describe("ModernSnackbar", () => {
     });
     expect(onClose).not.toHaveBeenCalled();
   });
+
+  it("stays paused when autoHideDuration changes while the toast has focus", () => {
+    vi.useFakeTimers();
+    const onClose = vi.fn();
+
+    const { rerender } = render(
+      <ModernSnackbar open message="Đang xem" autoHideDuration={3000} onClose={onClose} />,
+    );
+
+    const toast = screen.getByText("Đang xem").closest("li")!;
+    act(() => {
+      fireEvent.focus(toast);
+      toast.focus();
+    });
+
+    rerender(<ModernSnackbar open message="Đang xem" autoHideDuration={1000} onClose={onClose} />);
+
+    act(() => {
+      vi.advanceTimersByTime(5000);
+    });
+    expect(onClose).not.toHaveBeenCalled();
+
+    act(() => {
+      fireEvent.blur(toast);
+      toast.blur();
+      vi.advanceTimersByTime(1000);
+    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("ModernLoadingOverlay", () => {
