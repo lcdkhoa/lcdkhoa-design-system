@@ -73,6 +73,11 @@
   color: var(--lh-text-primary);
 }
 
+.wheelArrow:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
+}
+
 .wheelScroller {
   overflow-y: scroll;
   scroll-snap-type: y mandatory;

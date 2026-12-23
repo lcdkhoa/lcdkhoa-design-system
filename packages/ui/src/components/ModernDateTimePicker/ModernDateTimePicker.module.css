@@ -67,6 +67,11 @@
   box-shadow: 0 0 0 3px color-mix(in srgb, var(--lh-tone-primary-fill) 12%, transparent);
 }
 
+.rangeEndpoint:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
+}
+
 .presetsRail {
   display: flex;
   flex-direction: column;
@@ -119,6 +124,11 @@
   background-color: var(--lh-state-hover);
 }
 
+.presetButton:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
+}
+
 .presetButton:disabled {
   color: var(--lh-text-disabled);
   cursor: not-allowed;
@@ -167,6 +177,11 @@
 
 .headerButton:hover {
   background-color: var(--lh-state-hover);
+}
+
+.headerButton:focus-visible {
+  outline: 2px solid var(--lh-tone-primary-fill);
+  outline-offset: 1px;
 }
 
 .headerButtonActive {
@@ -281,5 +296,12 @@
   .rangeEndpointActive {
     outline: 2px solid Highlight;
     outline-offset: -2px;
+  }
+
+  .rangeEndpoint:focus-visible,
+  .presetButton:focus-visible,
+  .headerButton:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
   }
 }

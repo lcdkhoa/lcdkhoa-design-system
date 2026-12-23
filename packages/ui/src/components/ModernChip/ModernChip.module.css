@@ -29,10 +29,18 @@
   cursor: pointer;
 }
 
-.interactive:focus-visible,
-.mainButton:focus-visible,
-.deleteButton:focus-visible {
+.interactive:focus-visible {
   outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.mainButton:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.deleteButton:focus-visible {
+  outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 

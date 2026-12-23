@@ -84,6 +84,18 @@ function InteractiveChipDemo() {
         onDelete={() => undefined}
       />
       <ModernChip
+        tone="brand"
+        label="Brand chip"
+        onClick={() => undefined}
+        onDelete={() => undefined}
+      />
+      <ModernChip
+        tone="ultra"
+        label="Ultra chip"
+        onClick={() => undefined}
+        onDelete={() => undefined}
+      />
+      <ModernChip
         tone="warning"
         label="Disabled"
         disabled
