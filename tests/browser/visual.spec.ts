@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
-import { listStories, openStory, THEMES } from "./stories";
+import { listStories, openLayer, openStory, THEMES } from "./stories";
 
 const IS_LINUX = process.platform === "linux";
 const SKIP_REASON =
@@ -21,39 +21,6 @@ const PATTERN_STORY_IDS = new Set([
   "patterns-list-page--default",
   "patterns-page-layout--overview",
 ]);
-
-const DATE_DEPENDENT_STORIES = new Set([
-  "ui-moderndatetimepicker--default",
-  "components-modernfilter--with-active-filters",
-  "patterns-list-page--default",
-]);
-
-interface OpenLayerSpec {
-  triggerRole?: "button" | "combobox";
-  triggerName: RegExp;
-  waitRole: "dialog" | "menu" | "listbox" | "tooltip" | "status";
-}
-
-const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
-  "ui-moderndatetimepicker--default": { triggerName: /Hạn nộp bài/, waitRole: "dialog" },
-  "ui-moderndialog--confirm": { triggerName: /Mở hộp thoại xác nhận/, waitRole: "dialog" },
-  "ui-modernformdrawer--default": { triggerName: /Mở ngăn biểu mẫu/, waitRole: "dialog" },
-  "ui-modernhelptooltip--default": { triggerName: /./, waitRole: "tooltip" },
-  "ui-modernimportbutton--default": { triggerName: /Nhập câu hỏi/, waitRole: "menu" },
-  "ui-modernloadingoverlay--default": { triggerName: /^Lưu$/, waitRole: "dialog" },
-  "ui-modernmenu--with-header": { triggerName: /Tài khoản/, waitRole: "menu" },
-  "ui-modernpopover--filters": { triggerName: /Bộ lọc/, waitRole: "dialog" },
-  "ui-modernselect--default": {
-    triggerRole: "combobox",
-    triggerName: /Môn học/,
-    waitRole: "listbox",
-  },
-  "ui-modernsnackbar--with-close": { triggerName: /Mở thông báo giữ nguyên/, waitRole: "status" },
-  "components-modernfilter--with-active-filters": {
-    triggerName: /lọc|filter/i,
-    waitRole: "dialog",
-  },
-};
 
 async function verifyFontsLoaded(page: Page, storyId: string): Promise<void> {
   const result = await page.evaluate(async () => {
@@ -115,43 +82,34 @@ async function captureStory(
   suffix = "",
 ): Promise<void> {
   await page.setViewportSize({ width, height: 720 });
-
-  if (DATE_DEPENDENT_STORIES.has(storyId)) {
-    await page.clock.setFixedTime(FIXED_TIME);
-  }
+  await page.clock.setFixedTime(FIXED_TIME);
 
   const checkErrors = await openStory(page, storyId, { theme });
   await verifyFontsLoaded(page, storyId);
 
-  const layer = OPEN_LAYERS[storyId];
-  if (layer) {
-    const trigger = page
-      .getByRole(layer.triggerRole ?? "button", { name: layer.triggerName })
-      .first();
-    if (storyId === "ui-modernhelptooltip--default") {
-      await trigger.focus();
-    } else {
-      await trigger.click();
-    }
-    if (storyId === "ui-modernsnackbar--with-close") {
-      await expect(page.getByText("Thông báo này không tự đóng").first()).toBeVisible();
-    } else {
-      await expect(page.getByRole(layer.waitRole).first()).toBeVisible();
-    }
-    await page.waitForTimeout(100);
+  // Give the viewport its final height BEFORE opening any layer so Radix poppers
+  // are never dismissed by a post-open resize and fixed overlays fill the viewport.
+  const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
+  const finalHeight = Math.min(Math.max(scrollHeight, 720), MAX_HEIGHT);
+  if (finalHeight !== 720) {
+    await page.setViewportSize({ width, height: finalHeight });
+    await page.waitForTimeout(50);
   }
 
-  const scrollHeight = await page.evaluate(() => document.documentElement.scrollHeight);
-  const clipHeight = Math.min(Math.max(scrollHeight, 720), MAX_HEIGHT);
+  const layer = await openLayer(page, storyId);
   const name = `${storyId}--${theme.skin}-${theme.scheme}${suffix}.png`;
 
   await expect(page).toHaveScreenshot(name, {
-    fullPage: true,
-    clip: { x: 0, y: 0, width, height: clipHeight },
-    maxDiffPixelRatio: 0.001,
+    fullPage: false,
+    maxDiffPixels: 0,
+    threshold: 0.02,
     animations: "disabled",
     caret: "hide",
   });
+
+  if (layer) {
+    await expect(layer, `Layer closed during screenshot of ${storyId}`).toBeVisible();
+  }
 
   checkErrors();
 }
