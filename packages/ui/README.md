@@ -175,6 +175,7 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernSpinner` — `@lcdkhoa/ui/ModernSpinner`
 - `ModernProgressBar` — `@lcdkhoa/ui/ModernProgressBar`
 - `ModernAvatar` — `@lcdkhoa/ui/ModernAvatar`
+- `ModernAccordion` — `@lcdkhoa/ui/ModernAccordion`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 

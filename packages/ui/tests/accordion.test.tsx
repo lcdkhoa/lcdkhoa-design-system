@@ -1,0 +1,140 @@
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernAccordion } from "../src";
+
+afterEach(cleanup);
+
+describe("ModernAccordion", () => {
+  it("wires aria-expanded, aria-controls to an existing element, and headingLevel", () => {
+    render(
+      <ModernAccordion title="Câu hỏi 1" headingLevel={4}>
+        <p>Nội dung 1</p>
+      </ModernAccordion>,
+    );
+    const heading = screen.getByRole("heading", { level: 4 });
+    const button = screen.getByRole("button", { name: "Câu hỏi 1" });
+    expect(heading.contains(button)).toBe(true);
+    expect(button.getAttribute("aria-expanded")).toBe("false");
+    const controlsId = button.getAttribute("aria-controls");
+    expect(controlsId).toBeTruthy();
+    expect(document.getElementById(controlsId!)).not.toBeNull();
+  });
+
+  it("places actions outside trigger button and clicking actions does not toggle", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <ModernAccordion
+        title="Mục"
+        onOpenChange={onOpenChange}
+        actions={<button type="button">Sửa</button>}
+      >
+        <p>Chi tiết</p>
+      </ModernAccordion>,
+    );
+    const trigger = screen.getByRole("button", { name: "Mục" });
+    const editBtn = screen.getByRole("button", { name: "Sửa" });
+    expect(trigger.contains(editBtn)).toBe(false);
+    fireEvent.click(editBtn);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("respects controlled open prop when parent does not update it", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <ModernAccordion title="Kiểm soát" open={false} onOpenChange={onOpenChange}>
+        <p>Nội dung</p>
+      </ModernAccordion>,
+    );
+    const trigger = screen.getByRole("button", { name: "Kiểm soát" });
+    fireEvent.click(trigger);
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    expect(onOpenChange).toHaveBeenNthCalledWith(1, true);
+    expect(onOpenChange).toHaveBeenNthCalledWith(2, true);
+  });
+
+  it("keeps state when keepMounted is true", () => {
+    render(
+      <ModernAccordion title="Giữ DOM" keepMounted defaultOpen>
+        <input aria-label="Ghi chú" />
+      </ModernAccordion>,
+    );
+    const input = screen.getByLabelText("Ghi chú") as HTMLInputElement;
+    fireEvent.change(input, { target: { value: "Đã gõ" } });
+    const trigger = screen.getByRole("button", { name: "Giữ DOM" });
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("false");
+    fireEvent.click(trigger);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect((screen.getByLabelText("Ghi chú") as HTMLInputElement).value).toBe("Đã gõ");
+  });
+
+  it("mounts lazily and unmounts on close when keepMounted is false", () => {
+    vi.useFakeTimers();
+    try {
+      let mountCount = 0;
+      function HeavyChild() {
+        mountCount += 1;
+        return <input aria-label="Ô nặng" />;
+      }
+
+      render(
+        <ModernAccordion title="Lười dựng" keepMounted={false}>
+          <HeavyChild />
+        </ModernAccordion>,
+      );
+      expect(mountCount).toBe(0);
+      expect(screen.queryByLabelText("Ô nặng")).toBeNull();
+
+      const trigger = screen.getByRole("button", { name: "Lười dựng" });
+      fireEvent.click(trigger);
+      expect(mountCount).toBeGreaterThan(0);
+      expect(screen.getByLabelText("Ô nặng")).toBeTruthy();
+
+      fireEvent.click(trigger);
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(screen.queryByLabelText("Ô nặng")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps content visible and ignores clicks when disabled with defaultOpen", () => {
+    const onOpenChange = vi.fn();
+    render(
+      <ModernAccordion title="Bị khoá" disabled defaultOpen onOpenChange={onOpenChange}>
+        <p>Vẫn hiện</p>
+      </ModernAccordion>,
+    );
+    const trigger = screen.getByRole("button", { name: "Bị khoá" }) as HTMLButtonElement;
+    expect(trigger.disabled).toBe(true);
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    fireEvent.click(trigger);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("keeps outer accordion open when nested accordion closes", () => {
+    function Nested() {
+      const [outerOpen, setOuterOpen] = useState(true);
+      const [innerOpen, setInnerOpen] = useState(true);
+      return (
+        <ModernAccordion title="Ngoài" open={outerOpen} onOpenChange={setOuterOpen}>
+          <ModernAccordion title="Trong" open={innerOpen} onOpenChange={setInnerOpen}>
+            <p>Bên trong</p>
+          </ModernAccordion>
+        </ModernAccordion>
+      );
+    }
+    render(<Nested />);
+    const outerTrigger = screen.getByRole("button", { name: "Ngoài" });
+    const innerTrigger = screen.getByRole("button", { name: "Trong" });
+    fireEvent.click(innerTrigger);
+    expect(innerTrigger.getAttribute("aria-expanded")).toBe("false");
+    expect(outerTrigger.getAttribute("aria-expanded")).toBe("true");
+  });
+});

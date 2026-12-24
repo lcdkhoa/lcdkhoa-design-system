@@ -1,0 +1,138 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import InfoIcon from "../../icons/InfoIcon";
+import PencilIcon from "../../icons/PencilIcon";
+import TrashIcon from "../../icons/TrashIcon";
+import { ModernButton } from "../ModernButton";
+import { ModernIconButton } from "../ModernIconButton";
+import { ModernAccordion } from "./index";
+
+const meta: Meta<typeof ModernAccordion> = {
+  title: "Components/ModernAccordion",
+  component: ModernAccordion,
+  parameters: {
+    layout: "padded",
+  },
+};
+
+export default meta;
+type Story = StoryObj<typeof ModernAccordion>;
+
+export const Default: Story = {
+  tags: ["visual"],
+  render: () => (
+    <div style={{ display: "grid", gap: 12, maxWidth: 640 }}>
+      <ModernAccordion
+        title="Câu 1 · Trắc nghiệm cơ bản"
+        icon={<InfoIcon size={18} />}
+        defaultOpen
+        actions={
+          <>
+            <ModernIconButton label="Sửa câu hỏi" size="small">
+              <PencilIcon size={16} />
+            </ModernIconButton>
+            <ModernIconButton label="Xoá câu hỏi" size="small">
+              <TrashIcon size={16} />
+            </ModernIconButton>
+          </>
+        }
+      >
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>
+          Nội dung câu hỏi đang mở với các thao tác nằm ngoài nút đầu mục.
+        </p>
+      </ModernAccordion>
+
+      <ModernAccordion title="Câu 2 · Đang đóng" icon={<InfoIcon size={18} />}>
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>
+          Nội dung đang được ẩn khỏi bàn phím và trình đọc.
+        </p>
+      </ModernAccordion>
+
+      <ModernAccordion title="Cỡ nhỏ · Đang mở" size="small" defaultOpen>
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>
+          Phiên bản gọn cho thanh bên hoặc danh sách dày.
+        </p>
+      </ModernAccordion>
+
+      <ModernAccordion title="Bị khoá nhưng vẫn mở" disabled defaultOpen>
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>
+          Người dùng không thể đóng mục này.
+        </p>
+      </ModernAccordion>
+
+      <ModernAccordion title="Khối lồng nhau" defaultOpen>
+        <ModernAccordion title="Mục con bên trong" size="small" defaultOpen>
+          <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>
+            Đóng mục con không làm đổi kiểu hay trạng thái của mục cha.
+          </p>
+        </ModernAccordion>
+      </ModernAccordion>
+
+      <ModernAccordion title="TieuDeRatDaiKhongCoKhoangTrangDeKiemTraXuongDongKhiKhungHep1234567890">
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>Nội dung bình thường.</p>
+      </ModernAccordion>
+    </div>
+  ),
+};
+
+export const ClosedWithNextControl: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 12, maxWidth: 480 }}>
+      <ModernAccordion title="Khối đang đóng" keepMounted>
+        <input aria-label="Ô bên trong" type="text" />
+      </ModernAccordion>
+      <ModernButton>Nút phía sau</ModernButton>
+    </div>
+  ),
+};
+
+function FocusReturnDemo({ keepMounted }: { keepMounted: boolean }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 480 }}>
+      <ModernAccordion
+        title={keepMounted ? "Trả focus (giữ DOM)" : "Trả focus (gỡ DOM)"}
+        open={open}
+        onOpenChange={setOpen}
+        keepMounted={keepMounted}
+      >
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          <input aria-label="Ô nhập bên trong" type="text" />
+          <ModernButton onClick={() => setOpen(false)}>Đóng khối</ModernButton>
+        </div>
+      </ModernAccordion>
+    </div>
+  );
+}
+
+export const FocusReturnKeepMounted: Story = {
+  render: () => <FocusReturnDemo keepMounted />,
+};
+
+export const FocusReturnLazy: Story = {
+  render: () => <FocusReturnDemo keepMounted={false} />,
+};
+
+export const LazyUnmount: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 12, maxWidth: 480 }}>
+      <ModernAccordion title="Gỡ khi đóng" keepMounted={false} defaultOpen>
+        <input aria-label="Ô lười dựng" type="text" defaultValue="Còn nguyên" />
+      </ModernAccordion>
+    </div>
+  ),
+};
+
+export const FlushInput: Story = {
+  render: () => (
+    <div style={{ maxWidth: 480 }}>
+      <ModernAccordion title="Ô sát mép" defaultOpen>
+        <input
+          aria-label="Ô sát mép"
+          type="text"
+          style={{ width: "100%", boxSizing: "border-box" }}
+        />
+      </ModernAccordion>
+    </div>
+  ),
+};

@@ -54,7 +54,9 @@
 .foilPrimary :global(.lcd-ModernTable-framed),
 .foilWarning :global(.lcd-ModernTable-framed),
 .foilPrimary :global(.lcd-ModernPagination-sizeSelect),
-.foilWarning :global(.lcd-ModernPagination-sizeSelect) {
+.foilWarning :global(.lcd-ModernPagination-sizeSelect),
+.foilPrimary :global(.lcd-ModernAccordion-root),
+.foilWarning :global(.lcd-ModernAccordion-root) {
   --lcd-on-foil: initial;
   --lcd-on-foil-disabled: initial;
   --lcd-alert-base: initial;

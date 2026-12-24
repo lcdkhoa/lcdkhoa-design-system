@@ -1794,3 +1794,32 @@ test.describe("Keyboard: date picker extra focus states (3 themes)", () => {
     });
   }
 });
+
+test.describe("ModernAccordion keyboard", () => {
+  test("Enter and Space toggle once, Tab visits trigger then actions then content", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "components-modernaccordion--default");
+    const trigger = page.getByRole("button", { name: "Câu 1 · Trắc nghiệm cơ bản" });
+    const editBtn = page.getByRole("button", { name: "Sửa câu hỏi" });
+    const deleteBtn = page.getByRole("button", { name: "Xoá câu hỏi" });
+
+    await trigger.focus();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await page.keyboard.press("Space");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await page.keyboard.press("Tab");
+    await expect(editBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(deleteBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    const nextTrigger = page.getByRole("button", { name: "Câu 2 · Đang đóng" });
+    await expect(nextTrigger).toBeFocused();
+    checkErrors();
+  });
+});

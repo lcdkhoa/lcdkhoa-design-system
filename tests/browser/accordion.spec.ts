@@ -1,0 +1,108 @@
+import { expect, test } from "@playwright/test";
+import { openStory } from "./stories";
+
+test.describe("ModernAccordion browser behavior", () => {
+  test("closed keepMounted panel skips Tab and hides textbox", async ({ page }) => {
+    const checkErrors = await openStory(
+      page,
+      "components-modernaccordion--closed-with-next-control",
+    );
+    const trigger = page.getByRole("button", { name: "Khối đang đóng" });
+    const nextButton = page.getByRole("button", { name: "Nút phía sau" });
+
+    await expect(page.getByRole("textbox")).toHaveCount(0);
+    await trigger.focus();
+    await page.keyboard.press("Tab");
+    await expect(nextButton).toBeFocused();
+    checkErrors();
+  });
+
+  test("returns focus to trigger when app closes panel with keepMounted=true", async ({ page }) => {
+    const checkErrors = await openStory(
+      page,
+      "components-modernaccordion--focus-return-keep-mounted",
+    );
+    const trigger = page.getByRole("button", { name: "Trả focus (giữ DOM)" });
+    const closeBtn = page.getByRole("button", { name: "Đóng khối" });
+
+    await closeBtn.focus();
+    await closeBtn.click();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    checkErrors();
+  });
+
+  test("returns focus to trigger when app closes panel with keepMounted=false", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "components-modernaccordion--focus-return-lazy");
+    const trigger = page.getByRole("button", { name: "Trả focus (gỡ DOM)" });
+    const closeBtn = page.getByRole("button", { name: "Đóng khối" });
+
+    await closeBtn.focus();
+    await closeBtn.click();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    checkErrors();
+  });
+
+  test("reopening keepMounted=false mid-close keeps content mounted", async ({ page }) => {
+    // Load directly via page.goto so CSS transitions are NOT disabled.
+    await page.goto(
+      "/iframe.html?id=components-modernaccordion--lazy-unmount&viewMode=story&globals=skin:nha-nho;scheme:light",
+    );
+    const trigger = page.getByRole("button", { name: "Gỡ khi đóng" });
+    await expect(page.getByRole("textbox", { name: "Ô lười dựng" })).toBeVisible();
+
+    await trigger.click();
+    await page.waitForTimeout(40);
+    await trigger.click();
+
+    await page.waitForTimeout(1000);
+    await expect(page.getByRole("textbox", { name: "Ô lười dựng" })).toBeVisible();
+  });
+
+  test("still unmounts keepMounted=false when reduced motion is enabled", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const checkErrors = await openStory(page, "components-modernaccordion--lazy-unmount");
+    const trigger = page.getByRole("button", { name: "Gỡ khi đóng" });
+
+    await expect(page.getByRole("textbox", { name: "Ô lười dựng" })).toBeVisible();
+    await trigger.click();
+    await expect(page.getByRole("textbox", { name: "Ô lười dựng" })).toHaveCount(0);
+    checkErrors();
+  });
+
+  test("header height stays constant and root margin is 0px", async ({ page }) => {
+    const checkErrors = await openStory(
+      page,
+      "components-modernaccordion--closed-with-next-control",
+    );
+    const root = page.locator(".lcd-ModernAccordion-root").first();
+    const header = page.locator(".lcd-ModernAccordion-header").first();
+    const trigger = page.getByRole("button", { name: "Khối đang đóng" });
+
+    const closedMargin = await root.evaluate((el) => getComputedStyle(el).margin);
+    expect(closedMargin).toBe("0px");
+
+    const closedHeight = (await header.boundingBox())!.height;
+    await trigger.click();
+    const openHeight = (await header.boundingBox())!.height;
+    expect(openHeight).toBe(closedHeight);
+    checkErrors();
+  });
+
+  test("open panel overflow does not clip focus ring of flush input", async ({ page }) => {
+    await page.goto(
+      "/iframe.html?id=components-modernaccordion--flush-input&viewMode=story&globals=skin:nha-nho;scheme:light",
+    );
+    const input = page.getByRole("textbox", { name: "Ô sát mép" });
+    await expect(input).toBeVisible();
+    await page.waitForTimeout(250);
+    const overflow = await page
+      .locator(".lcd-ModernAccordion-panelInner")
+      .first()
+      .evaluate((el) => getComputedStyle(el).overflow);
+    expect(overflow).toBe("visible");
+  });
+});

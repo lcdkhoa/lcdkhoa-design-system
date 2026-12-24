@@ -60,6 +60,7 @@ const COMPONENTS = [
   "ModernSpinner",
   "ModernProgressBar",
   "ModernAvatar",
+  "ModernAccordion",
 ];
 
 function run(cmd, args, cwd) {

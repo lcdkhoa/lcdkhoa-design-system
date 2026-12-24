@@ -152,6 +152,9 @@
       ],
       "ModernAvatar": [
         "./dist/components/ModernAvatar/index.d.ts"
+      ],
+      "ModernAccordion": [
+        "./dist/components/ModernAccordion/index.d.ts"
       ]
     }
   },
@@ -644,6 +647,16 @@
       "require": {
         "types": "./dist/components/ModernAvatar/index.d.cts",
         "default": "./dist/components/ModernAvatar/index.cjs"
+      }
+    },
+    "./ModernAccordion": {
+      "import": {
+        "types": "./dist/components/ModernAccordion/index.d.ts",
+        "default": "./dist/components/ModernAccordion/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAccordion/index.d.cts",
+        "default": "./dist/components/ModernAccordion/index.cjs"
       }
     },
     "./styles.css": {

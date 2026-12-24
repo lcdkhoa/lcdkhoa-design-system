@@ -67,6 +67,7 @@ const ENTRIES = [
   { name: "ModernSpinner", file: resolve(distDir, "components/ModernSpinner/index.js") },
   { name: "ModernProgressBar", file: resolve(distDir, "components/ModernProgressBar/index.js") },
   { name: "ModernAvatar", file: resolve(distDir, "components/ModernAvatar/index.js") },
+  { name: "ModernAccordion", file: resolve(distDir, "components/ModernAccordion/index.js") },
   { name: "SingleIcon(ArrowIcon)", file: resolve(distDir, "icons/ArrowIcon.js") },
   { name: "AllIcons", file: resolve(distDir, "icons/index.js") },
 ];

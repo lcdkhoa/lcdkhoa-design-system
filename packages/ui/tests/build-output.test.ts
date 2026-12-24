@@ -134,6 +134,8 @@ const MUST_BE_CLIENT = [
   "components/ModernProgressBar/index.cjs",
   "components/ModernAvatar/index.js",
   "components/ModernAvatar/index.cjs",
+  "components/ModernAccordion/index.js",
+  "components/ModernAccordion/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -338,5 +340,11 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toMatch(/prefers-reduced-motion:\s*no-preference[\s\S]*lcdModalDialogIn/);
     expect(css).toMatch(/\.lcd-ModernMenu-item\[data-highlighted\]\s*\{[^}]*Highlight/);
     expect(css).toContain("env(safe-area-inset-bottom)");
+  });
+
+  it("resets ModernAccordion tokens inside both ModernStubCard foils", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    expect(css).toContain(".lcd-ModernStubCard-foilPrimary .lcd-ModernAccordion-root");
+    expect(css).toContain(".lcd-ModernStubCard-foilWarning .lcd-ModernAccordion-root");
   });
 });
