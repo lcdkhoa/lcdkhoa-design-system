@@ -757,6 +757,15 @@
           tags: ["Components", "Architecture"],
           reverses: true,
         },
+        {
+          id: "D-32",
+          date: "2026-12-24",
+          decision:
+            "**Releases follow one written procedure, `.claude/skills/publish/SKILL.md`.** The owner starts it with `/publish X.Y.Z`. The agent checks, fast-forwards `release/publish` to a green commit of `main`, pushes the tag, watches the workflow and stops. The owner approves on npm with 2FA; then `verify.mjs` compares version, `latest` and provenance with the tagged commit.",
+          notes:
+            "The owner asked for the skill on this date, before `0.1.1`. It does not change who decides: typing the command is the request that `CLAUDE.md` asks for, and Claude cannot start the skill on its own (`disable-model-invocation`). Approve, reject, `dist-tag`, moving or deleting a tag stay with the owner. A defect found after tagging gets a new patch version, not a moved tag. Tested with agents that only read: without the skill they had to guess what they may do, the tag type and what to do after a half-failed run; the first draft also recomputed the commit from `main` in each call, which could check the wrong one. Not tested yet: a real release with it, and npm's answer to staging a version again after a reject.",
+          tags: ["Release", "Process"],
+        },
       ];
 
       // <</DECISIONS>>
