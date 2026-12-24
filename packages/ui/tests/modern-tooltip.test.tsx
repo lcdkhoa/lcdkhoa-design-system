@@ -172,4 +172,101 @@ describe("ModernTooltip", () => {
     fireEvent.click(button);
     expect(onClick).toHaveBeenCalledTimes(1);
   });
+
+  it("suppresses refocus tooltip while controlled layer closes and clears when focus moves elsewhere", async () => {
+    const user = userEvent.setup();
+    const onBlur = vi.fn();
+    let capturedNode: HTMLElement | null = null;
+    const setNodeRef = (node: HTMLElement | null) => {
+      capturedNode = node;
+    };
+
+    const layer = document.createElement("div");
+    layer.id = "controlled-layer";
+    const layerBtn = document.createElement("button");
+    layerBtn.type = "button";
+    layerBtn.textContent = "Inside";
+    layer.appendChild(layerBtn);
+    document.body.appendChild(layer);
+
+    try {
+      // Render with forwarded aria-expanded, aria-controls, ref, and onBlur
+      const ExtraTooltip = (props: Record<string, unknown>) => (
+        <ModernTooltip title="Mở lớp" {...(props as object)}>
+          <button type="button">Mở</button>
+        </ModernTooltip>
+      );
+
+      const { rerender } = render(
+        <div>
+          <ExtraTooltip
+            aria-expanded={true}
+            aria-controls="controlled-layer"
+            onBlur={onBlur}
+            ref={setNodeRef}
+          />
+          <button type="button">Khác</button>
+        </div>,
+      );
+
+      const openBtn = screen.getByRole("button", { name: "Mở" });
+      expect(capturedNode).toBe(openBtn);
+      // Blur while expanded must not clear suppression or hide forwarded onBlur
+      fireEvent.blur(openBtn);
+      expect(onBlur).toHaveBeenCalledTimes(1);
+
+      // Focus inside the controlled layer while closing keeps suppression active
+      layerBtn.focus();
+      rerender(
+        <div>
+          <ExtraTooltip
+            aria-expanded={false}
+            aria-controls={undefined}
+            onBlur={onBlur}
+            ref={setNodeRef}
+          />
+          <button type="button">Khác</button>
+        </div>,
+      );
+      expect(document.activeElement).toBe(layerBtn);
+
+      // Moving focus to another live element clears suppression
+      const otherBtn = screen.getByRole("button", { name: "Khác" });
+      otherBtn.focus();
+      await user.tab({ shift: true });
+      expect(document.activeElement).toBe(openBtn);
+      const tip = await screen.findByRole("tooltip");
+      expect(tip.textContent).toContain("Mở lớp");
+
+      // Closing while focus is already on another element clears immediately
+      rerender(
+        <div>
+          <ExtraTooltip
+            aria-expanded={true}
+            aria-controls="controlled-layer"
+            onBlur={onBlur}
+            ref={setNodeRef}
+          />
+          <button type="button">Khác</button>
+        </div>,
+      );
+      otherBtn.focus();
+      rerender(
+        <div>
+          <ExtraTooltip
+            aria-expanded={false}
+            aria-controls={undefined}
+            onBlur={onBlur}
+            ref={setNodeRef}
+          />
+          <button type="button">Khác</button>
+        </div>,
+      );
+      await user.tab({ shift: true });
+      expect(document.activeElement).toBe(openBtn);
+      expect((await screen.findByRole("tooltip")).textContent).toContain("Mở lớp");
+    } finally {
+      layer.remove();
+    }
+  });
 });
