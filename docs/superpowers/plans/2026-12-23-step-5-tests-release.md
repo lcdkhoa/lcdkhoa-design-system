@@ -199,6 +199,7 @@ Controller đưa lệnh cụ thể khi tới lúc. Thứ tự này theo tài li�
 
 1. **Khoá nhánh và tag trên GitHub:** ruleset cho `release/publish` (cấm force push và xoá) và cho tag `v*` (chỉ owner tạo). Nhánh hiện chưa được bảo vệ.
 2. **Tạo chỗ cho hai gói trên npm.** Trusted publisher cài trong trang settings của gói, nên gói phải có trước. Đăng nhập npm trên máy, chạy `npm stage publish` cho từng gói với `--provenance=false`; npm tạo bản giữ chỗ `0.0.0-stage`, công khai nhưng rỗng. Sau đó từ chối bản đang chờ.
+   **Sửa ngày 2026-12-24:** từ chối bản đang chờ duy nhất làm mất luôn bản giữ chỗ, nên bước 3 báo 404. Cách đã dùng: xem mục "Phát hành" trong `docs/agent-handbook/PROJECT_MEMORY.md`.
 3. **Cài trusted publisher cho từng gói:** repo `lcdkhoa/lcdkhoa-design-system`, workflow `publish.yml`, chỉ cho `npm stage publish`. Cấu hình **hết hạn sau 2 ngày** nếu chưa phát hành lần nào, nên làm ngay trước bước 4.
 4. **Merge `main` vào `release/publish`, gắn tag `v0.1.0`** trên commit đó, push tag.
 5. **Duyệt trên npm bằng 2FA:** `design-tokens` trước, `ui` sau, vì `ui` phụ thuộc `design-tokens`.
