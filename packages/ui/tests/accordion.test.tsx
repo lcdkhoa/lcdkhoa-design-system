@@ -264,27 +264,62 @@ describe("ModernAccordion", () => {
   });
 
   it("does not steal focus from an autoFocus element mounted outside in the same commit", () => {
-    function AutoFocusOutside() {
+    for (const position of ["after", "before"] as const) {
+      function AutoFocusOutside() {
+        const [open, setOpen] = useState(true);
+        const input = !open ? <input autoFocus aria-label="Ô mới" /> : null;
+        return (
+          <div>
+            {position === "before" ? input : null}
+            <ModernAccordion title="Khối đóng" open={open} onOpenChange={setOpen}>
+              {open ? (
+                <button type="button" onClick={() => setOpen(false)}>
+                  Hoàn tất
+                </button>
+              ) : null}
+            </ModernAccordion>
+            {position === "after" ? input : null}
+          </div>
+        );
+      }
+
+      const { unmount } = render(<AutoFocusOutside />);
+      const doneBtn = screen.getByRole("button", { name: "Hoàn tất" });
+      doneBtn.focus();
+      fireEvent.click(doneBtn);
+      const newInput = screen.getByLabelText("Ô mới");
+      expect(document.activeElement).toBe(newInput);
+      unmount();
+    }
+  });
+
+  it("keeps focus on document.body when closing an open accordion whose focus was already on body", () => {
+    function CloseFromBody() {
       const [open, setOpen] = useState(true);
+      const [rowExists, setRowExists] = useState(true);
       return (
         <div>
-          <ModernAccordion title="Khối đóng" open={open} onOpenChange={setOpen}>
-            {open ? (
-              <button type="button" onClick={() => setOpen(false)}>
-                Hoàn tất
+          <ModernAccordion title="Khối mở" open={open} onOpenChange={setOpen}>
+            {rowExists ? (
+              <button type="button" onClick={() => setRowExists(false)}>
+                Xoá nút
               </button>
             ) : null}
           </ModernAccordion>
-          {!open ? <input autoFocus aria-label="Ô mới" /> : null}
+          <button type="button" onClick={() => setOpen(false)}>
+            Đóng ngoài
+          </button>
         </div>
       );
     }
 
-    render(<AutoFocusOutside />);
-    const doneBtn = screen.getByRole("button", { name: "Hoàn tất" });
-    doneBtn.focus();
-    fireEvent.click(doneBtn);
-    const newInput = screen.getByLabelText("Ô mới");
-    expect(document.activeElement).toBe(newInput);
+    render(<CloseFromBody />);
+    const deleteBtn = screen.getByRole("button", { name: "Xoá nút" });
+    deleteBtn.focus();
+    fireEvent.click(deleteBtn);
+    expect(document.activeElement).toBe(document.body);
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng ngoài" }));
+    expect(document.activeElement).toBe(document.body);
   });
 });
