@@ -92,6 +92,8 @@ test.describe("ModernTooltip browser behavior", () => {
     // so click outside by coordinates instead of accessible role).
     await menuBtn.click();
     await expect(page.getByRole("menu")).toBeVisible();
+    // Radix attaches its document pointerdown listener in a setTimeout after mount.
+    await page.waitForTimeout(100);
     await page.mouse.click(400, 300);
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(menuBtn).toBeFocused();
@@ -120,6 +122,8 @@ test.describe("ModernTooltip browser behavior", () => {
     await expect(page.getByRole("dialog")).toBeVisible();
     await expect(page.getByRole("tooltip")).toHaveCount(0);
 
+    // Wait for the outside-press listener to attach after mount.
+    await page.waitForTimeout(100);
     await otherBtn.click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(otherBtn).toBeFocused();
