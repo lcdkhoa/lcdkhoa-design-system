@@ -138,3 +138,5 @@ export {
   type ModernFilterProps,
   type ModernFilterValues,
 } from "./components/ModernFilter";
+export { ModernSpinner, type ModernSpinnerProps } from "./components/ModernSpinner";
+export { ModernProgressBar, type ModernProgressBarProps } from "./components/ModernProgressBar";

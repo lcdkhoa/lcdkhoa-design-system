@@ -1,0 +1,86 @@
+.root {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  box-sizing: border-box;
+  border-radius: var(--lh-radius-pill);
+  background-color: var(--lh-track);
+}
+
+.fill {
+  height: 100%;
+  border-radius: inherit;
+  background-color: var(--lcd-on-foil, var(--lcd-progress-fill, var(--lh-tone-primary-fill)));
+  transition: width 180ms ease;
+}
+
+.tonePrimary {
+  --lcd-progress-fill: var(--lh-tone-primary-fill);
+}
+
+.toneSuccess {
+  --lcd-progress-fill: var(--lh-tone-success-fill);
+}
+
+.toneWarning {
+  --lcd-progress-fill: var(--lh-tone-warning-text);
+}
+
+.toneError {
+  --lcd-progress-fill: var(--lh-tone-error-fill);
+}
+
+.indeterminate {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: 40%;
+  transform: translateX(75%);
+  transition: none;
+}
+
+@keyframes lcdProgressSlide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+@keyframes lcdProgressPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .indeterminate {
+    animation: lcdProgressSlide 1.4s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fill {
+    transition: none;
+  }
+
+  .indeterminate {
+    animation: lcdProgressPulse 1.6s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .fill {
+    background-color: Highlight;
+  }
+}

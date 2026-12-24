@@ -8,6 +8,8 @@ const STORIES_WITHOUT_CONTROLS = new Set<string>([
   "Feedback/ModernAlert",
   "Feedback/ModernSaveStatus",
   "Feedback/ModernSkeleton",
+  "Feedback/ModernSpinner",
+  "Feedback/ModernProgressBar",
   "Display/ModernChip",
   "Display/ModernNumberBadge",
   "Layout/ModernMarginRow",

@@ -143,6 +143,12 @@
       ],
       "ModernFilter": [
         "./dist/components/ModernFilter/index.d.ts"
+      ],
+      "ModernSpinner": [
+        "./dist/components/ModernSpinner/index.d.ts"
+      ],
+      "ModernProgressBar": [
+        "./dist/components/ModernProgressBar/index.d.ts"
       ]
     }
   },
@@ -605,6 +611,26 @@
       "require": {
         "types": "./dist/components/ModernFilter/index.d.cts",
         "default": "./dist/components/ModernFilter/index.cjs"
+      }
+    },
+    "./ModernSpinner": {
+      "import": {
+        "types": "./dist/components/ModernSpinner/index.d.ts",
+        "default": "./dist/components/ModernSpinner/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSpinner/index.d.cts",
+        "default": "./dist/components/ModernSpinner/index.cjs"
+      }
+    },
+    "./ModernProgressBar": {
+      "import": {
+        "types": "./dist/components/ModernProgressBar/index.d.ts",
+        "default": "./dist/components/ModernProgressBar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernProgressBar/index.d.cts",
+        "default": "./dist/components/ModernProgressBar/index.cjs"
       }
     },
     "./styles.css": {

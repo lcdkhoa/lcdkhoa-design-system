@@ -128,6 +128,10 @@ const MUST_BE_CLIENT = [
   "components/ModernTable/index.cjs",
   "components/ModernFilter/index.js",
   "components/ModernFilter/index.cjs",
+  "components/ModernSpinner/index.js",
+  "components/ModernSpinner/index.cjs",
+  "components/ModernProgressBar/index.js",
+  "components/ModernProgressBar/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

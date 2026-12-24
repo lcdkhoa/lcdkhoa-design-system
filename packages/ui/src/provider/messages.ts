@@ -12,6 +12,7 @@ export interface ModernMessages {
   linkCopied: string;
   remove: string;
   loading: string;
+  progress: string;
   unsaved: string;
   savedAt: string;
   synced: string;
@@ -39,6 +40,7 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     linkCopied: "Đã chép liên kết",
     remove: "Xoá {label}",
     loading: "Đang xử lý…",
+    progress: "Tiến độ",
     unsaved: "Cảnh báo: Có thay đổi chưa lưu",
     savedAt: "Đã lưu lúc {time}",
     synced: "Dữ liệu đã đồng bộ",
@@ -61,6 +63,7 @@ export const DEFAULT_MESSAGES: Record<ModernLocale, ModernMessages> = {
     linkCopied: "Link copied",
     remove: "Remove {label}",
     loading: "Processing…",
+    progress: "Progress",
     unsaved: "Unsaved changes",
     savedAt: "Saved at {time}",
     synced: "Synced",
