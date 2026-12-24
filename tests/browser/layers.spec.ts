@@ -100,3 +100,114 @@ test("select and date picker open above a dialog", async ({ page }) => {
 
   finish();
 });
+
+test("one outside press closes the menu, the next closes the popover", async ({ page }) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await popover.getByRole("button", { name: "Sắp xếp" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+
+  await page.mouse.click(4, 300);
+  await expect(menu).toBeHidden();
+  await expect(popover).toBeVisible();
+
+  await page.mouse.click(4, 300);
+  await expect(popover).toBeHidden();
+
+  finish();
+});
+
+test("one outside press closes the select, the next closes the popover", async ({ page }) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await popover.getByRole("combobox", { name: "Trạng thái" }).click();
+  const listbox = page.getByRole("listbox");
+  await expect(listbox).toBeVisible();
+
+  await page.mouse.click(4, 300);
+  await expect(listbox).toBeHidden();
+  await expect(popover).toBeVisible();
+
+  await page.mouse.click(4, 300);
+  await expect(popover).toBeHidden();
+
+  finish();
+});
+
+test("after closing the menu with Escape, one outside press closes the popover", async ({
+  page,
+}) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await popover.getByRole("button", { name: "Sắp xếp" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(popover).toBeVisible();
+
+  await page.mouse.click(4, 300);
+  await expect(popover).toBeHidden();
+
+  finish();
+});
+
+test("inside a dialog, three presses on the overlay close menu, popover, dialog in turn", async ({
+  page,
+}) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Mở trong hộp thoại" }).click();
+  const dialog = page.getByRole("dialog", { name: "Tuỳ chọn trong hộp thoại" });
+  await expect(dialog).toBeVisible();
+
+  await dialog.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await popover.getByRole("button", { name: "Sắp xếp" }).click();
+  const menu = page.getByRole("menu");
+  await expect(menu).toBeVisible();
+
+  await page.mouse.click(4, 4);
+  await expect(menu).toBeHidden();
+  await expect(popover).toBeVisible();
+  await expect(dialog).toBeVisible();
+
+  await page.mouse.click(4, 4);
+  await expect(popover).toBeHidden();
+  await expect(dialog).toBeVisible();
+
+  await page.mouse.click(4, 4);
+  await expect(dialog).toBeHidden();
+
+  finish();
+});
+
+test("an outside press still reaches the page", async ({ page }) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await page.getByRole("button", { name: "Nút bên ngoài" }).click();
+  await expect(popover).toBeHidden();
+  await expect(page.getByText("Số lần bấm: 1")).toBeVisible();
+
+  finish();
+});

@@ -476,3 +476,71 @@ function LayersOpenOnMountDemo() {
 export const LayersOpenOnMount: Story = {
   render: () => <LayersOpenOnMountDemo />,
 };
+
+function DisplayOptionsPopover() {
+  return (
+    <ModernPopover
+      aria-label="Tuỳ chọn hiển thị"
+      width={260}
+      trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn hiển thị</ModernButton>}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
+        <ModernMenu
+          trigger={<ModernButton buttonVariant="secondary">Sắp xếp</ModernButton>}
+          items={[{ key: "newest", label: "Mới nhất" }]}
+        />
+        <ModernSelect
+          label="Trạng thái"
+          defaultValue="all"
+          options={[
+            { value: "all", label: "Tất cả" },
+            { value: "active", label: "Đang hoạt động" },
+          ]}
+        />
+      </div>
+    </ModernPopover>
+  );
+}
+
+function LayersInPopoverDemo() {
+  const [clicks, setClicks] = useState(0);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  return (
+    <StrictMode>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 24,
+          minHeight: 360,
+        }}
+      >
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <DisplayOptionsPopover />
+          <ModernButton onClick={() => setDialogOpen(true)}>Mở trong hộp thoại</ModernButton>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
+          <ModernButton buttonVariant="secondary" onClick={() => setClicks((prev) => prev + 1)}>
+            Nút bên ngoài
+          </ModernButton>
+          <span>Số lần bấm: {clicks}</span>
+        </div>
+
+        <ModernDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          title="Tuỳ chọn trong hộp thoại"
+        >
+          <DisplayOptionsPopover />
+        </ModernDialog>
+      </div>
+    </StrictMode>
+  );
+}
+
+export const LayersInPopover: Story = {
+  render: () => <LayersInPopoverDemo />,
+};
