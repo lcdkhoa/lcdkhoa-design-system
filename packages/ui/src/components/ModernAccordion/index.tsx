@@ -109,8 +109,10 @@ export function ModernAccordion({
     onOpenChange?.(next);
   };
 
-  const handlePanelFocus = () => {
-    focusInsidePanelRef.current = true;
+  const handlePanelFocus = (event: FocusEvent<HTMLDivElement>) => {
+    if (panelRef.current?.contains(event.target as Node)) {
+      focusInsidePanelRef.current = true;
+    }
   };
 
   const handlePanelBlur = (event: FocusEvent<HTMLDivElement>) => {

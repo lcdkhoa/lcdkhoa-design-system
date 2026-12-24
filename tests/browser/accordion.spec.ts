@@ -105,4 +105,35 @@ test.describe("ModernAccordion browser behavior", () => {
       .evaluate((el) => getComputedStyle(el).overflow);
     expect(overflow).toBe("visible");
   });
+
+  test("wide scrollable content stays constrained to accordion width and remains scrollable", async ({
+    page,
+  }) => {
+    await page.goto(
+      "/iframe.html?id=components-modernaccordion--wide-scrollable&viewMode=story&globals=skin:nha-nho;scheme:light",
+    );
+    await page.waitForTimeout(300);
+    const root = page.locator(".lcd-ModernAccordion-root").first();
+    const scrollBox = page.getByTestId("scroll-box");
+    const rootBox = (await root.boundingBox())!;
+    const metrics = await scrollBox.evaluate((el) => ({
+      width: el.getBoundingClientRect().width,
+      scrollWidth: el.scrollWidth,
+      clientWidth: el.clientWidth,
+    }));
+    expect(metrics.width).toBeLessThanOrEqual(rootBox.width);
+    expect(metrics.scrollWidth).toBeGreaterThan(metrics.clientWidth);
+  });
+
+  test("closing parent accordion hides nested open child panel visibility", async ({ page }) => {
+    await page.goto(
+      "/iframe.html?id=components-modernaccordion--nested-open&viewMode=story&globals=skin:nha-nho;scheme:light",
+    );
+    const parentTrigger = page.getByRole("button", { name: "Khối cha" });
+    await parentTrigger.click();
+    await page.waitForTimeout(300);
+    const innerPanel = page.locator(".lcd-ModernAccordion-panel").nth(1);
+    const visibility = await innerPanel.evaluate((el) => getComputedStyle(el).visibility);
+    expect(visibility).toBe("hidden");
+  });
 });

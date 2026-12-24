@@ -1,5 +1,4 @@
 .root {
-  margin: 0;
   background-color: var(--lh-card-bg, var(--lh-surface-card));
   color: var(--lh-text-primary);
   border: var(--lh-card-border-w, 1px) solid var(--lh-card-border-c, var(--lh-border-subtle));
@@ -32,7 +31,7 @@
   border: 0;
   background: transparent;
   color: inherit;
-  font-family: var(--font-heading);
+  font-family: var(--font-body);
   font-weight: 600;
   text-align: left;
   width: 100%;
@@ -105,6 +104,7 @@
 
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
@@ -114,13 +114,14 @@
 
 .root[data-open="true"] > .panel {
   grid-template-rows: 1fr;
-  visibility: visible;
+  visibility: inherit;
   transition:
     grid-template-rows 160ms ease,
     visibility 0s linear 0s;
 }
 
 .panelInner {
+  min-width: 0;
   min-height: 0;
   overflow: hidden;
 }

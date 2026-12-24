@@ -1,5 +1,6 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernAccordion } from "../src";
 
@@ -136,5 +137,34 @@ describe("ModernAccordion", () => {
     fireEvent.click(innerTrigger);
     expect(innerTrigger.getAttribute("aria-expanded")).toBe("false");
     expect(outerTrigger.getAttribute("aria-expanded")).toBe("true");
+  });
+
+  it("does not steal focus from a portaled dialog input when accordion closes", () => {
+    function WithPortal() {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <ModernAccordion title="Chứa portal" open={open} onOpenChange={setOpen}>
+            {createPortal(
+              <div role="dialog" aria-label="Hộp thoại">
+                <input aria-label="Ô trong portal" />
+              </div>,
+              document.body,
+            )}
+          </ModernAccordion>
+          <button type="button" onClick={() => setOpen(false)}>
+            Đóng ngoài
+          </button>
+        </div>
+      );
+    }
+
+    render(<WithPortal />);
+    const portalInput = screen.getByLabelText("Ô trong portal");
+    portalInput.focus();
+    expect(document.activeElement).toBe(portalInput);
+
+    fireEvent.click(screen.getByRole("button", { name: "Đóng ngoài" }));
+    expect(document.activeElement).toBe(portalInput);
   });
 });

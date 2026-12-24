@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import UserCircleIcon from "../../icons/UserCircleIcon";
+import { hasContent } from "../../internal/hasContent";
 import styles from "./ModernAvatar.module.css";
 
 export interface ModernAvatarProps extends Omit<HTMLAttributes<HTMLSpanElement>, "children"> {
@@ -67,6 +68,7 @@ export function ModernAvatar({
       }}
       role={!showImage && hasAlt ? "img" : undefined}
       aria-label={!showImage && hasAlt ? alt : undefined}
+      data-has-image={showImage ? "true" : undefined}
     >
       {showImage ? (
         <img
@@ -78,7 +80,9 @@ export function ModernAvatar({
         />
       ) : (
         <span className={styles.fallback} aria-hidden="true">
-          {children ?? (initial || <UserCircleIcon size={Math.round(size * 0.6)} />)}
+          {hasContent(children)
+            ? children
+            : initial || <UserCircleIcon size={Math.round(size * 0.6)} />}
         </span>
       )}
     </span>

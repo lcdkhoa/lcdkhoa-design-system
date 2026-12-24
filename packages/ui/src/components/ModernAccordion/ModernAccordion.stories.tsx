@@ -136,3 +136,30 @@ export const FlushInput: Story = {
     </div>
   ),
 };
+
+export const WideScrollable: Story = {
+  render: () => (
+    <div style={{ width: 324 }}>
+      <ModernAccordion title="Bảng rộng" defaultOpen>
+        <div
+          data-testid="scroll-box"
+          style={{ overflowX: "auto", width: "100%", boxSizing: "border-box" }}
+        >
+          <div style={{ width: 900, height: 24 }}>Nội dung rất rộng 900px</div>
+        </div>
+      </ModernAccordion>
+    </div>
+  ),
+};
+
+export const NestedOpen: Story = {
+  render: () => (
+    <div style={{ maxWidth: 480 }}>
+      <ModernAccordion title="Khối cha" defaultOpen>
+        <ModernAccordion title="Khối con" size="small" defaultOpen>
+          <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>Nội dung khối con</p>
+        </ModernAccordion>
+      </ModernAccordion>
+    </div>
+  ),
+};

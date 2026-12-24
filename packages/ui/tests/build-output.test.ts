@@ -347,4 +347,26 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toContain(".lcd-ModernStubCard-foilPrimary .lcd-ModernAccordion-root");
     expect(css).toContain(".lcd-ModernStubCard-foilWarning .lcd-ModernAccordion-root");
   });
+
+  it("uses only declared --lh-* and --font-* variables when no fallback is provided", () => {
+    const uiCss = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const tokensCss = readFileSync(resolve(pkgRoot, "../design-tokens/dist/css/all.css"), "utf8");
+
+    const declared = new Set<string>();
+    for (const src of [tokensCss, uiCss]) {
+      for (const m of src.matchAll(/(--(?:lh|font)-[A-Za-z0-9_-]+)\s*:/g)) {
+        declared.add(m[1]!);
+      }
+    }
+
+    const missing = new Set<string>();
+    for (const m of uiCss.matchAll(/var\(\s*(--(?:lh|font)-[A-Za-z0-9_-]+)\s*\)/g)) {
+      const name = m[1]!;
+      if (!declared.has(name)) {
+        missing.add(name);
+      }
+    }
+
+    expect([...missing].sort()).toEqual([]);
+  });
 });

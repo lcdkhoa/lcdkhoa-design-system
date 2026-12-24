@@ -105,4 +105,24 @@ describe("ModernAvatar", () => {
     render(<ModernAvatar name="An" alt="Ảnh của An" />);
     expect(screen.getAllByRole("img", { name: "Ảnh của An" })).toHaveLength(1);
   });
+
+  it("ignores false and empty string children and falls back to initial", () => {
+    const first = render(<ModernAvatar name="nguyễn An">{false}</ModernAvatar>);
+    expect(first.container.textContent).toBe("N");
+    first.unmount();
+
+    render(<ModernAvatar name="đức">{""}</ModernAvatar>);
+    expect(document.body.textContent).toBe("Đ");
+  });
+
+  it("marks image state via data-has-image for transparent background styling", () => {
+    const { container, rerender } = render(
+      <ModernAvatar name="An" src="data:image/png;base64,ok" />,
+    );
+    const root = container.firstElementChild as HTMLElement;
+    expect(root.getAttribute("data-has-image")).toBe("true");
+
+    rerender(<ModernAvatar name="An" />);
+    expect(root.getAttribute("data-has-image")).toBeNull();
+  });
 });
