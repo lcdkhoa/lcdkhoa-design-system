@@ -68,7 +68,7 @@ Không thêm gói nào vào `dependencies`.
 ## 4. Component
 
 Quy tắc chung: `className` và `style` vào thẻ ngoài cùng; với control form, thuộc tính gốc còn lại và `ref` vào chính
-control (D-19). Các khối `interface` dưới đây chỉ liệt kê prop riêng: component nào cũng nhận `className`, `style`; `ModernAccordion`
+control (D-19). Các khối `interface` dưới đây chỉ liệt kê prop riêng: component nào cũng nhận `className`, `style` (trừ `ModernTooltip`, vì nó không có thẻ ngoài cùng); `ModernAccordion`
 nhận thêm `id`, `ref` và thuộc tính gốc của thẻ ngoài cùng. Không component nào có lề ngoài. Mỗi component có story, test, budget, export như CLAUDE.md yêu cầu.
 
 ### 4.1 `ModernTooltip`
