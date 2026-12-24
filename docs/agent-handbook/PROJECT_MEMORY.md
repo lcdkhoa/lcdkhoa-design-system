@@ -1,6 +1,6 @@
 # PROJECT_MEMORY.md — Trí nhớ dự án cho agent không dùng Claude Code
 
-> Ảnh chụp ngày **2026-12-23**, từ kết quả khảo sát và đo trong phiên đó. Đây là nguồn thứ cấp: code,
+> Ảnh chụp ngày **2026-12-24**, từ kết quả khảo sát và đo trong phiên đó. Đây là nguồn thứ cấp: code,
 > `AGENTS.md` và `docs/changelogs.html` thắng khi mâu thuẫn. Phiên Claude nào làm trạng thái dự án thay
 > đổi thì cập nhật file này.
 
@@ -10,7 +10,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 - Bước 1 (khung repo, gói token, Storybook, CI) đã vào `main` (PR #1). Spec `docs/superpowers/specs/2026-12-22-design-system-design.md` **đã được owner duyệt**.
 - GitHub: `https://github.com/lcdkhoa/lcdkhoa-design-system` (public). Plan bước 1:
-  `docs/superpowers/plans/2026-12-22-step-1-tokens.md`. Chưa có gói npm.
+  `docs/superpowers/plans/2026-12-22-step-1-tokens.md`.
 - Bước 2 (gói `@lcdkhoa/ui`: provider, icon, nút, hiển thị, thông báo) đã vào `main` (PR #2).
 - Bước 3 (tooltip và control form), plan `docs/superpowers/plans/2026-12-22-step-3-form-controls.md`, chia hai PR: 3a đã vào `main` (PR #3);
   3b (Select, DateTimePicker) đã vào `main` (PR #4).
@@ -18,9 +18,10 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
   (D-21), chia hai PR: 4a (menu, import button, popover, snackbar, lớp chờ) đã vào `main` (PR #5); 4b (dialog, drawer) đã vào `main` (PR #6, D-23).
   Owner đồng ý chuỗi `notifications` và toast không đóng khi bấm ra ngoài (D-22).
 - Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã vào `main` (PR #8, D-26). Bộ component đã đủ theo spec.
-- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã merge (PR #10, D-28). 5b (workflow phát hành, hai gói lên `0.1.0`) đã xong và qua review trên nhánh `feat/step-5b-release`, chờ owner merge.
-- Nhánh `release/publish` đã có trên GitHub (D-17), còn đứng ở `ad2b6ab`: owner merge `main` vào đó trước khi gắn tag. Sau khi 5b vào `main`, owner còn phải làm các bước ở cuối plan bước 5 (khoá nhánh và tag, tạo chỗ cho gói trên npm, trusted publisher).
-- Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner (owner đăng nhập được ngày 2026-12-23); chưa có gói nào.
+- Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã merge (PR #10, D-28). 5b (workflow phát hành, hai gói lên `0.1.0`) đã merge (PR #11).
+- **`0.1.0` đã phát hành ngày 2026-12-24**, tag `v0.1.0` trên `61b434a`. Đã kiểm bản trên npm: cả hai gói có provenance trỏ về `publish.yml` và commit đó; app Next.js mới cài từ npm thì build được, import được mọi subpath.
+- `release/publish` và tag `v*` có ruleset trên GitHub (D-29). Hai gói có trusted publisher, chỉ được `npm stage publish`.
+- Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế
@@ -91,7 +92,10 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - `npm stage publish thu-muc/goi.tgz` bị hiểu là repo GitHub (`EALLOWGIT`). Viết `./thu-muc/goi.tgz`.
 - Tài liệu npm không nói `npm stage publish` trả gì khi phiên bản đó đang nằm ở khu chờ. Bản chờ và bản đã phát hành dùng chung số phiên bản, nên "cannot publish over" ở bước này cũng nghĩa là đang chờ. Workflow ghi riêng bản đang chờ (không phải gói của lần chạy đó); câu lạ thì đỏ, gói còn lại vẫn được thử. Gặp câu thật thì ghi vào đây.
 - Muốn đưa lại cùng phiên bản lên khu chờ thì phải từ chối (`reject`) bản đang chờ trước.
-- Chỉ lần phát hành thật mới kiểm được: đổi OIDC lấy quyền, nhãn provenance, mã của bản đang chờ.
+- OIDC, nhãn provenance và mã của bản đang chờ đều chạy đúng ở lần phát hành thật `0.1.0`.
+- Gói mới trên npm: `npm stage publish` lần đầu tạo bản giữ chỗ `0.0.0-stage`. Từ chối bản đang chờ duy nhất thì bản giữ chỗ cũng mất, và `npm trust` trả 404 (gặp ngày 2026-12-24; tài liệu npm không nói). Cách làm đúng: đưa lên một bản nháp `0.0.0-setup.0` với `--tag setup --provenance=false`, để nó chờ, cài trust, phát hành bản thật, rồi mới từ chối bản nháp.
+- Bản vừa đưa lên có trạng thái `validating` rồi mới thành `staged`.
+- `npm stage list` không cần 2FA; `npm trust list`, `approve` và `reject` thì cần, nên agent không chạy được.
 
 ## 4. Nguồn để đọc
 

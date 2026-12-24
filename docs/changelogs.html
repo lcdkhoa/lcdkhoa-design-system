@@ -729,6 +729,15 @@
             "Owner agreed with PR 5a. The new browser test found both cases. The chip's two buttons lie on its tint, where the Ink & Mist focus colour `#1E88E5` (D-07) reached 2.95:1 to 2.98:1; the tone's text colour is made for that background. The token itself stays, and a clickable chip without a delete button keeps it. The date picker had only the browser's 1px ring, 2.18:1 to 2.42:1 on the selected day. Accepted: a field in the error state keeps its colour and goes from 1px to 2px on focus, as MUI does in Little House. The highlighted row of a menu or list only has to look different, without a ratio. Trap: measure against the real background, with every transparent layer composited; over white, dark skins give false failures.",
           tags: ["Components", "Design"],
         },
+        {
+          id: "D-29",
+          date: "2026-12-24",
+          decision:
+            "**GitHub protects the release branch and the release tags.** One ruleset blocks force pushes and deletion of `release/publish`, with no bypass. Another lets only repository admins create, move or delete tags that match `v*`.",
+          notes:
+            "The owner agreed on this date, before `0.1.0`. A `v*` tag starts the publish workflow, and D-17 allows only merges of `main` on that branch. Fast-forward and merge still work. Not done: the branch ruleset does not require a pull request, so a direct push by someone with write access is still possible; `lcdkhoa` is the only collaborator today. When an admin pushes a tag, GitHub prints `Cannot create ref due to creations being restricted` and still accepts it: that is the bypass, not an error.",
+          tags: ["Release", "Process"],
+        },
       ];
 
       // <</DECISIONS>>

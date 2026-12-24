@@ -4,7 +4,7 @@ This file provides guidance to Codex, Antigravity and other coding agents when w
 
 Shared React component library of the lcdkhoa ecosystem. Consumers: `littlehouse-project` (LH, "Nhà Nhỏ" look, light only) and `mayguy_onethreefive_nextgen_nextjs` (MG, "Ink & Mist" look, light and dark). Components are named `Modern*`.
 
-> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer, text, skeleton, panels and cards, page layout, lazy boundary, and data components: tabs, pagination, table, filter) exist. `0.1.0` is ready; `npm view @lcdkhoa/ui version` tells whether it is on npm yet. The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
+> **Status:** `packages/design-tokens` (skins, CSS variables, Tailwind preset) and `packages/ui` (provider, icons, buttons, display components, help tooltip, form controls, select, date picker, menu, import button, popover, toast, loading overlay, dialog, form drawer, text, skeleton, panels and cards, page layout, lazy boundary, and data components: tabs, pagination, table, filter) exist. Both are on npm since `0.1.0` (2026-12-24). The design is in `docs/superpowers/specs/2026-12-22-design-system-design.md`. When code makes this file wrong, correct it in the same change.
 
 ## Commands
 
