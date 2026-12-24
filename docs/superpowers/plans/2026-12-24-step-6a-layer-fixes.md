@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** owner đã duyệt ngày 2026-12-24.
+**Trạng thái:** owner đã duyệt ngày 2026-12-24. Đã làm xong; hai chỗ sửa sau review nằm ở cuối file.
 
 **Goal:** ba lỗi ở mục 6 của spec hết, không lỗi nào quay lại được mà test vẫn xanh, và hai gói sẵn sàng phát hành `0.1.1`.
 
@@ -150,6 +150,11 @@ export function useOutsidePress(options: {
 - Decision Log: entry mới, `reverses: true`, nêu D-23 (hai giới hạn được chấp nhận nay đã hết) và lý do `PopoverShell` không dùng listener của Radix.
 - `PROJECT_MEMORY.md`: xoá ba dòng bẫy "Focus đặt trong `useEffect`", "Popover mở sẵn cùng dialog, drawer", "Menu trong popover"; thêm một dòng về cờ kẹt của Radix; cập nhật trạng thái.
 - Báo owner khi PR sẵn sàng. Owner merge vào `main`, merge `main` vào `release/publish`, gắn tag `v0.1.1`, duyệt `design-tokens` rồi `ui` trên npm.
+
+## Sửa sau review
+
+- Bảng ở Task 3 thiếu các luật khác của Radix: bỏ qua cú bấm vào toast, mọi nút không phải nút trái đều đóng ngay (cả bút), và không đóng khi trang chặn `pointerup`, `mousedown`, `mouseup`, `touchstart`, `touchend` hoặc `click`. Code đã có đủ.
+- `ModernFilter` không chứa menu hay select, nên ca trình duyệt của nó được thay bằng test đơn vị cho `PopoverShell` ở chế độ modal.
 
 ## Ngoài phạm vi
 

@@ -747,6 +747,16 @@
             "The owner agreed to the scope, the order, the accordion and the slider on this date, then approved the written design: `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`. Why: both apps still need MUI for these controls (tooltip 99 uses, spinner 80, progress bar 24). D-24 had left the toggle group and progress indicators to the Little House plan; step 3 had left out the general tooltip and the slider. Radix Accordion was not chosen because no use in either app needs its one-open-at-a-time mode, and Radix Slider because every slider has a single value. The accordion of a company app was read for behaviour only; no code was copied. D-23 accepted two of the bugs for now; log a new entry when they are fixed.",
           tags: ["Components", "Release"],
         },
+        {
+          id: "D-31",
+          date: "2026-12-24",
+          decision:
+            "**The two layer limits accepted in D-23 are gone, and a popover decides its own outside press (`0.1.1`).** Focus set in a child's `useEffect` stays in a nested dialog, a popover or menu that is open when its dialog mounts is painted above it, and a press outside a popover is no longer swallowed after a menu or select inside it closes. `PopoverShell` uses `src/internal/useOutsidePress.ts` instead of Radix's outside-press listener.",
+          notes:
+            "Reverses the accepted limits of D-23. Causes: `ModalContentStart` stopped recording focus before the effects of later siblings; a child portal enters `body` before its parent's; opening a menu on `pointerdown` makes Radix re-register the popover's listener, and its 'inside' flag stays `true`. The hook compares the exact event instead of keeping a flag, and copies Radix's other rules (toasts are not outside, a non-left button closes at once, a press the page stopped does not close). The first version missed those rules and closed the popover, with an unsaved filter draft, when a toast was pressed: after a Radix update compare the hook with `usePointerDownOutside` again. Known differences, accepted: if the app stops `mousedown`, `pointerup` or `click` natively on `body`, `html` or the portal container, a press on a dialog's overlay does not close a popover inside it (Radix makes an exception for the overlay; Escape still works); a scripted click on an outside button that itself closes a controlled popover makes one extra `onOpenChange(false)` call. Only `tests/browser/layers.spec.ts` catches the stacking bug; jsdom does not.",
+          tags: ["Components", "Architecture"],
+          reverses: true,
+        },
       ];
 
       // <</DECISIONS>>
