@@ -1,5 +1,9 @@
 # @lcdkhoa/design-tokens
 
+## 0.1.1
+
+No changes in this release.
+
 ## 0.1.0
 
 First release of the shared design tokens, skins, CSS variables, and Tailwind CSS v4 preset for the `lcdkhoa` ecosystem.
