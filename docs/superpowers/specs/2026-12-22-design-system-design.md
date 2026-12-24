@@ -145,6 +145,8 @@ chỗ mỗi lựa chọn có bố cục của app. `ModernPopover` thêm ở bư
 
 `ModernSelect` nhận `options`, thay cho `ModernTextField select` + `MenuItem` (31 chỗ ở LH).
 
+Bước 6 thêm 8 component nữa: `2026-12-24-step-6-more-components-design.md` (D-30).
+
 ### 5.3 Không chuyển
 
 - **Nghiệp vụ, ở lại LH:** FavoriteButton, LessonTypeIcon, OrderStatusChip, PlanIcon, PremiumFeature, UpgradeModal,
