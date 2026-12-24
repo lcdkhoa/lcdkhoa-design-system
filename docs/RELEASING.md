@@ -30,7 +30,7 @@ Workflow chỉ đưa gói lên **khu chờ** của npm. Trước bước 5, chư
 3. Agent theo dõi workflow. Khi xong, agent gửi bạn hai lệnh `npm stage approve` kèm mã của từng gói. Bạn chạy và báo lại.
 4. Agent kiểm bản trên npm và mở PR ghi lại lần phát hành.
 
-Phiên bị ngắt giữa chừng thì gõ lại đúng lệnh cũ, agent làm tiếp từ bước đang dở.
+Phiên bị ngắt giữa chừng thì gõ lại đúng lệnh cũ, agent làm tiếp từ bước đang dở. Nhánh đã đẩy mà chưa có tag thì agent giữ nguyên commit đó, không tự thêm commit mới của `main`.
 
 ## Tự làm
 
@@ -100,10 +100,10 @@ Workflow chạy khoảng 2 đến 3 phút. Lệnh đầu không in ra số nào 
 ```powershell
 $RUN = gh run list --workflow publish.yml --branch "v$V" --limit 1 --json databaseId --jq ".[0].databaseId"; $RUN
 gh run watch $RUN --exit-status
-gh run view $RUN --log | Select-String '\+ @lcdkhoa/'
+gh run view $RUN --log | Select-String '\+ @lcdkhoa/|Z (SKIP|WAITING|ERROR):'
 ```
 
-Mỗi gói có một dòng `(staged with id …)`. Mã trong ngoặc là mã dùng ở bước sau.
+Mỗi gói có một dòng `(staged with id …)`. Mã trong ngoặc là mã dùng ở bước sau. Thấy `WAITING` hoặc `ERROR` thì xem bảng "Khi có lỗi", dù workflow có thể vẫn xanh.
 
 ### 5. Phát hành
 
@@ -127,14 +127,17 @@ Mọi dòng phải là `ok`. `WAIT` nghĩa là npm chưa cập nhật, chờ và
 
 ## Khi có lỗi
 
-| Thấy gì                                            | Làm gì                                                                                           |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `git push` báo 403                                 | Git đang dùng tài khoản khác. Làm lại phần "Chuẩn bị", rồi dùng `Push-Release`.                  |
-| Workflow đỏ vì mạng                                | `gh run rerun $RUN --failed`                                                                     |
-| Một gói lên khu chờ, gói kia lỗi                   | Chưa duyệt gói nào. Chạy lại như trên; gói đã chờ sẽ hiện `WAITING`, dùng mã của lần chạy trước. |
-| Thấy một mã lạ đang chờ                            | Đừng duyệt. `npm stage reject <mã>`.                                                             |
-| Đã duyệt `design-tokens` nhưng `ui` lỗi            | Chạy lại workflow: gói đã công khai được bỏ qua.                                                 |
-| Phát hiện lỗi trong gói sau khi gắn tag            | Từ chối các bản đang chờ, sửa qua PR và phát hành số mới. Không dời tag cũ.                      |
-| `verify.mjs` in `FAIL` ở workflow, tag hoặc commit | Gói trên npm không phải do lần phát hành này tạo ra. Dừng lại và tìm nguyên nhân ngay.           |
+| Thấy gì                                             | Làm gì                                                                                                                                                                  |
+| --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `git push` báo 403                                  | Git đang dùng tài khoản khác. Làm lại phần "Chuẩn bị", rồi dùng `Push-Release`.                                                                                         |
+| Workflow đỏ vì mạng                                 | `gh run rerun $RUN --failed`                                                                                                                                            |
+| Workflow đỏ vì tag không nằm trên `release/publish` | Commit đó có trên `main`: kiểm như bước 1, đưa `release/publish` lên nó rồi chạy lại workflow. Không có trên `main`: phát hành số mới.                                  |
+| Một gói lên khu chờ, gói kia lỗi                    | Chưa duyệt gói nào. Chạy lại như trên. Gói đã chờ sẽ hiện `WAITING`: lấy mã của nó bằng `gh run view $RUN --attempt 1 --log`, và mã đó phải trùng với `npm stage list`. |
+| Thấy một mã lạ đang chờ                             | Đừng duyệt. `npm stage reject <mã>`.                                                                                                                                    |
+| Đã duyệt `design-tokens` nhưng `ui` lỗi             | Chạy lại workflow: gói đã công khai được bỏ qua.                                                                                                                        |
+| Lỡ duyệt `ui` trước                                 | Duyệt `design-tokens` ngay. Trước đó `ui` bản mới chưa cài được.                                                                                                        |
+| `git tag` báo tag đã có                             | `git rev-parse "v$V"` phải in đúng commit của `release/publish`; đúng thì chỉ cần đẩy tag.                                                                              |
+| Phát hiện lỗi trong gói sau khi gắn tag             | Từ chối các bản đang chờ, sửa qua PR và phát hành số mới. Không dời tag cũ.                                                                                             |
+| `verify.mjs` in `FAIL` ở workflow, tag hoặc commit  | Gói trên npm không phải do lần phát hành này tạo ra. Dừng lại và tìm nguyên nhân ngay.                                                                                  |
 
 Chi tiết từng lỗi nằm trong `.claude/skills/publish/SKILL.md`.
