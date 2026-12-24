@@ -5,7 +5,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -148,6 +147,7 @@ interface ModalContentStartProps {
   returnChain: HTMLElement[];
   lastFocusedRef: RefObject<HTMLElement | null>;
   autoFocusedRef: RefObject<HTMLElement | null>;
+  removeFocusInRef: RefObject<(() => void) | null>;
   onFocusFirst: () => void;
   onFocusLast: () => void;
 }
@@ -162,11 +162,11 @@ function ModalContentStart({
   returnChain,
   lastFocusedRef,
   autoFocusedRef,
+  removeFocusInRef,
   onFocusFirst,
   onFocusLast,
 }: ModalContentStartProps) {
   const sentinelRef = useRef<HTMLSpanElement | null>(null);
-  const removeFocusInRef = useRef<(() => void) | null>(null);
 
   const attachSentinel = useCallback(
     (node: HTMLSpanElement | null) => {
@@ -202,7 +202,7 @@ function ModalContentStart({
       };
       removeFocusInRef.current = removeFocusIn;
     },
-    [autoFocusedRef],
+    [autoFocusedRef, removeFocusInRef],
   );
 
   useLayoutEffect(() => {
@@ -245,12 +245,7 @@ function ModalContentStart({
       removeFocusInRef.current?.();
       observer?.disconnect();
     };
-  }, [autoFocusedRef, lastFocusedRef, returnChain]);
-
-  useEffect(() => {
-    // Stop listening for initial autoFocus once the passive phase has settled.
-    removeFocusInRef.current?.();
-  }, []);
+  }, [autoFocusedRef, lastFocusedRef, removeFocusInRef, returnChain]);
 
   return (
     <span
@@ -319,6 +314,7 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
   const pendingEscapeRef = useRef<KeyboardEvent | null>(null);
   const lastFocusedRef = useRef<HTMLElement | null>(null);
   const autoFocusedRef = useRef<HTMLElement | null>(null);
+  const removeFocusInRef = useRef<(() => void) | null>(null);
   const overlayPressMayCloseRef = useRef(false);
   const popoversRef = useRef<Set<HTMLElement>>(new Set());
 
@@ -447,6 +443,7 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
           }}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            removeFocusInRef.current?.();
             const content = contentRef.current;
             if (!content) return;
             const recorded = autoFocusedRef.current;
@@ -484,6 +481,7 @@ function ModalLayer({ onClose, layer, className, style, dataAttrs, children }: M
             returnChain={returnChain}
             lastFocusedRef={lastFocusedRef}
             autoFocusedRef={autoFocusedRef}
+            removeFocusInRef={removeFocusInRef}
             onFocusFirst={focusFirstTabStop}
             onFocusLast={focusLastTabStop}
           />

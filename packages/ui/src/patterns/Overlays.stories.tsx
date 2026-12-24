@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import CopyIcon from "../icons/CopyIcon";
 import FilterIcon from "../icons/FilterIcon";
 import MoreVertIcon from "../icons/MoreVertIcon";
@@ -370,4 +370,36 @@ export const FormInDialog: Story = {
 
 export const FormInDrawer: Story = {
   render: () => <FormInDrawerDemo />,
+};
+
+function EffectFocusField() {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  return <ModernTextField ref={inputRef} label="Tên khoá học" labelPlacement="above" />;
+}
+
+function NestedDialogFocusDemo() {
+  const [outerOpen, setOuterOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+
+  return (
+    <StrictMode>
+      <ModernButton onClick={() => setOuterOpen(true)}>Mở hộp thoại ngoài</ModernButton>
+      <ModernDialog open={outerOpen} onClose={() => setOuterOpen(false)} title="Hộp thoại ngoài">
+        <ModernButton onClick={() => setInnerOpen(true)}>Mở hộp thoại trong</ModernButton>
+        <ModernDialog open={innerOpen} onClose={() => setInnerOpen(false)} title="Hộp thoại trong">
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <ModernButton buttonVariant="secondary">Nút đầu</ModernButton>
+            <EffectFocusField />
+          </div>
+        </ModernDialog>
+      </ModernDialog>
+    </StrictMode>
+  );
+}
+
+export const NestedDialogFocus: Story = {
+  render: () => <NestedDialogFocusDemo />,
 };

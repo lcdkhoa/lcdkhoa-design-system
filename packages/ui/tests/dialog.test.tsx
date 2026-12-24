@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernDialog } from "../src/components/ModernDialog";
@@ -906,5 +906,47 @@ describe("ModernFormDrawer", () => {
 
     await user.click(overlay as Element);
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Nested dialog effect focus", () => {
+  it("keeps focus set in a child's useEffect under StrictMode", async () => {
+    const user = userEvent.setup();
+
+    function EffectFocusInput() {
+      const ref = useRef<HTMLInputElement | null>(null);
+      useEffect(() => {
+        ref.current?.focus();
+      }, []);
+      return <input ref={ref} aria-label="Course name" />;
+    }
+
+    function NestedDemo() {
+      const [outerOpen, setOuterOpen] = useState(false);
+      const [innerOpen, setInnerOpen] = useState(false);
+      return (
+        <StrictMode>
+          <ModernUIProvider locale="en">
+            <ModernButton onClick={() => setOuterOpen(true)}>Open outer</ModernButton>
+            <ModernDialog open={outerOpen} onClose={() => setOuterOpen(false)} title="Outer">
+              <ModernButton onClick={() => setInnerOpen(true)}>Open inner</ModernButton>
+              <ModernDialog open={innerOpen} onClose={() => setInnerOpen(false)} title="Inner">
+                <ModernButton>First button</ModernButton>
+                <EffectFocusInput />
+              </ModernDialog>
+            </ModernDialog>
+          </ModernUIProvider>
+        </StrictMode>
+      );
+    }
+
+    render(<NestedDemo />);
+    await user.click(screen.getByRole("button", { name: "Open outer" }));
+    await user.click(screen.getByRole("button", { name: "Open inner" }));
+
+    const input = screen.getByRole("textbox", { name: "Course name" });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input);
+    });
   });
 });
