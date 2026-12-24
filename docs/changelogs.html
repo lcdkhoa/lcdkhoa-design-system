@@ -738,6 +738,15 @@
             "The owner agreed on this date, before `0.1.0`. A `v*` tag starts the publish workflow, and D-17 allows only merges of `main` on that branch. Fast-forward and merge still work. Not done: the branch ruleset does not require a pull request, so a direct push by someone with write access is still possible; `lcdkhoa` is the only collaborator today. When an admin pushes a tag, GitHub prints `Cannot create ref due to creations being restricted` and still accepts it: that is the bypass, not an error.",
           tags: ["Release", "Process"],
         },
+        {
+          id: "D-30",
+          date: "2026-12-24",
+          decision:
+            "**Step 6 adds eight components and fixes the three known layer bugs before the library goes into Little House.** New: `ModernTooltip`, `ModernAccordion`, `ModernAvatar`, `ModernSpinner`, `ModernProgressBar`, `ModernToggleGroup`, `ModernSlider`, `ModernDrawer`, plus missing icons. The accordion is our own button and panel, the slider is a native range input, and no dependency is added. Order: the bug fixes as `0.1.1`, then two pull requests of components as `0.2.0`.",
+          notes:
+            "The owner agreed to the scope, the order, the accordion and the slider on this date; the written design still waits for approval: `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`. Why: both apps still need MUI for these controls (tooltip 99 uses, spinner 80, progress bar 24). D-24 had left the toggle group and progress indicators to the Little House plan; step 3 had left out the general tooltip and the slider. Radix Accordion was not chosen because no use in either app needs its one-open-at-a-time mode, and Radix Slider because every slider has a single value. The accordion of a company app was read for behaviour only; no code was copied. D-23 accepted two of the bugs for now; log a new entry when they are fixed.",
+          tags: ["Components", "Release"],
+        },
       ];
 
       // <</DECISIONS>>
