@@ -18,6 +18,8 @@ import { ModernSearchBar } from "../components/ModernSearchBar";
 import { ModernSelect } from "../components/ModernSelect";
 import { ModernSnackbar } from "../components/ModernSnackbar";
 import { ModernTextField } from "../components/ModernTextField";
+import { ModernTooltip } from "../components/ModernTooltip";
+import UserCircleIcon from "../icons/UserCircleIcon";
 
 const meta: Meta = {
   title: "Patterns/Overlays",
@@ -560,4 +562,36 @@ function LayersInPopoverDemo() {
 
 export const LayersInPopover: Story = {
   render: () => <LayersInPopoverDemo />,
+};
+
+export const TooltipOnTrigger: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 16, alignItems: "center", padding: 64 }}>
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu tài khoản">
+            <ModernIconButton label="Tài khoản">
+              <UserCircleIcon size={20} />
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[
+          { key: "profile", label: "Hồ sơ" },
+          { key: "settings", label: "Cài đặt" },
+        ]}
+      />
+      <ModernPopover
+        trigger={
+          <ModernTooltip title="Lọc danh sách">
+            <ModernIconButton label="Bộ lọc">
+              <FilterIcon size={20} />
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+      >
+        <div style={{ padding: 12 }}>Nội dung bộ lọc</div>
+      </ModernPopover>
+      <ModernButton buttonVariant="secondary">Nút khác</ModernButton>
+    </div>
+  ),
 };

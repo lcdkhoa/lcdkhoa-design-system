@@ -1,7 +1,17 @@
 "use client";
 
 import { Slot } from "@radix-ui/react-slot";
-import type { ReactElement, ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from "react";
 import { hasContent } from "../../internal/hasContent";
 import { Tooltip, type TooltipPlacement } from "../../internal/Tooltip";
 
@@ -13,23 +23,110 @@ export interface ModernTooltipProps {
   children: ReactElement;
 }
 
+interface ForwardedTriggerProps {
+  "aria-expanded"?: boolean | "true" | "false";
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  ref?: Ref<HTMLElement>;
+  [key: string]: unknown;
+}
+
+function assignRef(target: Ref<HTMLElement> | undefined, node: HTMLElement | null) {
+  if (!target) return;
+  if (typeof target === "function") {
+    target(node);
+  } else {
+    (target as { current: HTMLElement | null }).current = node;
+  }
+}
+
 /**
  * General tooltip wrapping an interactive element (or a `<span>` around a disabled button).
  * Forwards extra props and `ref` from an outer menu or popover trigger onto the child.
  */
 export function ModernTooltip(props: ModernTooltipProps) {
-  const { title, placement = "top", children, ...forwarded } = props;
+  const { title, placement = "top", children, ...rest } = props;
+  const forwarded = rest as ForwardedTriggerProps;
+  const {
+    "aria-expanded": ariaExpanded,
+    onBlur: forwardedOnBlur,
+    ref: forwardedRef,
+    ...slotProps
+  } = forwarded;
+
   const empty = !hasContent(title);
+  const isExpanded = ariaExpanded === true || ariaExpanded === "true";
+
+  const triggerNodeRef = useRef<HTMLElement | null>(null);
+  const wasExpandedRef = useRef(isExpanded);
+  const isExpandedRef = useRef(isExpanded);
+  isExpandedRef.current = isExpanded;
+  const [suppressFocus, setSuppressFocus] = useState(isExpanded);
+
+  useLayoutEffect(() => {
+    const wasExpanded = wasExpandedRef.current;
+    wasExpandedRef.current = isExpanded;
+    if (isExpanded) {
+      setSuppressFocus(true);
+    } else if (wasExpanded) {
+      setSuppressFocus(true);
+    }
+  }, [isExpanded]);
+
+  useEffect(() => {
+    if (isExpanded || !suppressFocus) return;
+    // Ignore focus that is still inside a closing menu or on document.body so
+    // close auto-focus back onto the trigger stays suppressed. Clear immediately
+    // once focus settles on any other live element (e.g. clicking another button
+    // to close a popover, or Tabbing away).
+    const isOtherTarget = (node: Element | null): boolean => {
+      if (!node || !node.isConnected) return false;
+      if (node === document.body || node === triggerNodeRef.current) return false;
+      if (node.closest('[role="menu"]')) return false;
+      return true;
+    };
+    if (isOtherTarget(document.activeElement)) {
+      setSuppressFocus(false);
+      return;
+    }
+    const handleFocusIn = (event: globalThis.FocusEvent) => {
+      if (event.target instanceof Element && isOtherTarget(event.target)) {
+        setSuppressFocus(false);
+      }
+    };
+    document.addEventListener("focusin", handleFocusIn, true);
+    return () => document.removeEventListener("focusin", handleFocusIn, true);
+  }, [isExpanded, suppressFocus]);
+
+  const setComposedRef = useCallback(
+    (node: HTMLElement | null) => {
+      triggerNodeRef.current = node;
+      assignRef(forwardedRef, node);
+    },
+    [forwardedRef],
+  );
+
+  const handleBlur = useCallback(
+    (event: FocusEvent<HTMLElement>) => {
+      if (!isExpandedRef.current) {
+        setSuppressFocus(false);
+      }
+      forwardedOnBlur?.(event);
+    },
+    [forwardedOnBlur],
+  );
 
   return (
     <Tooltip
       content={title}
       placement={placement}
-      disabled={empty}
+      disabled={empty || isExpanded}
       openOnFocus="keyboard"
+      suppressFocusOpen={isExpanded || suppressFocus}
       describeByTooltip="auto"
     >
-      <Slot {...forwarded}>{children}</Slot>
+      <Slot {...slotProps} aria-expanded={ariaExpanded} onBlur={handleBlur} ref={setComposedRef}>
+        {children}
+      </Slot>
     </Tooltip>
   );
 }

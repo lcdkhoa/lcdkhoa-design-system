@@ -5,11 +5,13 @@ import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernFilter } from "../src/components/ModernFilter";
+import { ModernIconButton } from "../src/components/ModernIconButton";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernMenu } from "../src/components/ModernMenu";
 import { ModernPopover } from "../src/components/ModernPopover";
 import { ModernSelect } from "../src/components/ModernSelect";
 import { ModernSnackbar } from "../src/components/ModernSnackbar";
+import { ModernTooltip } from "../src/components/ModernTooltip";
 import { PopoverShell } from "../src/internal/PopoverShell";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
@@ -530,5 +532,49 @@ describe("ModernPopover", () => {
     fireEvent.click(outside);
     expect(onOpenChange).toHaveBeenCalledTimes(1);
     expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("reads aria-labelledby from a button wrapped in ModernTooltip (with and without id)", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    const first = render(
+      <ModernPopover
+        trigger={
+          <ModernTooltip title="Lọc danh sách">
+            <ModernIconButton id="my-popover-btn" label="Bộ lọc" onClick={onClick}>
+              <span>F</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+      >
+        <p>Nội dung bộ lọc</p>
+      </ModernPopover>,
+    );
+
+    const btnWithId = screen.getByRole("button", { name: "Bộ lọc" });
+    await user.click(btnWithId);
+    const dialog1 = await screen.findByRole("dialog");
+    expect(dialog1.getAttribute("aria-labelledby")).toBe("my-popover-btn");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    render(
+      <ModernPopover
+        trigger={
+          <ModernTooltip title="Xem thông báo">
+            <ModernIconButton label="Thông báo">
+              <span>B</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+      >
+        <p>Nội dung thông báo</p>
+      </ModernPopover>,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Thông báo" }));
+    const dialog2 = await screen.findByRole("dialog", { name: "Thông báo" });
+    expect(dialog2).toBeTruthy();
   });
 });

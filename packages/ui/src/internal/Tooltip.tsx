@@ -34,6 +34,8 @@ export interface TooltipProps {
   disabled?: boolean;
   /** "keyboard": focus opens the tooltip only when the trigger matches :focus-visible. */
   openOnFocus?: "always" | "keyboard";
+  /** When true, focus does not open the tooltip (mouse hover still does). */
+  suppressFocusOpen?: boolean;
   children: ReactElement;
 }
 
@@ -104,6 +106,7 @@ export function Tooltip({
   describeByTooltip = true,
   disabled = false,
   openOnFocus = "always",
+  suppressFocusOpen = false,
   children,
 }: TooltipProps) {
   const { portalContainer } = useModernUI();
@@ -112,6 +115,8 @@ export function Tooltip({
   const keepOnClickRef = useRef(false);
   const suppressFocusOpenRef = useRef(false);
   const pointerHoverRef = useRef(false);
+  const closePointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastCloseSignalRef = useRef(closeSignal);
@@ -124,6 +129,8 @@ export function Tooltip({
 
   useEffect(() => {
     if (disabled) {
+      pointerHoverRef.current = false;
+      closePointerPosRef.current = lastPointerPosRef.current;
       closeTooltip();
     }
   }, [disabled, closeTooltip]);
@@ -152,8 +159,9 @@ export function Tooltip({
     (next: boolean) => {
       if (next) {
         if (disabled || suppressFocusOpenRef.current) return;
-        if (openOnFocus === "keyboard" && !pointerHoverRef.current) {
-          if (!matchesFocusVisible(triggerRef.current)) return;
+        if (!pointerHoverRef.current) {
+          if (suppressFocusOpen) return;
+          if (openOnFocus === "keyboard" && !matchesFocusVisible(triggerRef.current)) return;
         }
         setOpen(true);
         return;
@@ -166,7 +174,7 @@ export function Tooltip({
       }
       setOpen(false);
     },
-    [disabled, openOnClick, openOnFocus],
+    [disabled, openOnClick, openOnFocus, suppressFocusOpen],
   );
 
   // Close pinned tooltip when tapping/clicking outside trigger and content.
@@ -249,11 +257,24 @@ export function Tooltip({
           asChild
           ref={setTriggerRef}
           onPointerEnter={(event) => {
-            if (event.pointerType === "mouse") {
-              pointerHoverRef.current = true;
-            }
+            if (event.pointerType !== "mouse") return;
+            const prev = closePointerPosRef.current;
+            if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
+            closePointerPosRef.current = null;
+            pointerHoverRef.current = true;
           }}
-          onPointerDown={() => {
+          onPointerMove={(event) => {
+            if (event.pointerType !== "mouse") return;
+            lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
+            const prev = closePointerPosRef.current;
+            if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
+            closePointerPosRef.current = null;
+            pointerHoverRef.current = true;
+          }}
+          onPointerDown={(event) => {
+            if (event.pointerType === "mouse") {
+              lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
+            }
             if (keepOpenOnClick || openOnClick) {
               keepOnClickRef.current = true;
             }
