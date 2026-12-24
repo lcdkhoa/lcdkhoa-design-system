@@ -92,6 +92,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Đo tương phản của viền focus phải trộn mọi lớp nền trong suốt lên nền đục thật bên dưới; trộn lên nền trắng cho kết quả sai ở skin tối.
 - Radix ẩn trang sau menu và danh sách bằng `aria-hidden`, không dùng `inert`. Axe báo `aria-hidden-focus`; test tắt riêng luật này cho hai loại đó và kiểm rằng Tab không ra ngoài.
 - Chạy `test:browser` riêng. Chạy cùng `smoke` từng làm một test hết giờ.
+- Bấm ra ngoài một lớp nổi thì dùng `pressOutside` trong `tests/browser/stories.ts`. Radix và `useOutsidePress` gắn bộ nghe trong `setTimeout` sau khi lớp dựng, nên `mouse.click` ngay khi lớp vừa hiện bị bỏ lỡ (đo: 17/20 lần, chờ 100ms thì 0/20) và CI đỏ lúc có lúc không.
 - Trên Windows, một test có thể hết giờ 15 giây ở `openStory` vì trình duyệt báo `net::ERR_ADDRESS_IN_USE` khi tải file JS (máy hết cổng mạng tạm sau hàng nghìn kết nối, gặp một lần ngày 2026-12-24). Tìm dòng đó trong `trace.zip` trước khi nghi component, rồi chạy lại cả bộ.
 
 ### Phát hành
