@@ -306,4 +306,56 @@ describe("ModernTooltip", () => {
     expect(tokens.filter((t) => t === tipId)).toHaveLength(1);
     expect(new Set(tokens).size).toBe(tokens.length);
   });
+
+  it("does not leave dangling aria-describedby when title becomes empty or aria-expanded becomes true while open", async () => {
+    const user = userEvent.setup();
+    const TriggerTooltip = ({ title, expanded }: { title: string; expanded?: boolean }) => (
+      <ModernTooltip title={title} {...({ "aria-expanded": expanded } as object)}>
+        <button type="button" aria-describedby="hint-keep">
+          Nút
+        </button>
+      </ModernTooltip>
+    );
+
+    const { rerender } = render(
+      <>
+        <span id="hint-keep">Mẹo</span>
+        <TriggerTooltip title="Mô tả khác" />
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Nút" });
+    await user.tab();
+    await screen.findByRole("tooltip");
+    expect(button.getAttribute("aria-describedby")).toContain("hint-keep");
+
+    // Title becomes empty while open
+    rerender(
+      <>
+        <span id="hint-keep">Mẹo</span>
+        <TriggerTooltip title="" />
+      </>,
+    );
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(button.getAttribute("aria-describedby")).toBe("hint-keep");
+
+    // Reopen by refocusing, then aria-expanded turns true at the same time title changes
+    rerender(
+      <>
+        <span id="hint-keep">Mẹo</span>
+        <TriggerTooltip title="Mô tả mới" />
+      </>,
+    );
+    await user.tab();
+    await user.tab({ shift: true });
+    await screen.findByRole("tooltip");
+
+    rerender(
+      <>
+        <span id="hint-keep">Mẹo</span>
+        <TriggerTooltip title="Mô tả khác nữa" expanded={true} />
+      </>,
+    );
+    expect(screen.queryByRole("tooltip")).toBeNull();
+    expect(button.getAttribute("aria-describedby")).toBe("hint-keep");
+  });
 });

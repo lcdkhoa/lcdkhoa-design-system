@@ -229,4 +229,62 @@ describe("ModernAccordion", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đóng A" }));
     expect(document.activeElement).toBe(outsideInput);
   });
+
+  it("returns focus to trigger when focused child unmounts in the same commit as close (both keepMounted values)", () => {
+    for (const keepMounted of [true, false]) {
+      function SameCommitClose() {
+        const [open, setOpen] = useState(true);
+        return (
+          <ModernAccordion
+            title={keepMounted ? "Cùng commit giữ" : "Cùng commit gỡ"}
+            open={open}
+            onOpenChange={setOpen}
+            keepMounted={keepMounted}
+          >
+            {open ? (
+              <button type="button" onClick={() => setOpen(false)}>
+                Lưu
+              </button>
+            ) : null}
+          </ModernAccordion>
+        );
+      }
+
+      const { unmount } = render(<SameCommitClose />);
+      const trigger = screen.getByRole("button", {
+        name: keepMounted ? "Cùng commit giữ" : "Cùng commit gỡ",
+      });
+      const saveBtn = screen.getByRole("button", { name: "Lưu" });
+      saveBtn.focus();
+      expect(document.activeElement).toBe(saveBtn);
+      fireEvent.click(saveBtn);
+      expect(document.activeElement).toBe(trigger);
+      unmount();
+    }
+  });
+
+  it("does not steal focus from an autoFocus element mounted outside in the same commit", () => {
+    function AutoFocusOutside() {
+      const [open, setOpen] = useState(true);
+      return (
+        <div>
+          <ModernAccordion title="Khối đóng" open={open} onOpenChange={setOpen}>
+            {open ? (
+              <button type="button" onClick={() => setOpen(false)}>
+                Hoàn tất
+              </button>
+            ) : null}
+          </ModernAccordion>
+          {!open ? <input autoFocus aria-label="Ô mới" /> : null}
+        </div>
+      );
+    }
+
+    render(<AutoFocusOutside />);
+    const doneBtn = screen.getByRole("button", { name: "Hoàn tất" });
+    doneBtn.focus();
+    fireEvent.click(doneBtn);
+    const newInput = screen.getByLabelText("Ô mới");
+    expect(document.activeElement).toBe(newInput);
+  });
 });

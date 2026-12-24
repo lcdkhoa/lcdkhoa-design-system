@@ -184,4 +184,23 @@ test.describe("ModernAccordion browser behavior", () => {
     expect(Math.abs(headerInnerHeight - triggerBox.height)).toBeLessThan(1);
     checkErrors();
   });
+
+  test("returns focus to trigger when focused button unmounts in same commit as close", async ({
+    page,
+  }) => {
+    for (const [storyId, label] of [
+      ["components-modernaccordion--same-commit-unmount-keep-mounted", "Cùng commit (giữ DOM)"],
+      ["components-modernaccordion--same-commit-unmount-lazy", "Cùng commit (gỡ DOM)"],
+    ] as const) {
+      const checkErrors = await openStory(page, storyId);
+      const trigger = page.getByRole("button", { name: label });
+      const saveBtn = page.getByRole("button", { name: "Lưu" });
+
+      await saveBtn.focus();
+      await page.keyboard.press("Enter");
+      await expect(trigger).toHaveAttribute("aria-expanded", "false");
+      await expect(trigger).toBeFocused();
+      checkErrors();
+    }
+  });
 });

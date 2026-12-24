@@ -3,7 +3,6 @@
 import {
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
   type HTMLAttributes,
@@ -11,6 +10,7 @@ import {
   type Ref,
 } from "react";
 import ChevronIcon from "../../icons/ChevronIcon";
+import { FocusReturnGuard } from "../../internal/FocusReturnGuard";
 import styles from "./ModernAccordion.module.css";
 
 export interface ModernAccordionProps extends Omit<HTMLAttributes<HTMLDivElement>, "title"> {
@@ -58,7 +58,6 @@ export function ModernAccordion({
   const panelId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const prevOpenRef = useRef(isOpen);
 
   // Track whether children should be rendered (for keepMounted={false}) and
   // whether the open transition has finished (so overflow: visible does not
@@ -83,17 +82,6 @@ export function ModernAccordion({
     }, CLOSE_UNMOUNT_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [isOpen, keepMounted]);
-
-  useLayoutEffect(() => {
-    const wasOpen = prevOpenRef.current;
-    prevOpenRef.current = isOpen;
-    if (wasOpen && !isOpen) {
-      const active = document.activeElement;
-      if (active && panelRef.current?.contains(active)) {
-        triggerRef.current?.focus();
-      }
-    }
-  }, [isOpen]);
 
   const handleToggle = () => {
     if (disabled) return;
@@ -144,7 +132,11 @@ export function ModernAccordion({
       </div>
       <div ref={panelRef} id={panelId} className={styles.panel} inert={!isOpen}>
         <div className={styles.panelInner}>
-          <div className={styles.body}>{shouldRenderChildren ? children : null}</div>
+          <div className={styles.body}>
+            <FocusReturnGuard open={isOpen} panelRef={panelRef} triggerRef={triggerRef}>
+              {shouldRenderChildren ? children : null}
+            </FocusReturnGuard>
+          </div>
         </div>
       </div>
     </div>

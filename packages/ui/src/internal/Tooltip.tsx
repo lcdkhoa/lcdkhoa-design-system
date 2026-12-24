@@ -231,10 +231,10 @@ export function Tooltip({
 
   // Sync Radix's auto-added aria-describedby when tooltip mirrors or stops mirroring the trigger name.
   useLayoutEffect(() => {
-    if (describeByTooltip !== true && open) {
+    if (describeByTooltip !== true && open && !disabled) {
       syncDescribedBy(contentRef.current);
     }
-  }, [describeByTooltip, open, syncDescribedBy]);
+  }, [describeByTooltip, open, disabled, syncDescribedBy]);
 
   const setTriggerRef = useCallback((node: HTMLElement | null) => {
     triggerRef.current = node;

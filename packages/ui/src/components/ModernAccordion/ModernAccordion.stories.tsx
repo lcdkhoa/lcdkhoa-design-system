@@ -216,3 +216,27 @@ export const TallActions: Story = {
     </div>
   ),
 };
+
+function SameCommitUnmountDemo({ keepMounted }: { keepMounted: boolean }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div style={{ maxWidth: 480 }}>
+      <ModernAccordion
+        title={keepMounted ? "Cùng commit (giữ DOM)" : "Cùng commit (gỡ DOM)"}
+        open={open}
+        onOpenChange={setOpen}
+        keepMounted={keepMounted}
+      >
+        {open ? <ModernButton onClick={() => setOpen(false)}>Lưu</ModernButton> : null}
+      </ModernAccordion>
+    </div>
+  );
+}
+
+export const SameCommitUnmountKeepMounted: Story = {
+  render: () => <SameCommitUnmountDemo keepMounted />,
+};
+
+export const SameCommitUnmountLazy: Story = {
+  render: () => <SameCommitUnmountDemo keepMounted={false} />,
+};

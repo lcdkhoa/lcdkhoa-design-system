@@ -1,6 +1,6 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useEffect, useRef, useState } from "react";
+import { Profiler, StrictMode, useEffect, useRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -439,11 +439,10 @@ describe("ModernImportButton", () => {
     expect(menu.getAttribute("aria-labelledby")).toBe("two");
   });
 
-  it("does not trigger an extra render on mount when trigger has no tooltip", () => {
-    let renders = 0;
-    function MenuSpy() {
-      renders += 1;
-      return (
+  it("does not trigger an extra commit on mount when trigger has no tooltip", () => {
+    const phases: string[] = [];
+    render(
+      <Profiler id="menu-mount" onRender={(_id, phase) => phases.push(phase)}>
         <ModernMenu
           trigger={
             <button id="plain-btn" type="button">
@@ -452,9 +451,8 @@ describe("ModernImportButton", () => {
           }
           items={[{ key: "a", label: "A" }]}
         />
-      );
-    }
-    render(<MenuSpy />);
-    expect(renders).toBe(1);
+      </Profiler>,
+    );
+    expect(phases).toEqual(["mount"]);
   });
 });
