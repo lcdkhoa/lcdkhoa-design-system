@@ -1,6 +1,6 @@
 # Bước 6: thêm 8 component và sửa ba lỗi lớp nổi — thiết kế
 
-Ngày: 2026-12-24. Trạng thái: **chờ owner duyệt bản viết**. Owner đã đồng ý phạm vi, thứ tự và hướng dựng (D-30).
+Ngày: 2026-12-24. Trạng thái: **owner đã duyệt (2026-12-24)**, gồm phạm vi, thứ tự và hướng dựng (D-30).
 Bổ sung cho `2026-12-22-design-system-design.md`; mọi quy ước ở đó vẫn áp dụng.
 
 Ký hiệu: **[Owner]** = owner đã chốt. **[Đề xuất]** = người viết tự quyết, owner có thể đổi.
