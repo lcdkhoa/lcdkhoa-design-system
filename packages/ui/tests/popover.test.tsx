@@ -1,5 +1,8 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernPopover } from "../src/components/ModernPopover";
@@ -162,5 +165,37 @@ describe("ModernPopover", () => {
     });
     expect(screen.getByText("Nội dung ngoài")).toBeTruthy();
     expect(onWrapperClick).not.toHaveBeenCalled();
+  });
+
+  it("hydrates cleanly with open=true without console errors (normal and StrictMode)", async () => {
+    for (const strict of [false, true]) {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const element = (
+        <ModernPopover open aria-label="Gợi ý" trigger={<button type="button">Mở gợi ý</button>}>
+          <p>Nội dung gợi ý</p>
+        </ModernPopover>
+      );
+      const tree = strict ? <StrictMode>{element}</StrictMode> : element;
+
+      let root: ReturnType<typeof hydrateRoot> | null = null;
+      try {
+        container.innerHTML = renderToString(tree);
+        await act(async () => {
+          root = hydrateRoot(container, tree);
+        });
+        await waitFor(() => {
+          expect(screen.getByRole("dialog", { name: "Gợi ý" })).not.toBeNull();
+        });
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        await act(async () => {
+          root?.unmount();
+        });
+        container.remove();
+        errorSpy.mockRestore();
+      }
+    }
   });
 });

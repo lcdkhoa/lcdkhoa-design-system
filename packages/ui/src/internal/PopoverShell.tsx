@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useRef,
+  useState,
   type CSSProperties,
   type ReactElement,
   type ReactNode,
@@ -15,6 +16,7 @@ import panelStyles from "./FloatingPanel.module.css";
 import { ModalPopoverContext } from "./modalPopoverContext";
 import { overlayEventBlockers } from "./overlayEvents";
 import styles from "./PopoverShell.module.css";
+import { useLayerOpen } from "./useLayerOpen";
 import { useTriggerId } from "./useTriggerId";
 
 export interface PopoverShellProps {
@@ -51,6 +53,17 @@ export function PopoverShell({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
 
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
+  const isOpen = open !== undefined ? open : uncontrolledOpen;
+  const renderedOpen = useLayerOpen(isOpen);
+
+  const setOpen = (next: boolean) => {
+    if (open === undefined) {
+      setUncontrolledOpen(next);
+    }
+    onOpenChange?.(next);
+  };
+
   const setContentRef = useCallback(
     (node: HTMLDivElement | null) => {
       contentRef.current = node;
@@ -65,7 +78,7 @@ export function PopoverShell({
     .join(" ");
 
   return (
-    <Popover.Root open={open} onOpenChange={onOpenChange} modal={modal}>
+    <Popover.Root open={renderedOpen} onOpenChange={setOpen} modal={modal}>
       <Popover.Trigger asChild id={triggerId} ref={triggerRef}>
         {trigger}
       </Popover.Trigger>

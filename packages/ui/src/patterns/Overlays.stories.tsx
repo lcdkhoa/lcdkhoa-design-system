@@ -403,3 +403,76 @@ function NestedDialogFocusDemo() {
 export const NestedDialogFocus: Story = {
   render: () => <NestedDialogFocusDemo />,
 };
+
+function OpenOnMountPopover() {
+  const [open, setOpen] = useState(true);
+  return (
+    <ModernPopover
+      open={open}
+      onOpenChange={setOpen}
+      aria-label="Gợi ý"
+      trigger={<ModernButton buttonVariant="secondary">Mở gợi ý</ModernButton>}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12 }}>
+        <p style={{ margin: 0 }}>Khung nổi mở sẵn cùng lớp chứa nó.</p>
+        <ModernButton onClick={() => setOpen(false)}>Đã hiểu</ModernButton>
+      </div>
+    </ModernPopover>
+  );
+}
+
+function OpenOnMountMenu() {
+  const [open, setOpen] = useState(true);
+  return (
+    <ModernMenu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn</ModernButton>}
+      items={[{ key: "copy", label: "Sao chép", icon: <CopyIcon size={18} /> }]}
+    />
+  );
+}
+
+function LayersOpenOnMountDemo() {
+  const [active, setActive] = useState<
+    "none" | "dialog-popover" | "drawer-popover" | "dialog-menu"
+  >("none");
+
+  return (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <ModernButton onClick={() => setActive("dialog-popover")}>
+        Hộp thoại có khung nổi
+      </ModernButton>
+      <ModernButton onClick={() => setActive("drawer-popover")}>Ngăn kéo có khung nổi</ModernButton>
+      <ModernButton onClick={() => setActive("dialog-menu")}>Hộp thoại có menu</ModernButton>
+
+      <ModernDialog
+        open={active === "dialog-popover"}
+        onClose={() => setActive("none")}
+        title="Hộp thoại có khung nổi"
+      >
+        <OpenOnMountPopover />
+      </ModernDialog>
+
+      <ModernFormDrawer
+        open={active === "drawer-popover"}
+        onClose={() => setActive("none")}
+        title="Ngăn kéo có khung nổi"
+      >
+        <OpenOnMountPopover />
+      </ModernFormDrawer>
+
+      <ModernDialog
+        open={active === "dialog-menu"}
+        onClose={() => setActive("none")}
+        title="Hộp thoại có menu"
+      >
+        <OpenOnMountMenu />
+      </ModernDialog>
+    </div>
+  );
+}
+
+export const LayersOpenOnMount: Story = {
+  render: () => <LayersOpenOnMountDemo />,
+};
