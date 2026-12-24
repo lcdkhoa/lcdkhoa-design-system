@@ -439,37 +439,41 @@ function LayersOpenOnMountDemo() {
   >("none");
 
   return (
-    <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-      <ModernButton onClick={() => setActive("dialog-popover")}>
-        Hộp thoại có khung nổi
-      </ModernButton>
-      <ModernButton onClick={() => setActive("drawer-popover")}>Ngăn kéo có khung nổi</ModernButton>
-      <ModernButton onClick={() => setActive("dialog-menu")}>Hộp thoại có menu</ModernButton>
+    <StrictMode>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <ModernButton onClick={() => setActive("dialog-popover")}>
+          Hộp thoại có khung nổi
+        </ModernButton>
+        <ModernButton onClick={() => setActive("drawer-popover")}>
+          Ngăn kéo có khung nổi
+        </ModernButton>
+        <ModernButton onClick={() => setActive("dialog-menu")}>Hộp thoại có menu</ModernButton>
 
-      <ModernDialog
-        open={active === "dialog-popover"}
-        onClose={() => setActive("none")}
-        title="Hộp thoại có khung nổi"
-      >
-        <OpenOnMountPopover />
-      </ModernDialog>
+        <ModernDialog
+          open={active === "dialog-popover"}
+          onClose={() => setActive("none")}
+          title="Hộp thoại có khung nổi"
+        >
+          <OpenOnMountPopover />
+        </ModernDialog>
 
-      <ModernFormDrawer
-        open={active === "drawer-popover"}
-        onClose={() => setActive("none")}
-        title="Ngăn kéo có khung nổi"
-      >
-        <OpenOnMountPopover />
-      </ModernFormDrawer>
+        <ModernFormDrawer
+          open={active === "drawer-popover"}
+          onClose={() => setActive("none")}
+          title="Ngăn kéo có khung nổi"
+        >
+          <OpenOnMountPopover />
+        </ModernFormDrawer>
 
-      <ModernDialog
-        open={active === "dialog-menu"}
-        onClose={() => setActive("none")}
-        title="Hộp thoại có menu"
-      >
-        <OpenOnMountMenu />
-      </ModernDialog>
-    </div>
+        <ModernDialog
+          open={active === "dialog-menu"}
+          onClose={() => setActive("none")}
+          title="Hộp thoại có menu"
+        >
+          <OpenOnMountMenu />
+        </ModernDialog>
+      </div>
+    </StrictMode>
   );
 }
 
@@ -478,27 +482,40 @@ export const LayersOpenOnMount: Story = {
 };
 
 function DisplayOptionsPopover() {
+  const [toastOpen, setToastOpen] = useState(false);
+
   return (
-    <ModernPopover
-      aria-label="Tuỳ chọn hiển thị"
-      width={260}
-      trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn hiển thị</ModernButton>}
-    >
-      <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
-        <ModernMenu
-          trigger={<ModernButton buttonVariant="secondary">Sắp xếp</ModernButton>}
-          items={[{ key: "newest", label: "Mới nhất" }]}
-        />
-        <ModernSelect
-          label="Trạng thái"
-          defaultValue="all"
-          options={[
-            { value: "all", label: "Tất cả" },
-            { value: "active", label: "Đang hoạt động" },
-          ]}
-        />
-      </div>
-    </ModernPopover>
+    <>
+      <ModernPopover
+        aria-label="Tuỳ chọn hiển thị"
+        width={260}
+        trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn hiển thị</ModernButton>}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
+          <ModernMenu
+            trigger={<ModernButton buttonVariant="secondary">Sắp xếp</ModernButton>}
+            items={[{ key: "newest", label: "Mới nhất" }]}
+          />
+          <ModernSelect
+            label="Trạng thái"
+            defaultValue="all"
+            options={[
+              { value: "all", label: "Tất cả" },
+              { value: "active", label: "Đang hoạt động" },
+            ]}
+          />
+          <ModernButton onClick={() => setToastOpen(true)}>Lưu tuỳ chọn</ModernButton>
+        </div>
+      </ModernPopover>
+      <ModernSnackbar
+        open={toastOpen}
+        severity="success"
+        message="Đã lưu tuỳ chọn."
+        showClose
+        autoHideDuration={null}
+        onClose={() => setToastOpen(false)}
+      />
+    </>
   );
 }
 

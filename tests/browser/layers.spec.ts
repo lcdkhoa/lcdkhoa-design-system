@@ -211,3 +211,21 @@ test("an outside press still reaches the page", async ({ page }) => {
 
   finish();
 });
+
+test("pressing a toast keeps the popover open", async ({ page }) => {
+  const finish = await openStory(page, "patterns-overlays--layers-in-popover");
+
+  await page.getByRole("button", { name: "Tuỳ chọn hiển thị" }).click();
+  const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
+  await expect(popover).toBeVisible();
+
+  await popover.getByRole("button", { name: "Lưu tuỳ chọn" }).click();
+  const toastMessage = page.getByText("Đã lưu tuỳ chọn.");
+  await expect(toastMessage).toBeVisible();
+
+  await page.getByRole("button", { name: "Đóng" }).click();
+  await expect(toastMessage).toBeHidden();
+  await expect(popover).toBeVisible();
+
+  finish();
+});
