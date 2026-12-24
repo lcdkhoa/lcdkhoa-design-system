@@ -136,6 +136,8 @@ const MUST_BE_CLIENT = [
   "components/ModernAvatar/index.cjs",
   "components/ModernAccordion/index.js",
   "components/ModernAccordion/index.cjs",
+  "components/ModernTooltip/index.js",
+  "components/ModernTooltip/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

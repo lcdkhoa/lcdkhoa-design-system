@@ -26,11 +26,46 @@ export interface TooltipProps {
   /** Optional signal that closes the tooltip when incremented (e.g. when copied state ends). */
   closeSignal?: number;
   /**
-   * When false, removes Radix's auto-wired `aria-describedby` from the trigger
-   * so tooltips repeating the button's accessible name are not announced twice.
+   * When false, removes Radix's auto-wired `aria-describedby` from the trigger.
+   * When "auto", removes it only when the tooltip text matches the trigger's accessible name.
    */
-  describeByTooltip?: boolean;
+  describeByTooltip?: boolean | "auto";
+  /** When true, tooltip stays closed and cannot open; element tree stays intact. */
+  disabled?: boolean;
+  /** "keyboard": focus opens the tooltip only when the trigger matches :focus-visible. */
+  openOnFocus?: "always" | "keyboard";
   children: ReactElement;
+}
+
+function normalizeText(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function getAccessibleName(el: HTMLElement): string {
+  const labelledBy = el.getAttribute("aria-labelledby");
+  if (labelledBy) {
+    const parts = labelledBy
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    const norm = normalizeText(parts);
+    if (norm) return norm;
+  }
+  const ariaLabel = el.getAttribute("aria-label");
+  if (ariaLabel) {
+    const norm = normalizeText(ariaLabel);
+    if (norm) return norm;
+  }
+  return normalizeText(el.textContent ?? "");
+}
+
+function matchesFocusVisible(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
 }
 
 const FOCUSABLE_SELECTOR =
@@ -67,6 +102,8 @@ export function Tooltip({
   keepOpenOnClick = false,
   closeSignal,
   describeByTooltip = true,
+  disabled = false,
+  openOnFocus = "always",
   children,
 }: TooltipProps) {
   const { portalContainer } = useModernUI();
@@ -74,6 +111,7 @@ export function Tooltip({
   const pinnedRef = useRef(false);
   const keepOnClickRef = useRef(false);
   const suppressFocusOpenRef = useRef(false);
+  const pointerHoverRef = useRef(false);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastCloseSignalRef = useRef(closeSignal);
@@ -83,6 +121,12 @@ export function Tooltip({
     keepOnClickRef.current = false;
     setOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (disabled) {
+      closeTooltip();
+    }
+  }, [disabled, closeTooltip]);
 
   useEffect(() => {
     if (closeSignal !== undefined && closeSignal !== lastCloseSignalRef.current) {
@@ -107,7 +151,10 @@ export function Tooltip({
   const handleOpenChange = useCallback(
     (next: boolean) => {
       if (next) {
-        if (suppressFocusOpenRef.current) return;
+        if (disabled || suppressFocusOpenRef.current) return;
+        if (openOnFocus === "keyboard" && !pointerHoverRef.current) {
+          if (!matchesFocusVisible(triggerRef.current)) return;
+        }
         setOpen(true);
         return;
       }
@@ -119,7 +166,7 @@ export function Tooltip({
       }
       setOpen(false);
     },
-    [openOnClick],
+    [disabled, openOnClick, openOnFocus],
   );
 
   // Close pinned tooltip when tapping/clicking outside trigger and content.
@@ -140,13 +187,26 @@ export function Tooltip({
 
   const stripDescribedBy = useCallback(
     (contentEl: HTMLDivElement | null) => {
-      if (describeByTooltip) return;
+      if (describeByTooltip === true) return;
       const trigger = triggerRef.current;
       if (!trigger) return;
-      const tooltipId =
-        contentEl?.querySelector<HTMLElement>('[role="tooltip"]')?.id ?? contentEl?.id;
+      const tooltipEl = contentEl?.querySelector<HTMLElement>('[role="tooltip"]') ?? contentEl;
+      const tooltipId = tooltipEl?.id;
       const current = trigger.getAttribute("aria-describedby");
       if (!current || !tooltipId) return;
+
+      if (describeByTooltip === "auto") {
+        const triggerName = getAccessibleName(trigger);
+        const rawTip =
+          typeof content === "string" || typeof content === "number"
+            ? String(content)
+            : (tooltipEl?.textContent ?? "");
+        const tipText = normalizeText(rawTip);
+        if (!triggerName || !tipText || triggerName !== tipText) {
+          return;
+        }
+      }
+
       const tokens = current.split(/\s+/).filter((t) => t && t !== tooltipId);
       if (tokens.length > 0) {
         trigger.setAttribute("aria-describedby", tokens.join(" "));
@@ -154,12 +214,12 @@ export function Tooltip({
         trigger.removeAttribute("aria-describedby");
       }
     },
-    [describeByTooltip],
+    [describeByTooltip, content],
   );
 
   // Strip Radix's auto-added aria-describedby when tooltip mirrors the trigger name.
   useLayoutEffect(() => {
-    if (!describeByTooltip && open) {
+    if (describeByTooltip !== true && open) {
       stripDescribedBy(contentRef.current);
     }
   }, [describeByTooltip, open, stripDescribedBy]);
@@ -181,13 +241,18 @@ export function Tooltip({
   return (
     <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={200}>
       <TooltipPrimitive.Root
-        open={open}
+        open={disabled ? false : open}
         onOpenChange={handleOpenChange}
         delayDuration={delayDuration}
       >
         <TooltipPrimitive.Trigger
           asChild
           ref={setTriggerRef}
+          onPointerEnter={(event) => {
+            if (event.pointerType === "mouse") {
+              pointerHoverRef.current = true;
+            }
+          }}
           onPointerDown={() => {
             if (keepOpenOnClick || openOnClick) {
               keepOnClickRef.current = true;
@@ -203,6 +268,7 @@ export function Tooltip({
             }
           }}
           onPointerLeave={() => {
+            pointerHoverRef.current = false;
             if (!pinnedRef.current) {
               keepOnClickRef.current = false;
             }

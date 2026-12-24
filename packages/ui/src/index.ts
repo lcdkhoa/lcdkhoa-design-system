@@ -142,3 +142,4 @@ export { ModernSpinner, type ModernSpinnerProps } from "./components/ModernSpinn
 export { ModernProgressBar, type ModernProgressBarProps } from "./components/ModernProgressBar";
 export { ModernAvatar, type ModernAvatarProps } from "./components/ModernAvatar";
 export { ModernAccordion, type ModernAccordionProps } from "./components/ModernAccordion";
+export { ModernTooltip, type ModernTooltipProps } from "./components/ModernTooltip";

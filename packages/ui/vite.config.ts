@@ -68,6 +68,7 @@ const ENTRIES: Record<string, string> = {
   "components/ModernProgressBar/index": resolve(srcDir, "components/ModernProgressBar/index.tsx"),
   "components/ModernAvatar/index": resolve(srcDir, "components/ModernAvatar/index.tsx"),
   "components/ModernAccordion/index": resolve(srcDir, "components/ModernAccordion/index.tsx"),
+  "components/ModernTooltip/index": resolve(srcDir, "components/ModernTooltip/index.tsx"),
 };
 
 /**
