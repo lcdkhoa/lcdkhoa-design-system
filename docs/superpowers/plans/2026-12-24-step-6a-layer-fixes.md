@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** chờ owner duyệt.
+**Trạng thái:** owner đã duyệt ngày 2026-12-24.
 
 **Goal:** ba lỗi ở mục 6 của spec hết, không lỗi nào quay lại được mà test vẫn xanh, và hai gói sẵn sàng phát hành `0.1.1`.
 
