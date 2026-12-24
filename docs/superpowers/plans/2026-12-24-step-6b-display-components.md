@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** chờ owner duyệt.
+**Trạng thái:** owner đã duyệt ngày 2026-12-24 (D-33).
 
 **Goal:** 5 component và 8 icon của PR 2 có trong `@lcdkhoa/ui`, đủ story và test, sẵn sàng để PR 3 gộp vào bản `0.2.0`.
 
