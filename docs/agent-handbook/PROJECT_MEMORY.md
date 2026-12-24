@@ -22,7 +22,7 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - **`0.1.0` đã phát hành ngày 2026-12-24**, tag `v0.1.0` trên `61b434a`. Đã kiểm bản trên npm: cả hai gói có provenance trỏ về `publish.yml` và commit đó; app Next.js mới cài từ npm thì build được, import được mọi subpath.
 - `release/publish` và tag `v*` có ruleset trên GitHub (D-29). Hai gói có trusted publisher, chỉ được `npm stage publish`.
 - Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner.
-- Bước 6 (thêm 8 component, sửa ba lỗi lớp nổi), spec `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`: owner đã duyệt (D-30), chia ba PR. PR 1 (sửa lỗi, `0.1.1`) có plan `docs/superpowers/plans/2026-12-24-step-6a-layer-fixes.md`, nằm trên nhánh `fix/step-6a-layers` (D-31), chờ owner merge rồi phát hành. PR 2 và PR 3 (component, `0.2.0`) chưa có plan.
+- Bước 6 (thêm 8 component, sửa ba lỗi lớp nổi), spec `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`: owner đã duyệt (D-30), chia ba PR. PR 1 (sửa lỗi, `0.1.1`) có plan `docs/superpowers/plans/2026-12-24-step-6a-layer-fixes.md`, đã vào `main` (PR #14, D-31), chưa phát hành. PR 2 và PR 3 (component, `0.2.0`) chưa có plan.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế
@@ -88,6 +88,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 ### Phát hành
 
+- Các bước nằm ở `docs/RELEASING.md` (cho người) và `.claude/skills/publish/SKILL.md` (cho agent), D-32; sửa thì sửa cả hai. Agent chỉ làm khi owner yêu cầu trong phiên; owner tự gắn tag và tự duyệt trên npm.
+- `git push` thường trên máy owner có thể báo 403 vì Git nhớ tài khoản khác. `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push` cùng `GH_TOKEN` của `lcdkhoa` thì được (đã thử `--dry-run` trong PowerShell).
 - GitHub chạy mỗi bước `run:` bằng `bash -e`: lệnh đầu tiên trả lỗi là script dừng. Thử script của workflow ở máy cũng phải thêm `-e`; bản đầu của `publish.yml` chỉ chạy đúng khi thiếu nó. `scripts/tests/publish-workflow.test.ts` chạy đúng script trong file.
 - `npm stage publish thu-muc/goi.tgz` bị hiểu là repo GitHub (`EALLOWGIT`). Viết `./thu-muc/goi.tgz`.
 - Tài liệu npm không nói `npm stage publish` trả gì khi phiên bản đó đang nằm ở khu chờ. Bản chờ và bản đã phát hành dùng chung số phiên bản, nên "cannot publish over" ở bước này cũng nghĩa là đang chờ. Workflow ghi riêng bản đang chờ (không phải gói của lần chạy đó); câu lạ thì đỏ, gói còn lại vẫn được thử. Gặp câu thật thì ghi vào đây.
