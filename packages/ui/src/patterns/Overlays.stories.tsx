@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useEffect, useRef, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
 import CopyIcon from "../icons/CopyIcon";
 import FilterIcon from "../icons/FilterIcon";
 import MoreVertIcon from "../icons/MoreVertIcon";
@@ -370,4 +370,194 @@ export const FormInDialog: Story = {
 
 export const FormInDrawer: Story = {
   render: () => <FormInDrawerDemo />,
+};
+
+function EffectFocusField() {
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    inputRef.current?.focus();
+  }, []);
+  return <ModernTextField ref={inputRef} label="Tên khoá học" labelPlacement="above" />;
+}
+
+function NestedDialogFocusDemo() {
+  const [outerOpen, setOuterOpen] = useState(false);
+  const [innerOpen, setInnerOpen] = useState(false);
+
+  return (
+    <StrictMode>
+      <ModernButton onClick={() => setOuterOpen(true)}>Mở hộp thoại ngoài</ModernButton>
+      <ModernDialog open={outerOpen} onClose={() => setOuterOpen(false)} title="Hộp thoại ngoài">
+        <ModernButton onClick={() => setInnerOpen(true)}>Mở hộp thoại trong</ModernButton>
+        <ModernDialog open={innerOpen} onClose={() => setInnerOpen(false)} title="Hộp thoại trong">
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <ModernButton buttonVariant="secondary">Nút đầu</ModernButton>
+            <EffectFocusField />
+          </div>
+        </ModernDialog>
+      </ModernDialog>
+    </StrictMode>
+  );
+}
+
+export const NestedDialogFocus: Story = {
+  render: () => <NestedDialogFocusDemo />,
+};
+
+function OpenOnMountPopover() {
+  const [open, setOpen] = useState(true);
+  return (
+    <ModernPopover
+      open={open}
+      onOpenChange={setOpen}
+      aria-label="Gợi ý"
+      trigger={<ModernButton buttonVariant="secondary">Mở gợi ý</ModernButton>}
+    >
+      <div style={{ display: "flex", flexDirection: "column", gap: 8, padding: 12 }}>
+        <p style={{ margin: 0 }}>Khung nổi mở sẵn cùng lớp chứa nó.</p>
+        <ModernButton onClick={() => setOpen(false)}>Đã hiểu</ModernButton>
+      </div>
+    </ModernPopover>
+  );
+}
+
+function OpenOnMountMenu() {
+  const [open, setOpen] = useState(true);
+  return (
+    <ModernMenu
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn</ModernButton>}
+      items={[{ key: "copy", label: "Sao chép", icon: <CopyIcon size={18} /> }]}
+    />
+  );
+}
+
+function LayersOpenOnMountDemo() {
+  const [active, setActive] = useState<
+    "none" | "dialog-popover" | "drawer-popover" | "dialog-menu"
+  >("none");
+
+  return (
+    <StrictMode>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <ModernButton onClick={() => setActive("dialog-popover")}>
+          Hộp thoại có khung nổi
+        </ModernButton>
+        <ModernButton onClick={() => setActive("drawer-popover")}>
+          Ngăn kéo có khung nổi
+        </ModernButton>
+        <ModernButton onClick={() => setActive("dialog-menu")}>Hộp thoại có menu</ModernButton>
+
+        <ModernDialog
+          open={active === "dialog-popover"}
+          onClose={() => setActive("none")}
+          title="Hộp thoại có khung nổi"
+        >
+          <OpenOnMountPopover />
+        </ModernDialog>
+
+        <ModernFormDrawer
+          open={active === "drawer-popover"}
+          onClose={() => setActive("none")}
+          title="Ngăn kéo có khung nổi"
+        >
+          <OpenOnMountPopover />
+        </ModernFormDrawer>
+
+        <ModernDialog
+          open={active === "dialog-menu"}
+          onClose={() => setActive("none")}
+          title="Hộp thoại có menu"
+        >
+          <OpenOnMountMenu />
+        </ModernDialog>
+      </div>
+    </StrictMode>
+  );
+}
+
+export const LayersOpenOnMount: Story = {
+  render: () => <LayersOpenOnMountDemo />,
+};
+
+function DisplayOptionsPopover() {
+  const [toastOpen, setToastOpen] = useState(false);
+
+  return (
+    <>
+      <ModernPopover
+        aria-label="Tuỳ chọn hiển thị"
+        width={260}
+        trigger={<ModernButton buttonVariant="secondary">Tuỳ chọn hiển thị</ModernButton>}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 12, padding: 12 }}>
+          <ModernMenu
+            trigger={<ModernButton buttonVariant="secondary">Sắp xếp</ModernButton>}
+            items={[{ key: "newest", label: "Mới nhất" }]}
+          />
+          <ModernSelect
+            label="Trạng thái"
+            defaultValue="all"
+            options={[
+              { value: "all", label: "Tất cả" },
+              { value: "active", label: "Đang hoạt động" },
+            ]}
+          />
+          <ModernButton onClick={() => setToastOpen(true)}>Lưu tuỳ chọn</ModernButton>
+        </div>
+      </ModernPopover>
+      <ModernSnackbar
+        open={toastOpen}
+        severity="success"
+        message="Đã lưu tuỳ chọn."
+        showClose
+        autoHideDuration={null}
+        onClose={() => setToastOpen(false)}
+      />
+    </>
+  );
+}
+
+function LayersInPopoverDemo() {
+  const [clicks, setClicks] = useState(0);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  return (
+    <StrictMode>
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "space-between",
+          alignItems: "flex-start",
+          gap: 24,
+          minHeight: 360,
+        }}
+      >
+        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+          <DisplayOptionsPopover />
+          <ModernButton onClick={() => setDialogOpen(true)}>Mở trong hộp thoại</ModernButton>
+        </div>
+
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-end", gap: 8 }}>
+          <ModernButton buttonVariant="secondary" onClick={() => setClicks((prev) => prev + 1)}>
+            Nút bên ngoài
+          </ModernButton>
+          <span>Số lần bấm: {clicks}</span>
+        </div>
+
+        <ModernDialog
+          open={dialogOpen}
+          onClose={() => setDialogOpen(false)}
+          title="Tuỳ chọn trong hộp thoại"
+        >
+          <DisplayOptionsPopover />
+        </ModernDialog>
+      </div>
+    </StrictMode>
+  );
+}
+
+export const LayersInPopover: Story = {
+  render: () => <LayersInPopoverDemo />,
 };

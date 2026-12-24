@@ -1,6 +1,8 @@
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { useEffect, useRef, useState } from "react";
+import { StrictMode, useEffect, useRef, useState } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernImportButton } from "../src/components/ModernImportButton";
 import { ModernMenu } from "../src/components/ModernMenu";
@@ -299,6 +301,40 @@ describe("ModernMenu", () => {
       trigger.click();
     });
     expect(screen.queryByRole("menu")).not.toBeNull();
+  });
+
+  it("hydrates cleanly with open=true without console errors (normal and StrictMode)", async () => {
+    for (const strict of [false, true]) {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const element = (
+        <ModernMenu
+          open
+          trigger={<button type="button">Mở menu</button>}
+          items={[{ key: "copy", label: "Sao chép" }]}
+        />
+      );
+      const tree = strict ? <StrictMode>{element}</StrictMode> : element;
+
+      let root: ReturnType<typeof hydrateRoot> | null = null;
+      try {
+        container.innerHTML = renderToString(tree);
+        await act(async () => {
+          root = hydrateRoot(container, tree);
+        });
+        await waitFor(() => {
+          expect(screen.getByRole("menu")).not.toBeNull();
+        });
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        await act(async () => {
+          root?.unmount();
+        });
+        container.remove();
+        errorSpy.mockRestore();
+      }
+    }
   });
 });
 

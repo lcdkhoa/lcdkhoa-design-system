@@ -1,11 +1,50 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { StrictMode, useState, type ReactNode } from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernFilter } from "../src/components/ModernFilter";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
+import { ModernMenu } from "../src/components/ModernMenu";
 import { ModernPopover } from "../src/components/ModernPopover";
 import { ModernSelect } from "../src/components/ModernSelect";
+import { ModernSnackbar } from "../src/components/ModernSnackbar";
+import { PopoverShell } from "../src/internal/PopoverShell";
+import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 afterEach(cleanup);
+
+async function waitForTick(ms = 20) {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, ms));
+  });
+}
+
+async function renderOpenPopover(options?: {
+  onOpenChange?: (open: boolean) => void;
+  outside?: ReactNode;
+  children?: ReactNode;
+}) {
+  const onOpenChange = options?.onOpenChange ?? vi.fn();
+  render(
+    <ModernUIProvider locale="en">
+      <div>
+        {options?.outside ?? <button type="button">Outside</button>}
+        <ModernPopover
+          open
+          onOpenChange={onOpenChange}
+          aria-label="Controlled"
+          trigger={<button type="button">Open</button>}
+        >
+          {options?.children ?? <p>Body</p>}
+        </ModernPopover>
+      </div>
+    </ModernUIProvider>,
+  );
+  await waitForTick();
+  return { onOpenChange };
+}
 
 describe("ModernPopover", () => {
   it("opens with trigger name, focuses first control, and returns focus on Escape", async () => {
@@ -162,5 +201,334 @@ describe("ModernPopover", () => {
     });
     expect(screen.getByText("Nội dung ngoài")).toBeTruthy();
     expect(onWrapperClick).not.toHaveBeenCalled();
+  });
+
+  it("hydrates cleanly with open=true without console errors (normal and StrictMode)", async () => {
+    for (const strict of [false, true]) {
+      const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+      const container = document.createElement("div");
+      document.body.appendChild(container);
+      const element = (
+        <ModernPopover open aria-label="Gợi ý" trigger={<button type="button">Mở gợi ý</button>}>
+          <p>Nội dung gợi ý</p>
+        </ModernPopover>
+      );
+      const tree = strict ? <StrictMode>{element}</StrictMode> : element;
+
+      let root: ReturnType<typeof hydrateRoot> | null = null;
+      try {
+        container.innerHTML = renderToString(tree);
+        await act(async () => {
+          root = hydrateRoot(container, tree);
+        });
+        await waitFor(() => {
+          expect(screen.getByRole("dialog", { name: "Gợi ý" })).not.toBeNull();
+        });
+        expect(errorSpy).not.toHaveBeenCalled();
+      } finally {
+        await act(async () => {
+          root?.unmount();
+        });
+        container.remove();
+        errorSpy.mockRestore();
+      }
+    }
+  });
+
+  it("keeps calling onOpenChange(false) when controlled open stays true", async () => {
+    const { onOpenChange } = await renderOpenPopover();
+
+    const outside = screen.getByRole("button", { name: "Outside" });
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(outside);
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(outside);
+
+    expect(onOpenChange).toHaveBeenCalledTimes(2);
+    expect(onOpenChange).toHaveBeenNthCalledWith(1, false);
+    expect(onOpenChange).toHaveBeenNthCalledWith(2, false);
+  });
+
+  it("does not close when an outside click stops propagation, then closes on the next normal press", async () => {
+    const { onOpenChange } = await renderOpenPopover({
+      outside: (
+        <>
+          <button type="button" onClick={(event) => event.nativeEvent.stopPropagation()}>
+            Stopped
+          </button>
+          <button type="button">Normal</button>
+        </>
+      ),
+    });
+
+    const stopped = screen.getByRole("button", { name: "Stopped" });
+    fireEvent.pointerDown(stopped, { button: 0, pointerType: "mouse" });
+    fireEvent.click(stopped);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    const normal = screen.getByRole("button", { name: "Normal" });
+    fireEvent.pointerDown(normal, { button: 0, pointerType: "mouse" });
+    fireEvent.click(normal);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("does not close on pointerDown followed by pointerCancel", async () => {
+    const { onOpenChange } = await renderOpenPopover();
+
+    const outside = screen.getByRole("button", { name: "Outside" });
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "mouse" });
+    fireEvent.pointerCancel(outside);
+    fireEvent.click(outside);
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("calls onOpenChange(false) once when clicking the trigger while open", async () => {
+    const { onOpenChange } = await renderOpenPopover();
+
+    const trigger = screen.getByRole("button", { name: "Open" });
+    fireEvent.pointerDown(trigger, { button: 0, pointerType: "mouse" });
+    fireEvent.click(trigger);
+
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("does not close the outer popover on pointerDown inside a nested ModernPopover", async () => {
+    const { onOpenChange: onOuterOpenChange } = await renderOpenPopover({
+      children: (
+        <ModernPopover open aria-label="Inner" trigger={<button type="button">Open inner</button>}>
+          <button type="button">Inner action</button>
+        </ModernPopover>
+      ),
+    });
+
+    const innerAction = screen.getByRole("button", { name: "Inner action" });
+    fireEvent.pointerDown(innerAction, { button: 0, pointerType: "mouse" });
+    fireEvent.click(innerAction);
+
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("keeps a controlled ModernPopover open when pressing a ModernSnackbar text or close button", async () => {
+    const onToastClose = vi.fn();
+    const { onOpenChange } = await renderOpenPopover({
+      outside: (
+        <ModernSnackbar
+          open
+          message="Saved changes"
+          showClose
+          autoHideDuration={null}
+          onClose={onToastClose}
+        />
+      ),
+    });
+
+    const message = screen.getByText("Saved changes");
+    fireEvent.pointerDown(message, { button: 0, pointerType: "mouse" });
+    fireEvent.click(message);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    const closeButton = screen.getByRole("button", { name: "Close" });
+    fireEvent.pointerDown(closeButton, { button: 0, pointerType: "mouse" });
+    fireEvent.click(closeButton);
+    expect(onOpenChange).not.toHaveBeenCalled();
+    expect(onToastClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps ModernFilter open with its unsaved draft choice when closing a ModernSnackbar", async () => {
+    const user = userEvent.setup();
+
+    function FilterWithToast() {
+      const [toastOpen, setToastOpen] = useState(true);
+      return (
+        <ModernUIProvider locale="en">
+          <ModernFilter
+            config={[
+              {
+                name: "status",
+                label: "Status",
+                type: "multiselect",
+                options: [
+                  { value: "draft", label: "Draft" },
+                  { value: "published", label: "Published" },
+                ],
+              },
+            ]}
+            value={{}}
+            onApply={vi.fn()}
+          />
+          <ModernSnackbar
+            open={toastOpen}
+            message="Saved changes"
+            showClose
+            autoHideDuration={null}
+            onClose={() => setToastOpen(false)}
+          />
+        </ModernUIProvider>
+      );
+    }
+
+    render(<FilterWithToast />);
+    await user.click(screen.getByRole("button", { name: /Filter/i }));
+    const draftChip = screen.getByRole("button", { name: "Draft" });
+    await user.click(draftChip);
+    expect(draftChip.getAttribute("aria-pressed")).toBe("true");
+
+    await waitForTick();
+
+    const closeButton = screen.getByRole("button", { name: "Close" });
+    fireEvent.pointerDown(closeButton, { button: 0, pointerType: "mouse" });
+    fireEvent.click(closeButton);
+
+    await waitFor(() => {
+      expect(screen.queryByText("Saved changes")).toBeNull();
+    });
+    expect(screen.getByRole("button", { name: "Draft" }).getAttribute("aria-pressed")).toBe("true");
+  });
+
+  it.each(["mouse", "pen"] as const)(
+    "closes immediately on non-left pointerdown with %s before click",
+    async (pointerType) => {
+      const { onOpenChange } = await renderOpenPopover();
+
+      const outside = screen.getByRole("button", { name: "Outside" });
+      fireEvent.pointerDown(outside, { button: 2, pointerType });
+
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    },
+  );
+
+  it.each(["pointerup", "mousedown", "mouseup", "touchstart", "touchend"] as const)(
+    "does not close when an outside element stops %s natively, then closes on the next normal press",
+    async (stoppedEvent) => {
+      const { onOpenChange } = await renderOpenPopover({
+        outside: (
+          <>
+            <button type="button">Stopped</button>
+            <button type="button">Normal</button>
+          </>
+        ),
+      });
+
+      const isTouch = stoppedEvent === "touchstart" || stoppedEvent === "touchend";
+      const pointerType = isTouch ? "touch" : "mouse";
+      const stopped = screen.getByRole("button", { name: "Stopped" });
+      stopped.addEventListener(stoppedEvent, (event) => event.stopPropagation());
+
+      fireEvent.pointerDown(stopped, { button: 0, pointerType });
+      if (isTouch) fireEvent.touchStart(stopped);
+      fireEvent.mouseDown(stopped, { button: 0 });
+      fireEvent.pointerUp(stopped, { button: 0, pointerType });
+      if (isTouch) fireEvent.touchEnd(stopped);
+      fireEvent.mouseUp(stopped, { button: 0 });
+      fireEvent.click(stopped);
+      expect(onOpenChange).not.toHaveBeenCalled();
+
+      const normal = screen.getByRole("button", { name: "Normal" });
+      fireEvent.pointerDown(normal, { button: 0, pointerType: "mouse" });
+      fireEvent.mouseDown(normal, { button: 0 });
+      fireEvent.pointerUp(normal, { button: 0, pointerType: "mouse" });
+      fireEvent.mouseUp(normal, { button: 0 });
+      fireEvent.click(normal);
+      expect(onOpenChange).toHaveBeenCalledTimes(1);
+      expect(onOpenChange).toHaveBeenCalledWith(false);
+    },
+  );
+
+  it("resets an unfinished outside press when a new press starts inside", async () => {
+    const { onOpenChange } = await renderOpenPopover({
+      children: <button type="button">Inside action</button>,
+    });
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Outside" }), {
+      button: 0,
+      pointerType: "mouse",
+    });
+
+    const inside = screen.getByRole("button", { name: "Inside action" });
+    fireEvent.pointerDown(inside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(inside);
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("resets pending press after a stopped click so clicking a button inside does not close", async () => {
+    const { onOpenChange } = await renderOpenPopover({
+      outside: (
+        <button type="button" onClick={(event) => event.nativeEvent.stopPropagation()}>
+          Stopped
+        </button>
+      ),
+      children: <button type="button">Inside action</button>,
+    });
+
+    const stopped = screen.getByRole("button", { name: "Stopped" });
+    fireEvent.pointerDown(stopped, { button: 0, pointerType: "mouse" });
+    fireEvent.click(stopped);
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await waitForTick();
+
+    fireEvent.click(screen.getByRole("button", { name: "Inside action" }));
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("waits for click on outside touch pointerdown", async () => {
+    const { onOpenChange } = await renderOpenPopover();
+
+    const outside = screen.getByRole("button", { name: "Outside" });
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "touch" });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.click(outside);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("modal PopoverShell calls onOpenChange(false) on the outside press after a menu closes", async () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <div>
+        <button type="button">Outside</button>
+        <PopoverShell
+          modal
+          open
+          onOpenChange={onOpenChange}
+          aria-label="Filter"
+          trigger={<button type="button">Open filter</button>}
+        >
+          <ModernMenu
+            trigger={<button type="button">Sort</button>}
+            items={[{ key: "newest", label: "Newest" }]}
+          />
+        </PopoverShell>
+      </div>,
+    );
+
+    await waitForTick();
+
+    const outside = screen.getByRole("button", { name: "Outside", hidden: true });
+    const sortButton = screen.getByRole("button", { name: "Sort" });
+    fireEvent.pointerDown(sortButton, { button: 0, pointerType: "mouse" });
+    fireEvent.click(sortButton, { detail: 1 });
+    expect(screen.getByRole("menu")).not.toBeNull();
+
+    await waitForTick();
+
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(outside);
+    await waitFor(() => {
+      expect(screen.queryByRole("menu")).toBeNull();
+    });
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.pointerDown(outside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(outside);
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

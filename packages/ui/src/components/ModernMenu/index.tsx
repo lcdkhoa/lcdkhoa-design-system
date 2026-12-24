@@ -16,6 +16,7 @@ import CheckIcon from "../../icons/CheckIcon";
 import panelStyles from "../../internal/FloatingPanel.module.css";
 import { hasContent } from "../../internal/hasContent";
 import { overlayEventBlockers } from "../../internal/overlayEvents";
+import { useLayerOpen } from "../../internal/useLayerOpen";
 import { useTapDismiss } from "../../internal/useTapDismiss";
 import { useTriggerId } from "../../internal/useTriggerId";
 import { useModernUI } from "../../provider/ModernUIProvider";
@@ -144,6 +145,7 @@ export function ModernMenu({
 
   const [uncontrolledOpen, setUncontrolledOpen] = useState(false);
   const isOpen = openProp !== undefined ? openProp : uncontrolledOpen;
+  const renderedOpen = useLayerOpen(isOpen);
   const openRef = useRef(isOpen);
   const latestOpenRef = useRef(isOpen);
   openRef.current = isOpen;
@@ -259,7 +261,7 @@ export function ModernMenu({
     .join(" ");
 
   return (
-    <DropdownMenu.Root modal open={isOpen} onOpenChange={setOpen}>
+    <DropdownMenu.Root modal open={renderedOpen} onOpenChange={setOpen}>
       <DropdownMenu.Trigger
         asChild
         id={triggerId}

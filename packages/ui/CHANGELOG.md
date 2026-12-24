@@ -1,5 +1,14 @@
 # @lcdkhoa/ui
 
+## 0.1.1
+
+### Patch Changes
+
+- A `ModernPopover` or `ModernMenu` that is open when its dialog or drawer mounts is now painted above it.
+- Focus set with `focus()` in a child's `useEffect` now stays there when a dialog or drawer opens on top of another.
+- The next press outside a `ModernPopover` is no longer ignored after a menu or select inside it closes.
+- @lcdkhoa/design-tokens@0.1.1
+
 ## 0.1.0
 
 First release of the shared React 19 component library for the `lcdkhoa` ecosystem, styled with CSS custom properties from `@lcdkhoa/design-tokens`.
