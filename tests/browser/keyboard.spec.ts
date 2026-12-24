@@ -12,6 +12,7 @@ const STORIES_WITHOUT_CONTROLS = new Set<string>([
   "Feedback/ModernProgressBar",
   "Display/ModernChip",
   "Display/ModernNumberBadge",
+  "Display/ModernAvatar",
   "Layout/ModernMarginRow",
   "Layout/ModernPageContainer",
   "Layout/ModernStatStrip",

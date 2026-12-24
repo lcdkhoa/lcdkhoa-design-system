@@ -59,6 +59,7 @@ const COMPONENTS = [
   "ModernFilter",
   "ModernSpinner",
   "ModernProgressBar",
+  "ModernAvatar",
 ];
 
 function run(cmd, args, cwd) {

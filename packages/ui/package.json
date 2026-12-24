@@ -149,6 +149,9 @@
       ],
       "ModernProgressBar": [
         "./dist/components/ModernProgressBar/index.d.ts"
+      ],
+      "ModernAvatar": [
+        "./dist/components/ModernAvatar/index.d.ts"
       ]
     }
   },
@@ -631,6 +634,16 @@
       "require": {
         "types": "./dist/components/ModernProgressBar/index.d.cts",
         "default": "./dist/components/ModernProgressBar/index.cjs"
+      }
+    },
+    "./ModernAvatar": {
+      "import": {
+        "types": "./dist/components/ModernAvatar/index.d.ts",
+        "default": "./dist/components/ModernAvatar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAvatar/index.d.cts",
+        "default": "./dist/components/ModernAvatar/index.cjs"
       }
     },
     "./styles.css": {

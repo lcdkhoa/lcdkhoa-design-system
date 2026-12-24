@@ -132,6 +132,8 @@ const MUST_BE_CLIENT = [
   "components/ModernSpinner/index.cjs",
   "components/ModernProgressBar/index.js",
   "components/ModernProgressBar/index.cjs",
+  "components/ModernAvatar/index.js",
+  "components/ModernAvatar/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
