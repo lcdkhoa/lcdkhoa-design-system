@@ -163,3 +163,56 @@ export const NestedOpen: Story = {
     </div>
   ),
 };
+
+function RemovedFocusInsideDemo() {
+  const [openA, setOpenA] = useState(true);
+  const [openB, setOpenB] = useState(false);
+  const [rowExists, setRowExists] = useState(true);
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 480 }}>
+      <ModernAccordion title="Khối A" open={openA} onOpenChange={setOpenA}>
+        {rowExists ? (
+          <ModernButton onClick={() => setRowExists(false)}>Xoá dòng</ModernButton>
+        ) : (
+          <span>Đã xoá dòng</span>
+        )}
+      </ModernAccordion>
+      <ModernAccordion
+        title="Khối B"
+        open={openB}
+        onOpenChange={(next) => {
+          setOpenB(next);
+          if (next) setOpenA(false);
+        }}
+      >
+        <span>Nội dung khối B</span>
+      </ModernAccordion>
+      <div style={{ display: "flex", gap: 8 }}>
+        <input aria-label="Ô ngoài" type="text" onChange={() => setOpenA(false)} />
+        <ModernButton onClick={() => setOpenA(false)}>Đóng A</ModernButton>
+      </div>
+    </div>
+  );
+}
+
+export const RemovedFocusInside: Story = {
+  render: () => <RemovedFocusInsideDemo />,
+};
+
+export const TallActions: Story = {
+  render: () => (
+    <div style={{ maxWidth: 480 }}>
+      <ModernAccordion
+        title="Tiêu đề cỡ nhỏ"
+        size="small"
+        actions={
+          <ModernIconButton label="Sửa mục" size="large">
+            <PencilIcon size={20} />
+          </ModernIconButton>
+        }
+      >
+        <p style={{ margin: 0, fontSize: "var(--lh-type-body2-size)" }}>Nội dung</p>
+      </ModernAccordion>
+    </div>
+  ),
+};

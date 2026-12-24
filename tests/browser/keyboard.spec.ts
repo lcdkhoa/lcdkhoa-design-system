@@ -1823,3 +1823,30 @@ test.describe("ModernAccordion keyboard", () => {
     checkErrors();
   });
 });
+
+test.describe("ModernTooltip keyboard", () => {
+  test("Tab opens tooltip with visible focus, Escape closes keeping focus, Enter activates button", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntooltip--default");
+    const button = page.getByRole("button", { name: /Bấm \(0\)/ });
+
+    await tabTo(page, button);
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.getByRole("tooltip")).toContainText("Gợi ý phía trên nút");
+    const outline = await button.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+    });
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: /Bấm \(1\)/ })).toBeVisible();
+    checkErrors();
+  });
+});

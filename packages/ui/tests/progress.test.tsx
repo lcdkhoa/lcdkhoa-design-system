@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { ModernProgressBar, ModernSpinner, ModernUIProvider } from "../src";
@@ -34,6 +36,20 @@ describe("ModernSpinner", () => {
     const el = screen.getByRole("progressbar");
     expect(el.style.width).toBe("40px");
     expect(el.style.height).toBe("40px");
+  });
+
+  it("uses aria-label when label is omitted, prefers label over aria-label, and respects decorative", () => {
+    const first = render(<ModernSpinner aria-label="Đang lưu" />);
+    expect(screen.getByRole("progressbar", { name: "Đang lưu" })).toBeTruthy();
+    first.unmount();
+
+    const second = render(<ModernSpinner label="Ưu tiên" aria-label="Phụ" />);
+    expect(screen.getByRole("progressbar", { name: "Ưu tiên" })).toBeTruthy();
+    second.unmount();
+
+    const { container } = render(<ModernSpinner aria-label="Ẩn" decorative />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect((container.firstElementChild as HTMLElement).getAttribute("aria-hidden")).toBe("true");
   });
 });
 
@@ -83,5 +99,39 @@ describe("ModernProgressBar", () => {
     expect(screen.queryByRole("progressbar")).toBeNull();
     const el = container.firstElementChild as HTMLElement;
     expect(el.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("uses aria-label when label is omitted, prefers label over aria-label, and respects decorative", () => {
+    const first = render(<ModernProgressBar value={20} aria-label="Tải tệp" />);
+    expect(screen.getByRole("progressbar", { name: "Tải tệp" })).toBeTruthy();
+    first.unmount();
+
+    const second = render(<ModernProgressBar value={20} label="Ưu tiên" aria-label="Phụ" />);
+    expect(screen.getByRole("progressbar", { name: "Ưu tiên" })).toBeTruthy();
+    second.unmount();
+
+    const { container } = render(<ModernProgressBar value={20} aria-label="Ẩn" decorative />);
+    expect(screen.queryByRole("progressbar")).toBeNull();
+    expect((container.firstElementChild as HTMLElement).getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("maps each tone class in ModernProgressBar.module.css to the token verified in contrast-matrix", () => {
+    const css = readFileSync(
+      resolve(
+        process.cwd(),
+        "packages/ui/src/components/ModernProgressBar/ModernProgressBar.module.css",
+      ),
+      "utf8",
+    );
+    const expected: Record<string, string> = {
+      tonePrimary: "--lh-tone-primary-fill",
+      toneSuccess: "--lh-tone-success-fill",
+      toneWarning: "--lh-tone-warning-text",
+      toneError: "--lh-tone-error-fill",
+    };
+    for (const [cls, token] of Object.entries(expected)) {
+      const re = new RegExp(`\\.${cls}\\s*\\{[^}]*--lcd-progress-fill:\\s*var\\(${token}\\)`);
+      expect(css, `.${cls} must use var(${token})`).toMatch(re);
+    }
   });
 });

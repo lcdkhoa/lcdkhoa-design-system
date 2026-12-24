@@ -269,4 +269,41 @@ describe("ModernTooltip", () => {
       layer.remove();
     }
   });
+
+  it("restores aria-describedby without duplicates when title changes from matching name to different text while open", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <>
+        <span id="existing-hint">Gợi ý cũ</span>
+        <ModernTooltip title="Lưu">
+          <button type="button" aria-describedby="existing-hint">
+            Lưu
+          </button>
+        </ModernTooltip>
+      </>,
+    );
+    const button = screen.getByRole("button", { name: "Lưu" });
+    await user.tab();
+    await screen.findByRole("tooltip");
+    expect(button.getAttribute("aria-describedby")).toBe("existing-hint");
+
+    rerender(
+      <>
+        <span id="existing-hint">Gợi ý cũ</span>
+        <ModernTooltip title="Lưu bản nháp ngay">
+          <button type="button" aria-describedby="existing-hint">
+            Lưu
+          </button>
+        </ModernTooltip>
+      </>,
+    );
+
+    const tip = await screen.findByRole("tooltip");
+    const tipId = tip.id || tip.querySelector("[role='tooltip']")?.id;
+    const tokens = (button.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean);
+    expect(tokens).toContain("existing-hint");
+    expect(tipId).toBeTruthy();
+    expect(tokens.filter((t) => t === tipId)).toHaveLength(1);
+    expect(new Set(tokens).size).toBe(tokens.length);
+  });
 });

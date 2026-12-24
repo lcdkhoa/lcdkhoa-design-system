@@ -173,4 +173,60 @@ describe("ModernAccordion", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đóng ngoài" }));
     expect(document.activeElement).toBe(portalInput);
   });
+
+  it("does not steal focus back after a focused button inside panel unmounts itself", () => {
+    function RemovedFocusDemo() {
+      const [openA, setOpenA] = useState(true);
+      const [openB, setOpenB] = useState(false);
+      const [rowExists, setRowExists] = useState(true);
+      return (
+        <div>
+          <ModernAccordion title="Khối A" open={openA} onOpenChange={setOpenA}>
+            {rowExists ? (
+              <button type="button" onClick={() => setRowExists(false)}>
+                Xoá dòng
+              </button>
+            ) : (
+              <span>Đã xoá</span>
+            )}
+          </ModernAccordion>
+          <ModernAccordion
+            title="Khối B"
+            open={openB}
+            onOpenChange={(next) => {
+              setOpenB(next);
+              if (next) setOpenA(false);
+            }}
+          >
+            <span>Nội dung B</span>
+          </ModernAccordion>
+          <input aria-label="Ô ngoài" />
+          <button type="button" onClick={() => setOpenA(false)}>
+            Đóng A
+          </button>
+        </div>
+      );
+    }
+
+    // (a) click B after removing row in A
+    const first = render(<RemovedFocusDemo />);
+    const deleteBtn1 = screen.getByRole("button", { name: "Xoá dòng" });
+    deleteBtn1.focus();
+    fireEvent.click(deleteBtn1);
+    const triggerB = screen.getByRole("button", { name: "Khối B" });
+    triggerB.focus();
+    fireEvent.click(triggerB);
+    expect(document.activeElement).toBe(triggerB);
+    first.unmount();
+
+    // (b) focus external input after removing row in A, app closes A
+    render(<RemovedFocusDemo />);
+    const deleteBtn2 = screen.getByRole("button", { name: "Xoá dòng" });
+    deleteBtn2.focus();
+    fireEvent.click(deleteBtn2);
+    const outsideInput = screen.getByLabelText("Ô ngoài");
+    outsideInput.focus();
+    fireEvent.click(screen.getByRole("button", { name: "Đóng A" }));
+    expect(document.activeElement).toBe(outsideInput);
+  });
 });

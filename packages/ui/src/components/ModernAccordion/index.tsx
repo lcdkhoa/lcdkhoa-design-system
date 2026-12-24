@@ -6,7 +6,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type FocusEvent,
   type HTMLAttributes,
   type ReactNode,
   type Ref,
@@ -60,7 +59,6 @@ export function ModernAccordion({
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const prevOpenRef = useRef(isOpen);
-  const focusInsidePanelRef = useRef(false);
 
   // Track whether children should be rendered (for keepMounted={false}) and
   // whether the open transition has finished (so overflow: visible does not
@@ -91,10 +89,7 @@ export function ModernAccordion({
     prevOpenRef.current = isOpen;
     if (wasOpen && !isOpen) {
       const active = document.activeElement;
-      const focusWasInside =
-        focusInsidePanelRef.current || Boolean(active && panelRef.current?.contains(active));
-      if (focusWasInside) {
-        focusInsidePanelRef.current = false;
+      if (active && panelRef.current?.contains(active)) {
         triggerRef.current?.focus();
       }
     }
@@ -107,19 +102,6 @@ export function ModernAccordion({
       setUncontrolledOpen(next);
     }
     onOpenChange?.(next);
-  };
-
-  const handlePanelFocus = (event: FocusEvent<HTMLDivElement>) => {
-    if (panelRef.current?.contains(event.target as Node)) {
-      focusInsidePanelRef.current = true;
-    }
-  };
-
-  const handlePanelBlur = (event: FocusEvent<HTMLDivElement>) => {
-    const nextTarget = event.relatedTarget as Node | null;
-    if (!nextTarget || !panelRef.current?.contains(nextTarget)) {
-      focusInsidePanelRef.current = false;
-    }
   };
 
   const shouldRenderChildren = keepMounted || isOpen || renderedLazy;
@@ -160,14 +142,7 @@ export function ModernAccordion({
         </Heading>
         {actions ? <div className={styles.actions}>{actions}</div> : null}
       </div>
-      <div
-        ref={panelRef}
-        id={panelId}
-        className={styles.panel}
-        inert={!isOpen}
-        onFocus={handlePanelFocus}
-        onBlur={handlePanelBlur}
-      >
+      <div ref={panelRef} id={panelId} className={styles.panel} inert={!isOpen}>
         <div className={styles.panelInner}>
           <div className={styles.body}>{shouldRenderChildren ? children : null}</div>
         </div>

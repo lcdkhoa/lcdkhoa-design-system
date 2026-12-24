@@ -405,4 +405,56 @@ describe("ModernImportButton", () => {
     const menu2 = await screen.findByRole("menu", { name: "Tuỳ chọn" });
     expect(menu2).toBeTruthy();
   });
+
+  it("updates aria-labelledby when a tooltip-wrapped trigger changes id from one to two", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu">
+            <ModernIconButton id="one" label="Tài khoản">
+              <span>A</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "profile", label: "Hồ sơ" }]}
+      />,
+    );
+
+    rerender(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu">
+            <ModernIconButton id="two" label="Tài khoản">
+              <span>A</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "profile", label: "Hồ sơ" }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Tài khoản" }));
+    const menu = await screen.findByRole("menu");
+    expect(menu.getAttribute("aria-labelledby")).toBe("two");
+  });
+
+  it("does not trigger an extra render on mount when trigger has no tooltip", () => {
+    let renders = 0;
+    function MenuSpy() {
+      renders += 1;
+      return (
+        <ModernMenu
+          trigger={
+            <button id="plain-btn" type="button">
+              Mở
+            </button>
+          }
+          items={[{ key: "a", label: "A" }]}
+        />
+      );
+    }
+    render(<MenuSpy />);
+    expect(renders).toBe(1);
+  });
 });

@@ -34,12 +34,18 @@ export function ModernAvatar({
   className,
   style,
   ref,
+  "aria-label": ariaLabel,
   ...rest
 }: ModernAvatarProps) {
   const imgRef = useRef<HTMLImageElement>(null);
-  const [failedSrc, setFailedSrc] = useState<string | null>(null);
-
   const normalizedSrc = src && src.length > 0 ? src : null;
+  const [prevSrc, setPrevSrc] = useState(normalizedSrc);
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  if (normalizedSrc !== prevSrc) {
+    setPrevSrc(normalizedSrc);
+    setFailedSrc(null);
+  }
+
   const showImage = normalizedSrc !== null && failedSrc !== normalizedSrc;
 
   useEffect(() => {
@@ -50,7 +56,8 @@ export function ModernAvatar({
   }, [normalizedSrc, showImage]);
 
   const initial = getInitial(name);
-  const hasAlt = alt.length > 0;
+  const effectiveAlt = alt.length > 0 ? alt : (ariaLabel ?? "");
+  const hasAlt = effectiveAlt.length > 0;
   const rootClass = [styles.root, shape === "rounded" ? styles.rounded : "", className ?? ""]
     .filter(Boolean)
     .join(" ");
@@ -67,7 +74,7 @@ export function ModernAvatar({
         ...style,
       }}
       role={!showImage && hasAlt ? "img" : undefined}
-      aria-label={!showImage && hasAlt ? alt : undefined}
+      aria-label={!showImage && hasAlt ? effectiveAlt : undefined}
       data-has-image={showImage ? "true" : undefined}
     >
       {showImage ? (
@@ -75,7 +82,7 @@ export function ModernAvatar({
           ref={imgRef}
           className={styles.image}
           src={normalizedSrc}
-          alt={alt}
+          alt={effectiveAlt}
           onError={() => setFailedSrc(normalizedSrc)}
         />
       ) : (

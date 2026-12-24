@@ -37,10 +37,11 @@ export function ModernProgressBar({
   className,
   style,
   ref,
+  "aria-label": ariaLabel,
   ...rest
 }: ModernProgressBarProps) {
   const { messages } = useModernUI();
-  const accessibleLabel = label ?? messages.progress;
+  const accessibleLabel = label ?? ariaLabel ?? messages.progress;
   const isDeterminate = value !== undefined;
   const clamped = isDeterminate ? clampPercent(value) : undefined;
   const rootClass = [styles.root, className ?? ""].filter(Boolean).join(" ");

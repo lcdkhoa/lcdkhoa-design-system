@@ -18,9 +18,9 @@ export function useTriggerId(
 
   useLayoutEffect(() => {
     const elId = triggerRef.current?.id;
-    const next = typeof elId === "string" && elId.length > 0 ? elId : null;
+    const next = typeof elId === "string" && elId.length > 0 && elId !== propId ? elId : null;
     setDomId((prev) => (prev === next ? prev : next));
-  }, [triggerRef, propId]);
+  });
 
   return domId ?? propId;
 }

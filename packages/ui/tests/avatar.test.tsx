@@ -125,4 +125,31 @@ describe("ModernAvatar", () => {
     rerender(<ModernAvatar name="An" />);
     expect(root.getAttribute("data-has-image")).toBeNull();
   });
+
+  it("uses aria-label like alt when alt is empty, for both image and fallback, with one role=img", () => {
+    const first = render(
+      <ModernAvatar name="An" src="data:image/png;base64,ok" aria-label="Ảnh người dùng" />,
+    );
+    expect(screen.getAllByRole("img", { name: "Ảnh người dùng" })).toHaveLength(1);
+    first.unmount();
+
+    render(<ModernAvatar name="An" aria-label="Ảnh người dùng" />);
+    expect(screen.getAllByRole("img", { name: "Ảnh người dùng" })).toHaveLength(1);
+  });
+
+  it("retries src A after A fails, changes to B, and changes back to A", () => {
+    const srcA = "data:image/png;base64,a";
+    const srcB = "data:image/png;base64,b";
+    const { container, rerender } = render(<ModernAvatar name="An" src={srcA} />);
+
+    fireEvent.error(container.querySelector("img")!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.textContent).toBe("A");
+
+    rerender(<ModernAvatar name="An" src={srcB} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(srcB);
+
+    rerender(<ModernAvatar name="An" src={srcA} />);
+    expect(container.querySelector("img")?.getAttribute("src")).toBe(srcA);
+  });
 });

@@ -11,6 +11,8 @@ The following icons in `@lcdkhoa/ui/icons` are derived from [Lucide Icons](https
 - `RotateLeftIcon`
 - `RotateRightIcon`
 - `RestoreIcon`
+- `SunIcon`
+- `PrinterIcon`
 
 ```text
 ISC License

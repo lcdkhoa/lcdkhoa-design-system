@@ -23,10 +23,11 @@ export function ModernSpinner({
   className,
   style,
   ref,
+  "aria-label": ariaLabel,
   ...rest
 }: ModernSpinnerProps) {
   const { messages } = useModernUI();
-  const accessibleLabel = label ?? messages.loading;
+  const accessibleLabel = label ?? ariaLabel ?? messages.loading;
   const strokeWidth = Math.max(2, size / 9);
   const rootClass = [styles.root, tone === "inherit" ? styles.inherit : "", className ?? ""]
     .filter(Boolean)

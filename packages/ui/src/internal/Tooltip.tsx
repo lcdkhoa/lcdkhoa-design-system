@@ -193,16 +193,18 @@ export function Tooltip({
     };
   }, [open, closeTooltip]);
 
-  const stripDescribedBy = useCallback(
+  const syncDescribedBy = useCallback(
     (contentEl: HTMLDivElement | null) => {
       if (describeByTooltip === true) return;
       const trigger = triggerRef.current;
       if (!trigger) return;
       const tooltipEl = contentEl?.querySelector<HTMLElement>('[role="tooltip"]') ?? contentEl;
       const tooltipId = tooltipEl?.id;
-      const current = trigger.getAttribute("aria-describedby");
-      if (!current || !tooltipId) return;
+      if (!tooltipId) return;
+      const current = trigger.getAttribute("aria-describedby") ?? "";
+      const tokens = current.split(/\s+/).filter(Boolean);
 
+      let shouldStrip = describeByTooltip === false;
       if (describeByTooltip === "auto") {
         const triggerName = getAccessibleName(trigger);
         const rawTip =
@@ -210,27 +212,29 @@ export function Tooltip({
             ? String(content)
             : (tooltipEl?.textContent ?? "");
         const tipText = normalizeText(rawTip);
-        if (!triggerName || !tipText || triggerName !== tipText) {
-          return;
-        }
+        shouldStrip = Boolean(triggerName && tipText && triggerName === tipText);
       }
 
-      const tokens = current.split(/\s+/).filter((t) => t && t !== tooltipId);
-      if (tokens.length > 0) {
-        trigger.setAttribute("aria-describedby", tokens.join(" "));
-      } else {
-        trigger.removeAttribute("aria-describedby");
+      if (shouldStrip) {
+        const nextTokens = tokens.filter((t) => t !== tooltipId);
+        if (nextTokens.length > 0) {
+          trigger.setAttribute("aria-describedby", nextTokens.join(" "));
+        } else {
+          trigger.removeAttribute("aria-describedby");
+        }
+      } else if (!tokens.includes(tooltipId)) {
+        trigger.setAttribute("aria-describedby", [...tokens, tooltipId].join(" "));
       }
     },
     [describeByTooltip, content],
   );
 
-  // Strip Radix's auto-added aria-describedby when tooltip mirrors the trigger name.
+  // Sync Radix's auto-added aria-describedby when tooltip mirrors or stops mirroring the trigger name.
   useLayoutEffect(() => {
     if (describeByTooltip !== true && open) {
-      stripDescribedBy(contentRef.current);
+      syncDescribedBy(contentRef.current);
     }
-  }, [describeByTooltip, open, stripDescribedBy]);
+  }, [describeByTooltip, open, syncDescribedBy]);
 
   const setTriggerRef = useCallback((node: HTMLElement | null) => {
     triggerRef.current = node;
@@ -240,10 +244,10 @@ export function Tooltip({
     (node: HTMLDivElement | null) => {
       contentRef.current = node;
       if (node) {
-        stripDescribedBy(node);
+        syncDescribedBy(node);
       }
     },
-    [stripDescribedBy],
+    [syncDescribedBy],
   );
 
   return (

@@ -143,4 +143,45 @@ test.describe("ModernAccordion browser behavior", () => {
     const visibility = await innerPanel.evaluate((el) => getComputedStyle(el).visibility);
     expect(visibility).toBe("hidden");
   });
+
+  test("unmounted button inside A does not steal focus when opening B or closing A", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "components-modernaccordion--removed-focus-inside");
+    const deleteBtn = page.getByRole("button", { name: "Xoá dòng" });
+    const triggerB = page.getByRole("button", { name: "Khối B" });
+
+    await deleteBtn.focus();
+    await deleteBtn.click();
+    await triggerB.click();
+    await expect(triggerB).toBeFocused();
+    checkErrors();
+
+    // Case (b): focus external input, app closes A -> focus stays in input
+    const checkErrors2 = await openStory(page, "components-modernaccordion--removed-focus-inside");
+    const deleteBtn2 = page.getByRole("button", { name: "Xoá dòng" });
+    const triggerA = page.getByRole("button", { name: "Khối A" });
+    const outsideInput = page.getByRole("textbox", { name: "Ô ngoài" });
+
+    await deleteBtn2.focus();
+    await deleteBtn2.click();
+    await outsideInput.focus();
+    await page.keyboard.type("x");
+    await expect(triggerA).toHaveAttribute("aria-expanded", "false");
+    await expect(outsideInput).toBeFocused();
+    checkErrors2();
+  });
+
+  test("trigger button matches header height when actions are taller than small trigger", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "components-modernaccordion--tall-actions");
+    const header = page.locator(".lcd-ModernAccordion-header").first();
+    const trigger = page.getByRole("button", { name: "Tiêu đề cỡ nhỏ" });
+
+    const headerInnerHeight = await header.evaluate((el) => el.clientHeight);
+    const triggerBox = (await trigger.boundingBox())!;
+    expect(Math.abs(headerInnerHeight - triggerBox.height)).toBeLessThan(1);
+    checkErrors();
+  });
 });
