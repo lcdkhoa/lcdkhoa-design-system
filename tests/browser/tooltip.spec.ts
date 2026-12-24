@@ -131,6 +131,77 @@ test.describe("ModernTooltip browser behavior", () => {
     checkErrors();
   });
 
+  test("popover closed by Escape after keyboard or mouse open keeps tooltip quiet until Tab cycle", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "patterns-overlays--tooltip-on-trigger");
+    const filterBtn = page.getByRole("button", { name: "Bộ lọc" });
+
+    // Open with keyboard (Enter), close with Escape
+    await filterBtn.focus();
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(filterBtn).toBeFocused();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+    // Open with mouse (click), close with Escape
+    await filterBtn.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(filterBtn).toBeFocused();
+    await page.waitForTimeout(500);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+    // Tab away and Shift+Tab back -> tooltip shows
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Nút khác" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(filterBtn).toBeFocused();
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.getByRole("tooltip")).toContainText("Lọc danh sách");
+    checkErrors();
+  });
+
+  test("pen pointer hover opens tooltip while touch pointer does not", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-moderntooltip--default");
+    const button = page.getByRole("button", { name: /Bấm/ });
+
+    await button.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const opts = {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        pointerType: "touch",
+      };
+      el.dispatchEvent(new PointerEvent("pointerenter", opts));
+      el.dispatchEvent(new PointerEvent("pointermove", opts));
+    });
+    await page.waitForTimeout(250);
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+
+    await button.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const opts = {
+        bubbles: true,
+        cancelable: true,
+        clientX: rect.left + rect.width / 2,
+        clientY: rect.top + rect.height / 2,
+        pointerType: "pen",
+      };
+      el.dispatchEvent(new PointerEvent("pointerenter", opts));
+      el.dispatchEvent(new PointerEvent("pointermove", opts));
+    });
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.getByRole("tooltip")).toContainText("Gợi ý phía trên nút");
+    checkErrors();
+  });
+
   test("keyboard Enter and ArrowDown open menu with tooltip trigger", async ({ page }) => {
     const checkErrors = await openStory(page, "patterns-overlays--tooltip-on-trigger");
     const menuBtn = page.getByRole("button", { name: "Tài khoản" });

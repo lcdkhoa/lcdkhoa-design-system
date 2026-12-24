@@ -19,7 +19,11 @@ describe("ModernAccordion", () => {
     expect(button.getAttribute("aria-expanded")).toBe("false");
     const controlsId = button.getAttribute("aria-controls");
     expect(controlsId).toBeTruthy();
-    expect(document.getElementById(controlsId!)).not.toBeNull();
+    const panel = document.getElementById(controlsId!);
+    expect(panel).not.toBeNull();
+    expect(panel!.hasAttribute("inert")).toBe(true);
+    fireEvent.click(button);
+    expect(panel!.hasAttribute("inert")).toBe(false);
   });
 
   it("places actions outside trigger button and clicking actions does not toggle", () => {
@@ -95,6 +99,8 @@ describe("ModernAccordion", () => {
       expect(screen.getByLabelText("Ô nặng")).toBeTruthy();
 
       fireEvent.click(trigger);
+      // Content stays mounted immediately after closing so the close animation can run.
+      expect(screen.getByLabelText("Ô nặng")).toBeTruthy();
       act(() => {
         vi.advanceTimersByTime(300);
       });

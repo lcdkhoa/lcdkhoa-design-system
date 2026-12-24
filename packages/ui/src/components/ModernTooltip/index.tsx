@@ -25,6 +25,7 @@ export interface ModernTooltipProps {
 
 interface ForwardedTriggerProps {
   "aria-expanded"?: boolean | "true" | "false";
+  "aria-controls"?: string;
   onBlur?: (event: FocusEvent<HTMLElement>) => void;
   ref?: Ref<HTMLElement>;
   [key: string]: unknown;
@@ -48,6 +49,7 @@ export function ModernTooltip(props: ModernTooltipProps) {
   const forwarded = rest as ForwardedTriggerProps;
   const {
     "aria-expanded": ariaExpanded,
+    "aria-controls": ariaControls,
     onBlur: forwardedOnBlur,
     ref: forwardedRef,
     ...slotProps
@@ -57,6 +59,10 @@ export function ModernTooltip(props: ModernTooltipProps) {
   const isExpanded = ariaExpanded === true || ariaExpanded === "true";
 
   const triggerNodeRef = useRef<HTMLElement | null>(null);
+  const controlledIdRef = useRef<string | null>(null);
+  if (isExpanded && typeof ariaControls === "string" && ariaControls.length > 0) {
+    controlledIdRef.current = ariaControls;
+  }
   const wasExpandedRef = useRef(isExpanded);
   const isExpandedRef = useRef(isExpanded);
   isExpandedRef.current = isExpanded;
@@ -74,22 +80,27 @@ export function ModernTooltip(props: ModernTooltipProps) {
 
   useEffect(() => {
     if (isExpanded || !suppressFocus) return;
-    // Ignore focus that is still inside a closing menu or on document.body so
+    // Ignore focus that is still inside the closing controlled layer (identified
+    // by the aria-controls id remembered while expanded) or on document.body so
     // close auto-focus back onto the trigger stays suppressed. Clear immediately
     // once focus settles on any other live element (e.g. clicking another button
     // to close a popover, or Tabbing away).
     const isOtherTarget = (node: Element | null): boolean => {
       if (!node || !node.isConnected) return false;
       if (node === document.body || node === triggerNodeRef.current) return false;
-      if (node.closest('[role="menu"]')) return false;
+      const controlledId = controlledIdRef.current;
+      const controlledEl = controlledId ? document.getElementById(controlledId) : null;
+      if (controlledEl?.contains(node)) return false;
       return true;
     };
     if (isOtherTarget(document.activeElement)) {
+      controlledIdRef.current = null;
       setSuppressFocus(false);
       return;
     }
     const handleFocusIn = (event: globalThis.FocusEvent) => {
       if (event.target instanceof Element && isOtherTarget(event.target)) {
+        controlledIdRef.current = null;
         setSuppressFocus(false);
       }
     };
@@ -124,7 +135,13 @@ export function ModernTooltip(props: ModernTooltipProps) {
       suppressFocusOpen={isExpanded || suppressFocus}
       describeByTooltip="auto"
     >
-      <Slot {...slotProps} aria-expanded={ariaExpanded} onBlur={handleBlur} ref={setComposedRef}>
+      <Slot
+        {...slotProps}
+        aria-expanded={ariaExpanded}
+        aria-controls={ariaControls}
+        onBlur={handleBlur}
+        ref={setComposedRef}
+      >
         {children}
       </Slot>
     </Tooltip>

@@ -257,14 +257,14 @@ export function Tooltip({
           asChild
           ref={setTriggerRef}
           onPointerEnter={(event) => {
-            if (event.pointerType !== "mouse") return;
+            if (event.pointerType === "touch") return;
             const prev = closePointerPosRef.current;
             if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
             closePointerPosRef.current = null;
             pointerHoverRef.current = true;
           }}
           onPointerMove={(event) => {
-            if (event.pointerType !== "mouse") return;
+            if (event.pointerType === "touch") return;
             lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
             const prev = closePointerPosRef.current;
             if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
@@ -272,7 +272,7 @@ export function Tooltip({
             pointerHoverRef.current = true;
           }}
           onPointerDown={(event) => {
-            if (event.pointerType === "mouse") {
+            if (event.pointerType !== "touch") {
               lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
             }
             if (keepOpenOnClick || openOnClick) {

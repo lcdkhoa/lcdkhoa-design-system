@@ -27,17 +27,22 @@ describe("ModernTooltip", () => {
     expect(document.activeElement).toBe(button);
   });
 
-  it("renders nothing for empty titles and keeps child DOM node mounted when toggling title", () => {
+  it("renders nothing for empty titles and keeps child DOM node mounted when toggling title", async () => {
+    const user = userEvent.setup();
     let mountCount = 0;
     let unmountCount = 0;
-    function TrackedButton() {
+    function TrackedButton(props: React.ButtonHTMLAttributes<HTMLButtonElement>) {
       useEffect(() => {
         mountCount += 1;
         return () => {
           unmountCount += 1;
         };
       }, []);
-      return <button type="button">Theo dõi</button>;
+      return (
+        <button type="button" {...props}>
+          Theo dõi
+        </button>
+      );
     }
 
     const { rerender } = render(
@@ -46,7 +51,10 @@ describe("ModernTooltip", () => {
       </ModernTooltip>,
     );
     const button = screen.getByRole("button", { name: "Theo dõi" });
-    fireEvent.focus(button);
+    await user.tab();
+    expect(document.activeElement).toBe(button);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    expect(document.querySelector('[role="tooltip"]')).toBeNull();
     expect(screen.queryByRole("tooltip")).toBeNull();
 
     for (const empty of [undefined, "", false] as const) {
@@ -55,7 +63,11 @@ describe("ModernTooltip", () => {
           <TrackedButton />
         </ModernTooltip>,
       );
-      fireEvent.focus(button);
+      await user.tab();
+      await user.tab({ shift: true });
+      expect(document.activeElement).toBe(button);
+      await new Promise((resolve) => setTimeout(resolve, 150));
+      expect(document.querySelector('[role="tooltip"]')).toBeNull();
       expect(screen.queryByRole("tooltip")).toBeNull();
     }
 

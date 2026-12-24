@@ -96,9 +96,16 @@ test.describe("ModernAccordion browser behavior", () => {
     await page.goto(
       "/iframe.html?id=components-modernaccordion--flush-input&viewMode=story&globals=skin:nha-nho;scheme:light",
     );
+    const trigger = page.getByRole("button", { name: "Ô sát mép" });
     const input = page.getByRole("textbox", { name: "Ô sát mép" });
     await expect(input).toBeVisible();
-    await page.waitForTimeout(250);
+
+    // Close then reopen so settledOpen must flip back to true after transition.
+    await trigger.click();
+    await page.waitForTimeout(300);
+    await trigger.click();
+    await page.waitForTimeout(300);
+
     const overflow = await page
       .locator(".lcd-ModernAccordion-panelInner")
       .first()
