@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { openStory } from "./stories";
+import { openStory, pressOutside } from "./stories";
 
 test.describe("ModernTooltip browser behavior", () => {
   test("hover shows tooltip and leaving hides it", async ({ page }) => {
@@ -92,9 +92,7 @@ test.describe("ModernTooltip browser behavior", () => {
     // so click outside by coordinates instead of accessible role).
     await menuBtn.click();
     await expect(page.getByRole("menu")).toBeVisible();
-    // Radix attaches its document pointerdown listener in a setTimeout after mount.
-    await page.waitForTimeout(100);
-    await page.mouse.click(400, 300);
+    await pressOutside(page, 400, 300);
     await expect(page.getByRole("menu")).toHaveCount(0);
     await expect(menuBtn).toBeFocused();
     await page.waitForTimeout(500);

@@ -308,3 +308,14 @@ export async function openLayer(page: Page, storyId: string): Promise<Locator | 
   await waitForStableBox(target);
   return target;
 }
+
+/**
+ * Clicks outside an open floating layer after waiting 100ms so Radix and
+ * `useOutsidePress` finish attaching their document `pointerdown` listeners
+ * (which they schedule inside `setTimeout` after mount). Performs a single
+ * click with no retry loop so "takes two clicks to close" bugs still fail.
+ */
+export async function pressOutside(page: Page, x: number, y: number): Promise<void> {
+  await page.waitForTimeout(100);
+  await page.mouse.click(x, y);
+}
