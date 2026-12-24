@@ -1,0 +1,274 @@
+name: Publish
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Fetch release/publish branch
+        run: git fetch --no-tags origin refs/heads/release/publish:refs/remotes/origin/release/publish
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+
+      - name: Verify release tag and branch ancestry
+        env:
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+        run: node scripts/check-release.mjs
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Run checks
+        run: npm run check
+
+      - name: Build packages
+        run: npm run build
+
+      - name: Check package outputs
+        run: npm run check:package
+
+      - name: Smoke test packed tarballs
+        run: npm run smoke
+
+      - name: Check UI bundle size budget
+        run: npm run size
+
+      - name: Pack and validate tarballs
+        run: |
+          set -euo pipefail
+          rm -rf tarballs && mkdir -p tarballs
+          VERSION=$(node -p 'require("./packages/design-tokens/package.json").version')
+          npm pack --workspace=@lcdkhoa/design-tokens --pack-destination tarballs
+          npm pack --workspace=@lcdkhoa/ui --pack-destination tarballs
+          node scripts/check-tarballs.mjs \
+            "tarballs/lcdkhoa-design-tokens-${VERSION}.tgz" \
+            "tarballs/lcdkhoa-ui-${VERSION}.tgz"
+
+      - name: Upload release tarballs
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-tarballs
+          path: tarballs/*.tgz
+          if-no-files-found: error
+
+  stage:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      id-token: write
+    steps:
+      - name: Setup Node.js 24
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Remove placeholder auth token from generated .npmrc
+        run: |
+          set -euo pipefail
+          if [ -n "${NPM_CONFIG_USERCONFIG:-}" ] && [ -f "$NPM_CONFIG_USERCONFIG" ]; then
+            grep_rc=0
+            grep -v ':_authToken=' "$NPM_CONFIG_USERCONFIG" > "$NPM_CONFIG_USERCONFIG.tmp" || grep_rc=$?
+            if [ "$grep_rc" -ne 0 ] && [ "$grep_rc" -ne 1 ]; then
+              rm -f "$NPM_CONFIG_USERCONFIG.tmp"
+              exit "$grep_rc"
+            fi
+            mv "$NPM_CONFIG_USERCONFIG.tmp" "$NPM_CONFIG_USERCONFIG"
+          fi
+
+      - name: Install npm 12.2.3
+        run: |
+          set -euo pipefail
+          npm install -g npm@12.2.3 --ignore-scripts
+          NPM_VERSION=$(npm --version)
+          echo "Installed npm version: $NPM_VERSION"
+          if [ "$NPM_VERSION" != "12.2.3" ]; then
+            echo "Expected npm 12.2.3, got $NPM_VERSION" >&2
+            exit 1
+          fi
+
+      - name: Download release tarballs
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release-tarballs
+          path: tarballs
+
+      - name: Stage packages on npm
+        id: stage_pkgs
+        run: |
+          set -uo pipefail
+          shopt -s nullglob
+          staged_lines=""
+          waiting_lines=""
+          skipped_lines=""
+          failed_lines=""
+          exit_code=0
+
+          view_out_file=$(mktemp)
+          view_err_file=$(mktemp)
+          trap 'rm -f "$view_out_file" "$view_err_file"' EXIT
+
+          write_summary() {
+            {
+              echo "### npm staging summary"
+              echo ""
+              echo "**Staged:**"
+              if [ -n "$staged_lines" ]; then printf '%s' "$staged_lines"; else echo "- (none)"; fi
+              if [ -n "$waiting_lines" ]; then
+                echo ""
+                echo "**Already waiting on npm (not uploaded by this run):**"
+                printf '%s' "$waiting_lines"
+              fi
+              echo ""
+              echo "**Skipped:**"
+              if [ -n "$skipped_lines" ]; then printf '%s' "$skipped_lines"; else echo "- (none)"; fi
+              if [ -n "$failed_lines" ]; then
+                echo ""
+                echo "**Failed:**"
+                printf '%s' "$failed_lines"
+              fi
+              if [ -n "$staged_lines" ] || [ -n "$waiting_lines" ]; then
+                echo ""
+                echo "Approve on npm with 2FA in order: **@lcdkhoa/design-tokens** first, then **@lcdkhoa/ui**."
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          }
+
+          print_oidc_logs() {
+            local cache_dir newest_log candidate oidc_lines
+            cache_dir=$(npm config get cache 2>/dev/null || true)
+            if [ -z "$cache_dir" ] || [ ! -d "$cache_dir/_logs" ]; then
+              return 0
+            fi
+            newest_log=""
+            for candidate in "$cache_dir/_logs"/*.log; do
+              if [ -z "$newest_log" ] || [ "$candidate" -nt "$newest_log" ]; then
+                newest_log="$candidate"
+              fi
+            done
+            if [ -z "$newest_log" ] || [ ! -f "$newest_log" ]; then
+              return 0
+            fi
+            oidc_lines=$(grep -i 'oidc' "$newest_log" 2>/dev/null || true)
+            if [ -n "$oidc_lines" ]; then
+              echo "OIDC log lines from ${newest_log}:" >&2
+              printf '%s\n' "$oidc_lines" \
+                | sed -E 's/ey[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)?/[REDACTED]/g; s/npm_[A-Za-z0-9_]+/[REDACTED]/g' >&2
+            fi
+          }
+
+          tokens_matches=(tarballs/lcdkhoa-design-tokens-*.tgz)
+          ui_matches=(tarballs/lcdkhoa-ui-*.tgz)
+
+          if [ "${#tokens_matches[@]}" -ne 1 ] || [ "${#ui_matches[@]}" -ne 1 ]; then
+            echo "Expected exactly one tarball for each package in tarballs/." >&2
+            failed_lines="- tarballs/ (expected exactly one tarball for each package)"$'\n'
+            write_summary
+            exit 1
+          fi
+
+          for tgz in "${tokens_matches[0]}" "${ui_matches[0]}"; do
+            tgz_arg="./${tgz#./}"
+            pkg_json=$(tar -xOzf "$tgz" package/package.json) || {
+              echo "ERROR: Failed to read package/package.json from ${tgz}." >&2
+              failed_lines="${failed_lines}- ${tgz} (unreadable manifest)"$'\n'
+              exit_code=1
+              break
+            }
+            name=$(printf '%s' "$pkg_json" | node -e 'const p = JSON.parse(require("fs").readFileSync(0,"utf8")); if (typeof p.name !== "string" || !p.name) process.exit(1); console.log(p.name);') || {
+              echo "ERROR: Failed to read package name from ${tgz}." >&2
+              failed_lines="${failed_lines}- ${tgz} (invalid manifest name)"$'\n'
+              exit_code=1
+              break
+            }
+            version=$(printf '%s' "$pkg_json" | node -e 'const p = JSON.parse(require("fs").readFileSync(0,"utf8")); if (typeof p.version !== "string" || !p.version) process.exit(1); console.log(p.version);') || {
+              echo "ERROR: Failed to read package version from ${tgz}." >&2
+              failed_lines="${failed_lines}- ${tgz} (invalid manifest version)"$'\n'
+              exit_code=1
+              break
+            }
+            spec="${name}@${version}"
+
+            echo "Checking registry for ${spec}..."
+            view_rc=0
+            npm view "$spec" version >"$view_out_file" 2>"$view_err_file" || view_rc=$?
+            view_stdout=$(cat "$view_out_file")
+            view_stderr=$(cat "$view_err_file")
+
+            if [ "$view_rc" -eq 0 ] && [ "$view_stdout" = "$version" ]; then
+              echo "SKIP: ${spec} is already published."
+              if [ -n "$view_stderr" ]; then
+                printf '%s\n' "$view_stderr" >&2
+              fi
+              skipped_lines="${skipped_lines}- ${spec} (already published)"$'\n'
+              continue
+            fi
+
+            if [ "$view_rc" -eq 0 ] || ! printf '%s' "$view_stderr" | grep -qE 'E404|404 Not Found'; then
+              echo "ERROR: Unexpected response from npm view ${spec} (exit ${view_rc}):" >&2
+              if [ -n "$view_stdout" ]; then
+                printf 'stdout:\n%s\n' "$view_stdout" >&2
+              fi
+              if [ -n "$view_stderr" ]; then
+                printf 'stderr:\n%s\n' "$view_stderr" >&2
+              fi
+              failed_lines="${failed_lines}- ${spec} (registry check failed)"$'\n'
+              exit_code=1
+              break
+            fi
+
+            echo "Staging ${spec} from ${tgz_arg}..."
+            stage_rc=0
+            stage_out=$(npm stage publish "$tgz_arg" 2>&1) || stage_rc=$?
+
+            if [ "$stage_rc" -eq 0 ]; then
+              printf '%s\n' "$stage_out"
+              stage_id=$(printf '%s' "$stage_out" | sed -nE 's/.*\(staged with id ([^)]+)\).*/\1/p' | tail -n 1)
+              if [ -n "$stage_id" ]; then
+                staged_lines="${staged_lines}- ${spec} (stage id: \`${stage_id}\`)"$'\n'
+              else
+                staged_lines="${staged_lines}- ${spec} (staged; id not parsed)"$'\n'
+              fi
+              continue
+            fi
+
+            if printf '%s' "$stage_out" | grep -qiE 'already staged|already exists|previously published versions|cannot publish over'; then
+              echo "WAITING: ${spec} is already waiting in the staging area (not uploaded by this run):"
+              printf '%s\n' "$stage_out"
+              waiting_lines="${waiting_lines}- ${spec} — approve it only if you know that it came from this workflow and this commit; otherwise reject it on npm and re-run the job."$'\n'
+              continue
+            fi
+
+            echo "ERROR: Failed to stage ${spec} (exit ${stage_rc}):" >&2
+            printf '%s\n' "$stage_out" >&2
+            print_oidc_logs
+            failed_lines="${failed_lines}- ${spec} (stage failed)"$'\n'
+            exit_code=1
+          done
+
+          write_summary
+          exit "$exit_code"
