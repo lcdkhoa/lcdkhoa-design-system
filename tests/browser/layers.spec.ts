@@ -220,7 +220,7 @@ test("pressing a toast keeps the popover open", async ({ page }) => {
   await expect(popover).toBeVisible();
 
   await popover.getByRole("button", { name: "Lưu tuỳ chọn" }).click();
-  const toastMessage = page.getByText("Đã lưu tuỳ chọn.");
+  const toastMessage = page.getByText("Đã lưu tuỳ chọn.", { exact: true });
   await expect(toastMessage).toBeVisible();
 
   await page.getByRole("button", { name: "Đóng" }).click();

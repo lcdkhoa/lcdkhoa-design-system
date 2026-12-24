@@ -401,7 +401,7 @@ describe("ModernPopover", () => {
     },
   );
 
-  it.each(["pointerup", "mousedown", "mouseup"] as const)(
+  it.each(["pointerup", "mousedown", "mouseup", "touchstart", "touchend"] as const)(
     "does not close when an outside element stops %s natively, then closes on the next normal press",
     async (stoppedEvent) => {
       const { onOpenChange } = await renderOpenPopover({
@@ -413,12 +413,16 @@ describe("ModernPopover", () => {
         ),
       });
 
+      const isTouch = stoppedEvent === "touchstart" || stoppedEvent === "touchend";
+      const pointerType = isTouch ? "touch" : "mouse";
       const stopped = screen.getByRole("button", { name: "Stopped" });
       stopped.addEventListener(stoppedEvent, (event) => event.stopPropagation());
 
-      fireEvent.pointerDown(stopped, { button: 0, pointerType: "mouse" });
+      fireEvent.pointerDown(stopped, { button: 0, pointerType });
+      if (isTouch) fireEvent.touchStart(stopped);
       fireEvent.mouseDown(stopped, { button: 0 });
-      fireEvent.pointerUp(stopped, { button: 0, pointerType: "mouse" });
+      fireEvent.pointerUp(stopped, { button: 0, pointerType });
+      if (isTouch) fireEvent.touchEnd(stopped);
       fireEvent.mouseUp(stopped, { button: 0 });
       fireEvent.click(stopped);
       expect(onOpenChange).not.toHaveBeenCalled();
@@ -433,6 +437,23 @@ describe("ModernPopover", () => {
       expect(onOpenChange).toHaveBeenCalledWith(false);
     },
   );
+
+  it("resets an unfinished outside press when a new press starts inside", async () => {
+    const { onOpenChange } = await renderOpenPopover({
+      children: <button type="button">Inside action</button>,
+    });
+
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Outside" }), {
+      button: 0,
+      pointerType: "mouse",
+    });
+
+    const inside = screen.getByRole("button", { name: "Inside action" });
+    fireEvent.pointerDown(inside, { button: 0, pointerType: "mouse" });
+    fireEvent.click(inside);
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
 
   it("resets pending press after a stopped click so clicking a button inside does not close", async () => {
     const { onOpenChange } = await renderOpenPopover({
