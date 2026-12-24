@@ -138,3 +138,8 @@ export {
   type ModernFilterProps,
   type ModernFilterValues,
 } from "./components/ModernFilter";
+export { ModernSpinner, type ModernSpinnerProps } from "./components/ModernSpinner";
+export { ModernProgressBar, type ModernProgressBarProps } from "./components/ModernProgressBar";
+export { ModernAvatar, type ModernAvatarProps } from "./components/ModernAvatar";
+export { ModernAccordion, type ModernAccordionProps } from "./components/ModernAccordion";
+export { ModernTooltip, type ModernTooltipProps } from "./components/ModernTooltip";

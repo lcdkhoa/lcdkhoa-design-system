@@ -172,6 +172,11 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernPagination` — `@lcdkhoa/ui/ModernPagination`
 - `ModernTable` — `@lcdkhoa/ui/ModernTable`
 - `ModernFilter` — `@lcdkhoa/ui/ModernFilter`
+- `ModernSpinner` — `@lcdkhoa/ui/ModernSpinner`
+- `ModernProgressBar` — `@lcdkhoa/ui/ModernProgressBar`
+- `ModernAvatar` — `@lcdkhoa/ui/ModernAvatar`
+- `ModernAccordion` — `@lcdkhoa/ui/ModernAccordion`
+- `ModernTooltip` — `@lcdkhoa/ui/ModernTooltip`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -218,6 +223,9 @@ const { register, control, handleSubmit } = useForm({
 ## Collapsed button labels
 
 `ModernButton` accepts `collapseLabel`: below 600px, when `startIcon` is present, the label is visually hidden with screen-reader-only styles while keeping the button's accessible name, a 36px minimum width, and the full line height of its size.
+
+- A tooltip does not name its button: give the button its own text or `aria-label`. For a disabled button (which emits no pointer events), wrap it in a `<span>`: `<ModernTooltip title="…"><span tabIndex={0}><ModernButton disabled>…</ModernButton></span></ModernTooltip>`.
+- Combining a tooltip with a menu or popover: pass the tooltip inside `trigger` (`<ModernMenu trigger={<ModernTooltip title="…"><ModernIconButton … /></ModernTooltip>} />`). Wrapping `ModernMenu` inside `ModernTooltip` is not supported.
 
 ## Layout notes
 

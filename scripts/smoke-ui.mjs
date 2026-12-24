@@ -57,6 +57,11 @@ const COMPONENTS = [
   "ModernPagination",
   "ModernTable",
   "ModernFilter",
+  "ModernSpinner",
+  "ModernProgressBar",
+  "ModernAvatar",
+  "ModernAccordion",
+  "ModernTooltip",
 ];
 
 function run(cmd, args, cwd) {

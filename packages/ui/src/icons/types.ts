@@ -156,4 +156,12 @@ export type IconName =
   | "language"
   | "music"
   | "dumbbell"
-  | "briefcase";
+  | "briefcase"
+  | "sun"
+  | "moon"
+  | "phone"
+  | "map-pin"
+  | "printer"
+  | "save"
+  | "volume"
+  | "volume-off";

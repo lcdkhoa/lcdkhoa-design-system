@@ -44,5 +44,10 @@
   "ModernTabs": 11125,
   "ModernPagination": 53098,
   "ModernTable": 55034,
-  "ModernFilter": 72820
+  "ModernFilter": 72820,
+  "ModernSpinner": 1406,
+  "ModernProgressBar": 1632,
+  "ModernAvatar": 1263,
+  "ModernAccordion": 1681,
+  "ModernTooltip": 28358
 }

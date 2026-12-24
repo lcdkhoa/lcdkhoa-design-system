@@ -1,0 +1,50 @@
+.root {
+  display: inline-block;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border-style: solid;
+  border-color: var(--lh-track);
+  border-top-color: var(--lcd-on-foil, var(--lh-tone-primary-fill));
+}
+
+.inherit {
+  border-color: color-mix(in srgb, currentColor 25%, transparent);
+  border-top-color: currentColor;
+}
+
+@keyframes lcdSpinnerSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes lcdSpinnerPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .root {
+    animation: lcdSpinnerSpin 1s linear infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation: lcdSpinnerPulse 1.6s ease-in-out infinite;
+  }
+}
+
+@media (forced-colors: active) {
+  .root {
+    border-color: CanvasText;
+    border-top-color: Highlight;
+    forced-color-adjust: none;
+  }
+}

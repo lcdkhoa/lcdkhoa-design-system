@@ -26,11 +26,48 @@ export interface TooltipProps {
   /** Optional signal that closes the tooltip when incremented (e.g. when copied state ends). */
   closeSignal?: number;
   /**
-   * When false, removes Radix's auto-wired `aria-describedby` from the trigger
-   * so tooltips repeating the button's accessible name are not announced twice.
+   * When false, removes Radix's auto-wired `aria-describedby` from the trigger.
+   * When "auto", removes it only when the tooltip text matches the trigger's accessible name.
    */
-  describeByTooltip?: boolean;
+  describeByTooltip?: boolean | "auto";
+  /** When true, tooltip stays closed and cannot open; element tree stays intact. */
+  disabled?: boolean;
+  /** "keyboard": focus opens the tooltip only when the trigger matches :focus-visible. */
+  openOnFocus?: "always" | "keyboard";
+  /** When true, focus does not open the tooltip (mouse hover still does). */
+  suppressFocusOpen?: boolean;
   children: ReactElement;
+}
+
+function normalizeText(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function getAccessibleName(el: HTMLElement): string {
+  const labelledBy = el.getAttribute("aria-labelledby");
+  if (labelledBy) {
+    const parts = labelledBy
+      .split(/\s+/)
+      .map((id) => document.getElementById(id)?.textContent ?? "")
+      .join(" ");
+    const norm = normalizeText(parts);
+    if (norm) return norm;
+  }
+  const ariaLabel = el.getAttribute("aria-label");
+  if (ariaLabel) {
+    const norm = normalizeText(ariaLabel);
+    if (norm) return norm;
+  }
+  return normalizeText(el.textContent ?? "");
+}
+
+function matchesFocusVisible(el: HTMLElement | null): boolean {
+  if (!el) return false;
+  try {
+    return el.matches(":focus-visible");
+  } catch {
+    return true;
+  }
 }
 
 const FOCUSABLE_SELECTOR =
@@ -67,6 +104,9 @@ export function Tooltip({
   keepOpenOnClick = false,
   closeSignal,
   describeByTooltip = true,
+  disabled = false,
+  openOnFocus = "always",
+  suppressFocusOpen = false,
   children,
 }: TooltipProps) {
   const { portalContainer } = useModernUI();
@@ -74,6 +114,9 @@ export function Tooltip({
   const pinnedRef = useRef(false);
   const keepOnClickRef = useRef(false);
   const suppressFocusOpenRef = useRef(false);
+  const pointerHoverRef = useRef(false);
+  const closePointerPosRef = useRef<{ x: number; y: number } | null>(null);
+  const lastPointerPosRef = useRef<{ x: number; y: number } | null>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastCloseSignalRef = useRef(closeSignal);
@@ -83,6 +126,14 @@ export function Tooltip({
     keepOnClickRef.current = false;
     setOpen(false);
   }, []);
+
+  useEffect(() => {
+    if (disabled) {
+      pointerHoverRef.current = false;
+      closePointerPosRef.current = lastPointerPosRef.current;
+      closeTooltip();
+    }
+  }, [disabled, closeTooltip]);
 
   useEffect(() => {
     if (closeSignal !== undefined && closeSignal !== lastCloseSignalRef.current) {
@@ -107,7 +158,11 @@ export function Tooltip({
   const handleOpenChange = useCallback(
     (next: boolean) => {
       if (next) {
-        if (suppressFocusOpenRef.current) return;
+        if (disabled || suppressFocusOpenRef.current) return;
+        if (!pointerHoverRef.current) {
+          if (suppressFocusOpen) return;
+          if (openOnFocus === "keyboard" && !matchesFocusVisible(triggerRef.current)) return;
+        }
         setOpen(true);
         return;
       }
@@ -119,7 +174,7 @@ export function Tooltip({
       }
       setOpen(false);
     },
-    [openOnClick],
+    [disabled, openOnClick, openOnFocus, suppressFocusOpen],
   );
 
   // Close pinned tooltip when tapping/clicking outside trigger and content.
@@ -138,31 +193,48 @@ export function Tooltip({
     };
   }, [open, closeTooltip]);
 
-  const stripDescribedBy = useCallback(
+  const syncDescribedBy = useCallback(
     (contentEl: HTMLDivElement | null) => {
-      if (describeByTooltip) return;
+      if (describeByTooltip === true) return;
       const trigger = triggerRef.current;
       if (!trigger) return;
-      const tooltipId =
-        contentEl?.querySelector<HTMLElement>('[role="tooltip"]')?.id ?? contentEl?.id;
-      const current = trigger.getAttribute("aria-describedby");
-      if (!current || !tooltipId) return;
-      const tokens = current.split(/\s+/).filter((t) => t && t !== tooltipId);
-      if (tokens.length > 0) {
-        trigger.setAttribute("aria-describedby", tokens.join(" "));
-      } else {
-        trigger.removeAttribute("aria-describedby");
+      const tooltipEl = contentEl?.querySelector<HTMLElement>('[role="tooltip"]') ?? contentEl;
+      const tooltipId = tooltipEl?.id;
+      if (!tooltipId) return;
+      const current = trigger.getAttribute("aria-describedby") ?? "";
+      const tokens = current.split(/\s+/).filter(Boolean);
+
+      let shouldStrip = describeByTooltip === false;
+      if (describeByTooltip === "auto") {
+        const triggerName = getAccessibleName(trigger);
+        const rawTip =
+          typeof content === "string" || typeof content === "number"
+            ? String(content)
+            : (tooltipEl?.textContent ?? "");
+        const tipText = normalizeText(rawTip);
+        shouldStrip = Boolean(triggerName && tipText && triggerName === tipText);
+      }
+
+      if (shouldStrip) {
+        const nextTokens = tokens.filter((t) => t !== tooltipId);
+        if (nextTokens.length > 0) {
+          trigger.setAttribute("aria-describedby", nextTokens.join(" "));
+        } else {
+          trigger.removeAttribute("aria-describedby");
+        }
+      } else if (!tokens.includes(tooltipId)) {
+        trigger.setAttribute("aria-describedby", [...tokens, tooltipId].join(" "));
       }
     },
-    [describeByTooltip],
+    [describeByTooltip, content],
   );
 
-  // Strip Radix's auto-added aria-describedby when tooltip mirrors the trigger name.
+  // Sync Radix's auto-added aria-describedby when tooltip mirrors or stops mirroring the trigger name.
   useLayoutEffect(() => {
-    if (!describeByTooltip && open) {
-      stripDescribedBy(contentRef.current);
+    if (describeByTooltip !== true && open && !disabled) {
+      syncDescribedBy(contentRef.current);
     }
-  }, [describeByTooltip, open, stripDescribedBy]);
+  }, [describeByTooltip, open, disabled, syncDescribedBy]);
 
   const setTriggerRef = useCallback((node: HTMLElement | null) => {
     triggerRef.current = node;
@@ -172,23 +244,41 @@ export function Tooltip({
     (node: HTMLDivElement | null) => {
       contentRef.current = node;
       if (node) {
-        stripDescribedBy(node);
+        syncDescribedBy(node);
       }
     },
-    [stripDescribedBy],
+    [syncDescribedBy],
   );
 
   return (
     <TooltipPrimitive.Provider delayDuration={delayDuration} skipDelayDuration={200}>
       <TooltipPrimitive.Root
-        open={open}
+        open={disabled ? false : open}
         onOpenChange={handleOpenChange}
         delayDuration={delayDuration}
       >
         <TooltipPrimitive.Trigger
           asChild
           ref={setTriggerRef}
-          onPointerDown={() => {
+          onPointerEnter={(event) => {
+            if (event.pointerType === "touch") return;
+            const prev = closePointerPosRef.current;
+            if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
+            closePointerPosRef.current = null;
+            pointerHoverRef.current = true;
+          }}
+          onPointerMove={(event) => {
+            if (event.pointerType === "touch") return;
+            lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
+            const prev = closePointerPosRef.current;
+            if (prev && prev.x === event.clientX && prev.y === event.clientY) return;
+            closePointerPosRef.current = null;
+            pointerHoverRef.current = true;
+          }}
+          onPointerDown={(event) => {
+            if (event.pointerType !== "touch") {
+              lastPointerPosRef.current = { x: event.clientX, y: event.clientY };
+            }
             if (keepOpenOnClick || openOnClick) {
               keepOnClickRef.current = true;
             }
@@ -203,6 +293,7 @@ export function Tooltip({
             }
           }}
           onPointerLeave={() => {
+            pointerHoverRef.current = false;
             if (!pinnedRef.current) {
               keepOnClickRef.current = false;
             }

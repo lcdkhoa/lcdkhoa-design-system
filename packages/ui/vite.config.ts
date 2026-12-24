@@ -64,6 +64,11 @@ const ENTRIES: Record<string, string> = {
   "components/ModernPagination/index": resolve(srcDir, "components/ModernPagination/index.tsx"),
   "components/ModernTable/index": resolve(srcDir, "components/ModernTable/index.tsx"),
   "components/ModernFilter/index": resolve(srcDir, "components/ModernFilter/index.tsx"),
+  "components/ModernSpinner/index": resolve(srcDir, "components/ModernSpinner/index.tsx"),
+  "components/ModernProgressBar/index": resolve(srcDir, "components/ModernProgressBar/index.tsx"),
+  "components/ModernAvatar/index": resolve(srcDir, "components/ModernAvatar/index.tsx"),
+  "components/ModernAccordion/index": resolve(srcDir, "components/ModernAccordion/index.tsx"),
+  "components/ModernTooltip/index": resolve(srcDir, "components/ModernTooltip/index.tsx"),
 };
 
 /**

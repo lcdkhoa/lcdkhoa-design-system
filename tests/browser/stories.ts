@@ -243,6 +243,7 @@ export const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
   "ui-moderndialog--confirm": { triggerName: /Mở hộp thoại xác nhận/, waitRole: "dialog" },
   "ui-modernformdrawer--default": { triggerName: /Mở ngăn biểu mẫu/, waitRole: "dialog" },
   "ui-modernhelptooltip--default": { triggerName: /./, waitRole: "tooltip" },
+  "ui-moderntooltip--default": { triggerName: /Bấm/, waitRole: "tooltip" },
   "ui-modernimportbutton--default": { triggerName: /Nhập câu hỏi/, waitRole: "menu" },
   "ui-modernloadingoverlay--default": { triggerName: /^Lưu$/, waitRole: "dialog" },
   "ui-modernmenu--with-header": { triggerName: /Tài khoản/, waitRole: "menu" },
@@ -306,4 +307,15 @@ export async function openLayer(page: Page, storyId: string): Promise<Locator | 
   await expect(target).toBeVisible();
   await waitForStableBox(target);
   return target;
+}
+
+/**
+ * Clicks outside an open floating layer after waiting 100ms so Radix and
+ * `useOutsidePress` finish attaching their document `pointerdown` listeners
+ * (which they schedule inside `setTimeout` after mount). Performs a single
+ * click with no retry loop so "takes two clicks to close" bugs still fail.
+ */
+export async function pressOutside(page: Page, x: number, y: number): Promise<void> {
+  await page.waitForTimeout(100);
+  await page.mouse.click(x, y);
 }

@@ -8,8 +8,11 @@ const STORIES_WITHOUT_CONTROLS = new Set<string>([
   "Feedback/ModernAlert",
   "Feedback/ModernSaveStatus",
   "Feedback/ModernSkeleton",
+  "Feedback/ModernSpinner",
+  "Feedback/ModernProgressBar",
   "Display/ModernChip",
   "Display/ModernNumberBadge",
+  "Display/ModernAvatar",
   "Layout/ModernMarginRow",
   "Layout/ModernPageContainer",
   "Layout/ModernStatStrip",
@@ -1790,4 +1793,60 @@ test.describe("Keyboard: date picker extra focus states (3 themes)", () => {
       checkErrors2();
     });
   }
+});
+
+test.describe("ModernAccordion keyboard", () => {
+  test("Enter and Space toggle once, Tab visits trigger then actions then content", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "components-modernaccordion--default");
+    const trigger = page.getByRole("button", { name: "Câu 1 · Trắc nghiệm cơ bản" });
+    const editBtn = page.getByRole("button", { name: "Sửa câu hỏi" });
+    const deleteBtn = page.getByRole("button", { name: "Xoá câu hỏi" });
+
+    await trigger.focus();
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await page.keyboard.press("Space");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+    await page.keyboard.press("Tab");
+    await expect(editBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(deleteBtn).toBeFocused();
+    await page.keyboard.press("Tab");
+    const nextTrigger = page.getByRole("button", { name: "Câu 2 · Đang đóng" });
+    await expect(nextTrigger).toBeFocused();
+    checkErrors();
+  });
+});
+
+test.describe("ModernTooltip keyboard", () => {
+  test("Tab opens tooltip with visible focus, Escape closes keeping focus, Enter activates button", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntooltip--default");
+    const button = page.getByRole("button", { name: /Bấm \(0\)/ });
+
+    await tabTo(page, button);
+    await expect(page.getByRole("tooltip")).toBeVisible();
+    await expect(page.getByRole("tooltip")).toContainText("Gợi ý phía trên nút");
+    const outline = await button.evaluate((el) => {
+      const s = getComputedStyle(el);
+      return { style: s.outlineStyle, width: parseFloat(s.outlineWidth) };
+    });
+    expect(outline.style).not.toBe("none");
+    expect(outline.width).toBeGreaterThanOrEqual(2);
+
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("tooltip")).toHaveCount(0);
+    await expect(button).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("button", { name: /Bấm \(1\)/ })).toBeVisible();
+    checkErrors();
+  });
 });

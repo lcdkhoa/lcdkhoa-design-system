@@ -1,11 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useEffect, useRef, useState } from "react";
+import { Profiler, StrictMode, useEffect, useRef, useState } from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { ModernIconButton } from "../src/components/ModernIconButton";
 import { ModernImportButton } from "../src/components/ModernImportButton";
 import { ModernMenu } from "../src/components/ModernMenu";
+import { ModernTooltip } from "../src/components/ModernTooltip";
 import { ModernUIProvider } from "../src/provider/ModernUIProvider";
 
 afterEach(cleanup);
@@ -360,5 +362,97 @@ describe("ModernImportButton", () => {
     const item = screen.getByRole("menuitem", { name: /Excel.*Locked/i });
     await user.click(item);
     expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads aria-labelledby from a button wrapped in ModernTooltip (with and without id)", async () => {
+    const user = userEvent.setup();
+    const onClick = vi.fn();
+
+    const first = render(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu tài khoản">
+            <ModernIconButton id="my-menu-btn" label="Tài khoản" onClick={onClick}>
+              <span>A</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "profile", label: "Hồ sơ" }]}
+      />,
+    );
+
+    const btnWithId = screen.getByRole("button", { name: "Tài khoản" });
+    await user.click(btnWithId);
+    const menu1 = await screen.findByRole("menu");
+    expect(menu1.getAttribute("aria-labelledby")).toBe("my-menu-btn");
+    expect(onClick).toHaveBeenCalledTimes(1);
+    first.unmount();
+
+    render(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở tuỳ chọn">
+            <ModernIconButton label="Tuỳ chọn">
+              <span>O</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "opt", label: "Mục 1" }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Tuỳ chọn" }));
+    const menu2 = await screen.findByRole("menu", { name: "Tuỳ chọn" });
+    expect(menu2).toBeTruthy();
+  });
+
+  it("updates aria-labelledby when a tooltip-wrapped trigger changes id from one to two", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu">
+            <ModernIconButton id="one" label="Tài khoản">
+              <span>A</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "profile", label: "Hồ sơ" }]}
+      />,
+    );
+
+    rerender(
+      <ModernMenu
+        trigger={
+          <ModernTooltip title="Mở menu">
+            <ModernIconButton id="two" label="Tài khoản">
+              <span>A</span>
+            </ModernIconButton>
+          </ModernTooltip>
+        }
+        items={[{ key: "profile", label: "Hồ sơ" }]}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Tài khoản" }));
+    const menu = await screen.findByRole("menu");
+    expect(menu.getAttribute("aria-labelledby")).toBe("two");
+  });
+
+  it("does not trigger an extra commit on mount when trigger has no tooltip", () => {
+    const phases: string[] = [];
+    render(
+      <Profiler id="menu-mount" onRender={(_id, phase) => phases.push(phase)}>
+        <ModernMenu
+          trigger={
+            <button id="plain-btn" type="button">
+              Mở
+            </button>
+          }
+          items={[{ key: "a", label: "A" }]}
+        />
+      </Profiler>,
+    );
+    expect(phases).toEqual(["mount"]);
   });
 });

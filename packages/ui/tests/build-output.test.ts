@@ -128,6 +128,16 @@ const MUST_BE_CLIENT = [
   "components/ModernTable/index.cjs",
   "components/ModernFilter/index.js",
   "components/ModernFilter/index.cjs",
+  "components/ModernSpinner/index.js",
+  "components/ModernSpinner/index.cjs",
+  "components/ModernProgressBar/index.js",
+  "components/ModernProgressBar/index.cjs",
+  "components/ModernAvatar/index.js",
+  "components/ModernAvatar/index.cjs",
+  "components/ModernAccordion/index.js",
+  "components/ModernAccordion/index.cjs",
+  "components/ModernTooltip/index.js",
+  "components/ModernTooltip/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -332,5 +342,33 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toMatch(/prefers-reduced-motion:\s*no-preference[\s\S]*lcdModalDialogIn/);
     expect(css).toMatch(/\.lcd-ModernMenu-item\[data-highlighted\]\s*\{[^}]*Highlight/);
     expect(css).toContain("env(safe-area-inset-bottom)");
+  });
+
+  it("resets ModernAccordion tokens inside both ModernStubCard foils", () => {
+    const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    expect(css).toContain(".lcd-ModernStubCard-foilPrimary .lcd-ModernAccordion-root");
+    expect(css).toContain(".lcd-ModernStubCard-foilWarning .lcd-ModernAccordion-root");
+  });
+
+  it("uses only declared --lh-* and --font-* variables when no fallback is provided", () => {
+    const uiCss = readFileSync(resolve(distDir, "styles.css"), "utf8");
+    const tokensCss = readFileSync(resolve(pkgRoot, "../design-tokens/dist/css/all.css"), "utf8");
+
+    const declared = new Set<string>();
+    for (const src of [tokensCss, uiCss]) {
+      for (const m of src.matchAll(/(--(?:lh|font)-[A-Za-z0-9_-]+)\s*:/g)) {
+        declared.add(m[1]!);
+      }
+    }
+
+    const missing = new Set<string>();
+    for (const m of uiCss.matchAll(/var\(\s*(--(?:lh|font)-[A-Za-z0-9_-]+)\s*\)/g)) {
+      const name = m[1]!;
+      if (!declared.has(name)) {
+        missing.add(name);
+      }
+    }
+
+    expect([...missing].sort()).toEqual([]);
   });
 });

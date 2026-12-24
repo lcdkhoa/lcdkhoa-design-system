@@ -139,7 +139,8 @@ export function ModernMenu({
   style,
 }: ModernMenuProps) {
   const { LinkComponent, portalContainer } = useModernUI();
-  const triggerId = useTriggerId(trigger);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerId = useTriggerId(trigger, triggerRef);
   const headerId = useId();
   const baseLabelId = useId();
 
@@ -151,7 +152,6 @@ export function ModernMenu({
   openRef.current = isOpen;
   latestOpenRef.current = isOpen;
 
-  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const lastPointerTypeRef = useRef<string | null>(null);
 

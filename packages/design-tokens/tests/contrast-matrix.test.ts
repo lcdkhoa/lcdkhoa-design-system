@@ -206,6 +206,22 @@ describe("contrast matrix", () => {
             );
           }
         }
+
+        // ProgressBar fill contrast against --lh-track blended over --lh-surface-card (minimum 3:1)
+        const trackOnCard = blendColor(v["--lh-track"]!, cardBg);
+        for (const [progressTone, progressVar] of [
+          ["primary", "--lh-tone-primary-fill"],
+          ["success", "--lh-tone-success-fill"],
+          ["warning", "--lh-tone-warning-text"],
+          ["error", "--lh-tone-error-fill"],
+        ] as const) {
+          check(
+            `${prefix}/component/progressbar-${progressTone}@track-card`,
+            v[progressVar]!,
+            trackOnCard,
+            3,
+          );
+        }
       }
     }
 

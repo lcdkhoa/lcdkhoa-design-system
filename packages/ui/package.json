@@ -143,6 +143,21 @@
       ],
       "ModernFilter": [
         "./dist/components/ModernFilter/index.d.ts"
+      ],
+      "ModernSpinner": [
+        "./dist/components/ModernSpinner/index.d.ts"
+      ],
+      "ModernProgressBar": [
+        "./dist/components/ModernProgressBar/index.d.ts"
+      ],
+      "ModernAvatar": [
+        "./dist/components/ModernAvatar/index.d.ts"
+      ],
+      "ModernAccordion": [
+        "./dist/components/ModernAccordion/index.d.ts"
+      ],
+      "ModernTooltip": [
+        "./dist/components/ModernTooltip/index.d.ts"
       ]
     }
   },
@@ -605,6 +620,56 @@
       "require": {
         "types": "./dist/components/ModernFilter/index.d.cts",
         "default": "./dist/components/ModernFilter/index.cjs"
+      }
+    },
+    "./ModernSpinner": {
+      "import": {
+        "types": "./dist/components/ModernSpinner/index.d.ts",
+        "default": "./dist/components/ModernSpinner/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSpinner/index.d.cts",
+        "default": "./dist/components/ModernSpinner/index.cjs"
+      }
+    },
+    "./ModernProgressBar": {
+      "import": {
+        "types": "./dist/components/ModernProgressBar/index.d.ts",
+        "default": "./dist/components/ModernProgressBar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernProgressBar/index.d.cts",
+        "default": "./dist/components/ModernProgressBar/index.cjs"
+      }
+    },
+    "./ModernAvatar": {
+      "import": {
+        "types": "./dist/components/ModernAvatar/index.d.ts",
+        "default": "./dist/components/ModernAvatar/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAvatar/index.d.cts",
+        "default": "./dist/components/ModernAvatar/index.cjs"
+      }
+    },
+    "./ModernAccordion": {
+      "import": {
+        "types": "./dist/components/ModernAccordion/index.d.ts",
+        "default": "./dist/components/ModernAccordion/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernAccordion/index.d.cts",
+        "default": "./dist/components/ModernAccordion/index.cjs"
+      }
+    },
+    "./ModernTooltip": {
+      "import": {
+        "types": "./dist/components/ModernTooltip/index.d.ts",
+        "default": "./dist/components/ModernTooltip/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernTooltip/index.d.cts",
+        "default": "./dist/components/ModernTooltip/index.cjs"
       }
     },
     "./styles.css": {

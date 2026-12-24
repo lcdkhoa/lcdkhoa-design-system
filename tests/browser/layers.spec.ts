@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from "@playwright/test";
-import { openStory } from "./stories";
+import { openStory, pressOutside } from "./stories";
 
 async function expectAfterInDom(modal: Locator, layer: Locator) {
   const isFollowing = await modal.evaluate(
@@ -69,11 +69,11 @@ for (const scenario of [
     }
 
     // First click on backdrop closes only the floating layer; second closes the modal.
-    await page.mouse.click(4, 4);
+    await pressOutside(page, 4, 4);
     await expect(layer).toBeHidden();
     await expect(modal).toBeVisible();
 
-    await page.mouse.click(4, 4);
+    await pressOutside(page, 4, 4);
     await expect(modal).toBeHidden();
     finish();
   });
@@ -112,11 +112,11 @@ test("one outside press closes the menu, the next closes the popover", async ({ 
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
 
-  await page.mouse.click(4, 300);
+  await pressOutside(page, 4, 300);
   await expect(menu).toBeHidden();
   await expect(popover).toBeVisible();
 
-  await page.mouse.click(4, 300);
+  await pressOutside(page, 4, 300);
   await expect(popover).toBeHidden();
 
   finish();
@@ -133,11 +133,11 @@ test("one outside press closes the select, the next closes the popover", async (
   const listbox = page.getByRole("listbox");
   await expect(listbox).toBeVisible();
 
-  await page.mouse.click(4, 300);
+  await pressOutside(page, 4, 300);
   await expect(listbox).toBeHidden();
   await expect(popover).toBeVisible();
 
-  await page.mouse.click(4, 300);
+  await pressOutside(page, 4, 300);
   await expect(popover).toBeHidden();
 
   finish();
@@ -160,7 +160,7 @@ test("after closing the menu with Escape, one outside press closes the popover",
   await expect(menu).toBeHidden();
   await expect(popover).toBeVisible();
 
-  await page.mouse.click(4, 300);
+  await pressOutside(page, 4, 300);
   await expect(popover).toBeHidden();
 
   finish();
@@ -183,16 +183,16 @@ test("inside a dialog, three presses on the overlay close menu, popover, dialog 
   const menu = page.getByRole("menu");
   await expect(menu).toBeVisible();
 
-  await page.mouse.click(4, 4);
+  await pressOutside(page, 4, 4);
   await expect(menu).toBeHidden();
   await expect(popover).toBeVisible();
   await expect(dialog).toBeVisible();
 
-  await page.mouse.click(4, 4);
+  await pressOutside(page, 4, 4);
   await expect(popover).toBeHidden();
   await expect(dialog).toBeVisible();
 
-  await page.mouse.click(4, 4);
+  await pressOutside(page, 4, 4);
   await expect(dialog).toBeHidden();
 
   finish();
@@ -205,6 +205,8 @@ test("an outside press still reaches the page", async ({ page }) => {
   const popover = page.getByRole("dialog", { name: "Tuỳ chọn hiển thị" });
   await expect(popover).toBeVisible();
 
+  // Wait for the outside-press listener to attach after mount.
+  await page.waitForTimeout(100);
   await page.getByRole("button", { name: "Nút bên ngoài" }).click();
   await expect(popover).toBeHidden();
   await expect(page.getByText("Số lần bấm: 1")).toBeVisible();

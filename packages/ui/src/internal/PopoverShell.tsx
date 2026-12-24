@@ -49,8 +49,8 @@ export function PopoverShell({
 }: PopoverShellProps) {
   const { portalContainer } = useModernUI();
   const registerPopover = useContext(ModalPopoverContext);
-  const triggerId = useTriggerId(trigger);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const triggerId = useTriggerId(trigger, triggerRef);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
 

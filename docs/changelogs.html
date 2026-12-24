@@ -766,6 +766,15 @@
             "The owner asked on this date for the skill, and then to keep the tag in their own hands, to publish from the command line and to have both ways documented, before `0.1.1`. Typing the command is the request that `CLAUDE.md` asks for; it covers the branch, not the tag, and Claude cannot start the skill on its own (`disable-model-invocation`). A defect found after tagging gets a new patch version, not a moved tag. Drafts were tried with agents that only read: without the skill they had to guess what they may do and how to repair a half-failed run. Those drafts still let the agent push the tag. Not tested yet: a real release with it, and npm's answer to staging a version again after a reject.",
           tags: ["Release", "Process"],
         },
+        {
+          id: "D-33",
+          date: "2026-12-24",
+          decision:
+            "**How the step 6b components behave where the spec was silent.** The `warning` tone of `ModernProgressBar` is painted with `--lh-tone-warning-text`; the other tones use `-fill`. A `ModernTooltip` opens on focus only when its button matches `:focus-visible`. A menu or popover reads the id of its trigger from the DOM after mount, so a button inside a `ModernTooltip` still names the layer. `ModernAvatar` without a picture uses the primary fill with its `on` colour.",
+          notes:
+            "The owner approved the plan `docs/superpowers/plans/2026-12-24-step-6b-display-components.md` on 2026-12-24. Measured on the tokens of `0.1.1`: `warning-fill` on `--lh-track` over a card reaches only 1.69 to 2.85:1 in the light skins, `warning-text` at least 5.48:1; the spec asks for 3:1 and forbids changing token values. Radix opens a tooltip on any focus that does not come from a held pointer, and on touch the focus arrives after `pointerup`. `ModernMenu` must not import `ModernTooltip` to find the id: that would add about 28 KB to every app that uses a menu. The pull request carries a `minor` changeset but no version bump: `0.2.0` is made after the second component pull request (D-30).",
+          tags: ["Components", "Tokens"],
+        },
       ];
 
       // <</DECISIONS>>
