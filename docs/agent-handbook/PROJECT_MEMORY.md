@@ -20,9 +20,10 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 - Bước 4c (bố cục) và 4d (dữ liệu), plan `docs/superpowers/plans/2026-12-23-step-4cd-layout-data.md`: owner đã duyệt (D-24). 4c đã vào `main` (PR #7, D-25); 4d đã vào `main` (PR #8, D-26). Bộ component đã đủ theo spec.
 - Bước 5 (bổ sung test, phát hành `0.1.0`), plan `docs/superpowers/plans/2026-12-23-step-5-tests-release.md`: owner đã duyệt (D-27). 5a (axe, bàn phím, so ảnh, coverage 90%) đã merge (PR #10, D-28). 5b (workflow phát hành, hai gói lên `0.1.0`) đã merge (PR #11).
 - **`0.1.0` đã phát hành ngày 2026-12-24**, tag `v0.1.0` trên `61b434a`. Đã kiểm bản trên npm: cả hai gói có provenance trỏ về `publish.yml` và commit đó; app Next.js mới cài từ npm thì build được, import được mọi subpath.
+- **`0.1.1` đã phát hành ngày 2026-12-24** (sửa ba lỗi lớp nổi), tag `v0.1.1` trên `16096d2`. Đã kiểm bản trên npm: `verify.mjs` báo `ok` mọi dòng (phiên bản, `latest`, provenance); cài vào thư mục trống được, `npm audit signatures` không báo lỗi, import được mọi subpath bằng Node. Không thử lại với app Next.js cài từ npm.
 - `release/publish` và tag `v*` có ruleset trên GitHub (D-29). Hai gói có trusted publisher, chỉ được `npm stage publish`.
 - Scope npm `@lcdkhoa` là tài khoản `lcdkhoa` của owner.
-- Bước 6 (thêm 8 component, sửa ba lỗi lớp nổi), spec `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`: owner đã duyệt (D-30), chia ba PR. PR 1 (sửa lỗi, `0.1.1`) có plan `docs/superpowers/plans/2026-12-24-step-6a-layer-fixes.md`, đã vào `main` (PR #14, D-31), chưa phát hành. PR 2 và PR 3 (component, `0.2.0`) chưa có plan.
+- Bước 6 (thêm 8 component, sửa ba lỗi lớp nổi), spec `docs/superpowers/specs/2026-12-24-step-6-more-components-design.md`: owner đã duyệt (D-30), chia ba PR. PR 1 (sửa lỗi, `0.1.1`) có plan `docs/superpowers/plans/2026-12-24-step-6a-layer-fixes.md`, đã vào `main` (PR #14, D-31), đã phát hành. PR 2 và PR 3 (component, `0.2.0`) chưa có plan.
 - Phần sửa trong LH chờ epic hiệu năng và bảo mật của LH đóng.
 
 ## 2. Số đo làm nền cho thiết kế
