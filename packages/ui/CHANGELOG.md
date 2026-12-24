@@ -4,9 +4,9 @@
 
 ### Patch Changes
 
-- - Focus set with `focus()` in a child's `useEffect` now stays there when a dialog or drawer opens on top of another.
-  - A `ModernPopover` or `ModernMenu` that is open when its dialog or drawer mounts is now painted above it.
-  - The next press outside a `ModernPopover` is no longer ignored after a menu or select inside it closes.
+- A `ModernPopover` or `ModernMenu` that is open when its dialog or drawer mounts is now painted above it.
+- Focus set with `focus()` in a child's `useEffect` now stays there when a dialog or drawer opens on top of another.
+- The next press outside a `ModernPopover` is no longer ignored after a menu or select inside it closes.
 - @lcdkhoa/design-tokens@0.1.1
 
 ## 0.1.0
