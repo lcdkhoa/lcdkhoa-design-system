@@ -1,17 +1,17 @@
 ---
 name: publish
-description: Use when the owner asks in this session to release or publish @lcdkhoa/design-tokens and @lcdkhoa/ui to npm, to push a vX.Y.Z tag, or to finish or repair a release that is staged, partly published or whose Publish workflow failed.
+description: Use when the owner asks in this session to release or publish @lcdkhoa/design-tokens and @lcdkhoa/ui to npm, or to finish or repair a release that is staged, partly published or whose Publish workflow failed.
 argument-hint: "[X.Y.Z]"
 disable-model-invocation: true
 ---
 
 # Publish a release
 
-Move `release/publish` to a green commit of `main`, tag it, let CI stage both packages, and stop: the owner approves them on npm with 2FA. After that, check what npm serves.
+Move `release/publish` to a green commit of `main`, then stop twice: the owner pushes the tag, and after CI has staged both packages the owner publishes them with `npm stage approve` and 2FA. In between and at the end you check. `docs/RELEASING.md` describes the same release for a person, with and without this skill; keep both in step.
 
-**What the request covers:** the fast-forward of `release/publish`, the new tag `vX.Y.Z`, and re-runs of its workflow, for the version the owner named (no version named: the one on `origin/main`; say which).
+**What the request covers:** the fast-forward of `release/publish` and re-runs of the publish workflow, for the version the owner named (no version named: the one on `origin/main`; say which).
 
-**Never, also when the owner is in a hurry or asks for it here:** `npm publish`, `npm stage publish`, `approve` or `reject`, `npm dist-tag`, `unpublish`, `deprecate`, `npm login`, a force push, a moved or deleted tag, a direct commit on `release/publish`. Give the owner the exact command to run instead.
+**Never, also when the owner is in a hurry or asks for it here:** create, push, move or delete a tag, `npm publish`, `npm stage publish`, `approve` or `reject`, `npm dist-tag`, `unpublish`, `deprecate`, `npm login`, a force push, a direct commit on `release/publish`. Give the owner the exact command to run instead.
 
 Start every shell call with this block. The repo belongs to `lcdkhoa`; another `gh` login gets 403.
 
@@ -44,22 +44,30 @@ echo "$V $SHA"
 
 A version that is not bumped, or a changeset that waits, needs a release PR into `main` first: `npx changeset version`, then `npm install --package-lock-only --ignore-scripts`. The implementer writes it, the owner merges it, then start again here.
 
-## 2. Move the branch and push the tag
+## 2. Move the branch, then ask for the tag
 
 `$SHA` must be the commit that you checked in step 1. If the block now prints another one, `main` moved: check again.
 
 ```bash
 push "$SHA:refs/heads/release/publish"      # fast-forward; no checkout, no merge commit
-git tag "v$V" "$SHA"                        # lightweight, like v0.1.0; skip it if an earlier try made it locally
-push "refs/tags/v$V"                        # starts publish.yml
-git ls-remote origin refs/heads/release/publish "refs/tags/v$V"   # both must show $SHA
+git ls-remote origin refs/heads/release/publish   # must show $SHA
 ```
 
-GitHub prints `Cannot create ref due to creations being restricted` and accepts the tag anyway (D-29).
+**Stop.** Tell the owner in their language what you checked, and give them this to run in PowerShell in the repo, with the real version and commit filled in:
+
+```powershell
+$env:GH_TOKEN = gh auth token --user lcdkhoa
+git tag vX.Y.Z <SHA>
+git -c credential.helper= -c "credential.helper=!gh auth git-credential" push origin refs/tags/vX.Y.Z
+```
+
+Say that the tag starts the publish workflow, that nothing is public before they approve on npm, and that GitHub may print `Cannot create ref due to creations being restricted` and still accept the tag (D-29). Ask them to tell you when it is pushed.
 
 ## 3. Watch the workflow
 
-It takes 2 to 3 minutes: watch it in the background or with a long timeout. The run may appear a few seconds after the push.
+First `git ls-remote --tags origin "v$V"` must show the commit of `release/publish`. If it shows another one, tell the owner before anything else.
+
+The run takes 2 to 3 minutes: watch it in the background or with a long timeout. It may appear a few seconds after the push.
 
 ```bash
 gh run list --repo $REPO --workflow publish.yml --branch "v$V" --limit 1
@@ -69,13 +77,21 @@ gh run view <run-id> --repo $REPO --log | grep -E "\+ @lcdkhoa/|Z (SKIP|WAITING|
 
 `+ @lcdkhoa/ui@X.Y.Z (staged with id …)` means that the package is staged. Go on when you have a stage id for each package. If anything is red, or says `WAITING`, use the table at the end first.
 
-## 4. Hand over to the owner
+## 4. Give the owner the publish commands
 
-Stop here. Reply in the owner's language with:
+**Stop.** Reply in the owner's language with:
 
 1. the run link and the commit;
-2. both stage ids, and that nothing is public yet;
-3. what to do: approve `design-tokens` first, then `ui`, on npmjs.com or with `npm stage approve <stage-id>` in their own terminal (2FA), and approve no other id.
+2. that nothing is public yet;
+3. the commands, with the real ids, to run in their own terminal:
+
+   ```powershell
+   npm whoami                                  # an account that may publish; otherwise npm login
+   npm stage approve <id of design-tokens>     # first, because ui depends on it
+   npm stage approve <id of ui>
+   ```
+
+4. that npm asks for 2FA each time, that each package is public right after it, and that they approve no other id. `npm stage view <id>` shows a package first; npmjs.com works too.
 
 ## 5. After the owner says it is approved
 

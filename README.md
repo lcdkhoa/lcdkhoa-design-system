@@ -28,5 +28,6 @@ Component viết bằng HTML gốc, Radix và CSS Modules, nên app dùng MUI, T
 
 - [Thiết kế](docs/superpowers/specs/2026-12-22-design-system-design.md)
 - [Decision Log](docs/changelogs.html) (mở bằng trình duyệt)
+- [Phát hành lên npm](docs/RELEASING.md): tự làm bằng dòng lệnh hoặc dùng skill `/publish`
 - [`CLAUDE.md`](CLAUDE.md) / [`AGENTS.md`](AGENTS.md): luật làm việc cho agent
 - [`docs/agent-handbook/`](docs/agent-handbook/): sổ tay giao việc, nhận việc và trạng thái dự án

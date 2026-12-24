@@ -88,7 +88,8 @@ Viết tắt: **LH** = `littlehouse-project`, **MG** = `mayguy_onethreefive_next
 
 ### Phát hành
 
-- Các bước nằm ở `.claude/skills/publish/SKILL.md` (D-32). Chỉ làm khi owner yêu cầu trong phiên.
+- Các bước nằm ở `docs/RELEASING.md` (cho người) và `.claude/skills/publish/SKILL.md` (cho agent), D-32; sửa thì sửa cả hai. Agent chỉ làm khi owner yêu cầu trong phiên; owner tự gắn tag và tự duyệt trên npm.
+- `git push` thường trên máy owner có thể báo 403 vì Git nhớ tài khoản khác. `git -c credential.helper= -c "credential.helper=!gh auth git-credential" push` cùng `GH_TOKEN` của `lcdkhoa` thì được (đã thử `--dry-run` trong PowerShell).
 - GitHub chạy mỗi bước `run:` bằng `bash -e`: lệnh đầu tiên trả lỗi là script dừng. Thử script của workflow ở máy cũng phải thêm `-e`; bản đầu của `publish.yml` chỉ chạy đúng khi thiếu nó. `scripts/tests/publish-workflow.test.ts` chạy đúng script trong file.
 - `npm stage publish thu-muc/goi.tgz` bị hiểu là repo GitHub (`EALLOWGIT`). Viết `./thu-muc/goi.tgz`.
 - Tài liệu npm không nói `npm stage publish` trả gì khi phiên bản đó đang nằm ở khu chờ. Bản chờ và bản đã phát hành dùng chung số phiên bản, nên "cannot publish over" ở bước này cũng nghĩa là đang chờ. Workflow ghi riêng bản đang chờ (không phải gói của lần chạy đó); câu lạ thì đỏ, gói còn lại vẫn được thử. Gặp câu thật thì ghi vào đây.
