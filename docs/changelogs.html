@@ -793,6 +793,15 @@
             "Approved by the owner on 2026-12-25. The order differs from section 10 of the 2026-12-22 spec, and MayGuy also replaces the controls inside its cards, landing page and resume, which section 8 left alone. Only `ink-mist` declares its own type scale, and only for headings and body text: labels, fields and buttons share the caption, subtitle and button roles. `littlehouse-css-vars.json` holds no `--lh-type-*` variable, so 0.3.0 needs a new fixture for the six other skins. Spec: `docs/superpowers/specs/2026-12-25-ui-0.3.0-design.md`.",
           tags: ["Components", "Tokens", "Process"],
         },
+        {
+          id: "D-36",
+          date: "2026-12-25",
+          decision:
+            "**`ModernEmptyState` gets `headingLevel` (2 to 6), and its title stays a `<p>` when the prop is absent.** This is the seventh addition to 0.3.0, next to the six in D-35.",
+          notes:
+            "MayGuy lost the headings of its empty states on `/tools` and `/blogs` when it moved to this component. The name and type match `ModernAccordion`; there is no default here because apps on 0.2.0 must keep the same DOM. Only the tag changes, not the look.",
+          tags: ["Components"],
+        },
       ];
 
       // <</DECISIONS>>
