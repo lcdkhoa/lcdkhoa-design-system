@@ -107,7 +107,8 @@ export const Default: Story = {
         defaultValue="new"
       />
       <ModernStubCard
-        tone="primary"
+        tone="foil"
+        foilTone="primary"
         stub={
           <ModernToggleGroup
             aria-label="Trên nền foil"

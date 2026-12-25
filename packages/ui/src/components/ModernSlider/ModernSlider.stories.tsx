@@ -42,7 +42,8 @@ export const Default: Story = {
         />
       </ModernField>
       <ModernStubCard
-        tone="primary"
+        tone="foil"
+        foilTone="primary"
         stub={<ModernSlider aria-label="Âm lượng trên foil" defaultValue={45} />}
       >
         <p style={{ margin: 0 }}>Thanh trượt trên nền foil.</p>
