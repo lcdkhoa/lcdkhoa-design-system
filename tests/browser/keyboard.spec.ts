@@ -1872,9 +1872,12 @@ test.describe("ModernToggleGroup keyboard", () => {
 
     const disabledGroup = page.getByRole("radiogroup", { name: "Có mục khoá" });
     const openOpt = disabledGroup.getByRole("radio", { name: "Mở" });
+    const endOpt = disabledGroup.getByRole("radio", { name: "Cuối" });
     await openOpt.focus();
-    await page.keyboard.press("ArrowRight");
     await expect(openOpt).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await expect(endOpt).toBeChecked();
+    await expect(endOpt).toBeFocused();
     checkErrors();
   });
 

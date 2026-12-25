@@ -78,9 +78,9 @@ export const Default: Story = {
         options={[
           { value: "a", label: "Mở" },
           { value: "b", label: "Khoá", disabled: true },
-          { value: "c", label: "Đã chọn", disabled: true },
+          { value: "c", label: "Cuối" },
         ]}
-        defaultValue="c"
+        defaultValue="a"
       />
       <ModernToggleGroup
         aria-label="Nhóm khoá"

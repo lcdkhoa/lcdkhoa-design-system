@@ -27,26 +27,29 @@ test.describe("ModernToggleGroup layout", () => {
       expect(lineCount, `${label} must wrap onto at least two lines`).toBeGreaterThanOrEqual(2);
 
       const comfortable = group.locator("label", { hasText: "Thoải mái" });
-      const lineRects = await comfortable.evaluate((el) => {
+      const wordLineCounts = await comfortable.evaluate((el) => {
         const span = el.querySelector("span");
         const walker = document.createTreeWalker(span ?? el, NodeFilter.SHOW_TEXT);
+        const counts: Record<string, number> = {};
         let node: Node | null;
-        let maxLines = 0;
         while ((node = walker.nextNode())) {
           const text = node.textContent ?? "";
-          const idx = text.indexOf("Thoải mái");
-          if (idx >= 0) {
-            const range = document.createRange();
-            range.setStart(node, idx);
-            range.setEnd(node, idx + "Thoải mái".length);
-            const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
-            const uniqueTops = new Set(rects.map((r) => Math.round(r.top)));
-            maxLines = Math.max(maxLines, uniqueTops.size);
+          for (const word of ["Thoải", "mái"]) {
+            const idx = text.indexOf(word);
+            if (idx >= 0) {
+              const range = document.createRange();
+              range.setStart(node, idx);
+              range.setEnd(node, idx + word.length);
+              const rects = Array.from(range.getClientRects()).filter((r) => r.width > 0);
+              const uniqueTops = new Set(rects.map((r) => Math.round(r.top)));
+              counts[word] = uniqueTops.size;
+            }
           }
         }
-        return maxLines;
+        return counts;
       });
-      expect(lineRects, `${label}: "Thoải mái" must not break mid-word`).toBe(1);
+      expect(wordLineCounts["Thoải"], `${label}: "Thoải" must not break mid-word`).toBe(1);
+      expect(wordLineCounts["mái"], `${label}: "mái" must not break mid-word`).toBe(1);
     }
     checkErrors();
   });

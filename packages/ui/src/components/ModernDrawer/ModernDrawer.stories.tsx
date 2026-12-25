@@ -32,15 +32,15 @@ function DefaultDemo() {
 
       <ModernDrawer open={openLeft} onClose={() => setOpenLeft(false)} aria-label="Menu chính">
         <nav aria-label="Điều hướng chính" style={{ display: "grid", gap: 4, padding: 16 }}>
-          <a href="#tong-quan" onClick={(e) => e.preventDefault()}>
+          <ModernButton buttonVariant="ghost" href="#tong-quan" onClick={(e) => e.preventDefault()}>
             Tổng quan
-          </a>
-          <a href="#bai-hoc" onClick={(e) => e.preventDefault()}>
+          </ModernButton>
+          <ModernButton buttonVariant="ghost" href="#bai-hoc" onClick={(e) => e.preventDefault()}>
             Bài học
-          </a>
-          <a href="#cai-dat" onClick={(e) => e.preventDefault()}>
+          </ModernButton>
+          <ModernButton buttonVariant="ghost" href="#cai-dat" onClick={(e) => e.preventDefault()}>
             Cài đặt
-          </a>
+          </ModernButton>
         </nav>
       </ModernDrawer>
 

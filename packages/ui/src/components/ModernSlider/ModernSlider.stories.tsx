@@ -21,22 +21,35 @@ export const Default: Story = {
   render: () => (
     <div style={{ display: "grid", gap: 28, maxWidth: 420 }}>
       <ModernField label="Cỡ vừa">
-        <ModernSlider defaultValue={50} />
+        <ModernSlider aria-label="Cỡ vừa" defaultValue={50} />
       </ModernField>
       <ModernField label="Cỡ nhỏ">
-        <ModernSlider size="small" defaultValue={35} />
+        <ModernSlider aria-label="Cỡ nhỏ" size="small" defaultValue={35} />
       </ModernField>
       <ModernField label="Có vạch (step 10)">
-        <ModernSlider min={0} max={100} step={10} marks defaultValue={40} />
+        <ModernSlider
+          aria-label="Có vạch (step 10)"
+          min={0}
+          max={100}
+          step={10}
+          marks
+          defaultValue={40}
+        />
       </ModernField>
       <ModernField label="Có số giá trị">
-        <ModernSlider defaultValue={50} showValue formatValue={(v) => `${v}%`} />
+        <ModernSlider
+          aria-label="Có số giá trị"
+          defaultValue={50}
+          showValue
+          formatValue={(v) => `${v}%`}
+        />
       </ModernField>
       <ModernField label="Đã khoá">
-        <ModernSlider defaultValue={60} disabled />
+        <ModernSlider aria-label="Đã khoá" defaultValue={60} disabled />
       </ModernField>
       <ModernField label="Đổi màu bằng token">
         <ModernSlider
+          aria-label="Đổi màu bằng token"
           defaultValue={70}
           style={{ "--lh-tone-primary-fill": "var(--lh-tone-success-fill)" } as CSSProperties}
         />
@@ -50,7 +63,7 @@ export const Default: Story = {
       </ModernStubCard>
       <form style={{ display: "grid", gap: 12 }}>
         <ModernField label="Trong form có reset">
-          <ModernSlider name="level" defaultValue={25} showValue />
+          <ModernSlider aria-label="Trong form có reset" name="level" defaultValue={25} showValue />
         </ModernField>
         <div>
           <ModernButton type="reset" buttonVariant="secondary" size="small">
@@ -69,6 +82,7 @@ function EventCounterDemo() {
     <div style={{ display: "grid", gap: 12, maxWidth: 420 }}>
       <ModernField label="Đếm sự kiện">
         <ModernSlider
+          aria-label="Đếm sự kiện"
           defaultValue={50}
           min={0}
           max={100}
