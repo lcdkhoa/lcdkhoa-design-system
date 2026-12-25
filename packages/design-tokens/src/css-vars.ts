@@ -1,6 +1,6 @@
 import { blend, contrast, hexToRgb } from "./oklch";
 import { buildPagePattern } from "./page-pattern";
-import { shapeCssVars, type ShapePatch } from "./shape";
+import { shapeCssVars, TYPE_RATIOS, type ShapePatch, type TypeRatio } from "./shape";
 import { resolveScheme } from "./skins/index";
 import { typeCssVars } from "./type-scale";
 import type { Scheme, SemanticColor, Skin } from "./types";
@@ -72,6 +72,22 @@ export function skinCssVars(
     toneVars[`--lh-tone-${tone}-soft`] = rgbaFromHex(c.main, alpha);
   }
 
+  const hasPatchedTypeRatio =
+    options?.shapePatch?.typeRatio !== undefined &&
+    TYPE_RATIOS.includes(options.shapePatch.typeRatio as TypeRatio);
+
+  const headingOverrides: Record<string, string> = {};
+  if (!hasPatchedTypeRatio && skin.type) {
+    if (skin.type.h1?.size !== undefined) headingOverrides["--lh-h1"] = skin.type.h1.size;
+    if (skin.type.h2?.size !== undefined) headingOverrides["--lh-h2"] = skin.type.h2.size;
+    if (skin.type.h3?.size !== undefined) headingOverrides["--lh-h3"] = skin.type.h3.size;
+    if (skin.type.h4?.size !== undefined) headingOverrides["--lh-h4"] = skin.type.h4.size;
+    if (skin.type.h1?.weight !== undefined)
+      headingOverrides["--lh-heading-wt-1"] = skin.type.h1.weight;
+    const hWeight = skin.type.h2?.weight ?? skin.type.h3?.weight ?? skin.type.h4?.weight;
+    if (hWeight !== undefined) headingOverrides["--lh-heading-wt"] = hWeight;
+  }
+
   return {
     "--lh-surface-page": s.background.default,
     "--lh-surface-card": s.background.paper,
@@ -122,6 +138,7 @@ export function skinCssVars(
     "--lh-page-pattern": pattern.image,
     "--lh-page-pattern-size": pattern.size,
     ...shapeCssVars(skin, options?.shapePatch, activeScheme),
+    ...headingOverrides,
     "--lh-text-2xs": skin.shape.text["2xs"],
     "--lh-text-xs": skin.shape.text.xs,
     "--lh-text-sm": skin.shape.text.sm,
@@ -132,7 +149,7 @@ export function skinCssVars(
     "--font-display": skin.fonts.display,
     "--font-body": skin.fonts.body,
     "--font-mono": skin.fonts.mono,
-    ...typeCssVars(),
+    ...typeCssVars(skin.type),
     ...toneVars,
     "--lh-state-hover": s.action.hover,
     "--lh-state-selected": s.action.selected,

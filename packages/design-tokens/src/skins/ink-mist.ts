@@ -272,6 +272,17 @@ export const inkMist: Skin = {
     body: "var(--font-montserrat), 'Montserrat', -apple-system, 'Segoe UI', system-ui, sans-serif",
     mono: "var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace",
   },
+  type: {
+    h1: { size: "3rem", weight: "700", leading: "1.2", tracking: "-0.02em" },
+    h2: { size: "2.5rem", weight: "700", leading: "1.3", tracking: "-0.01em" },
+    h3: { size: "2rem", weight: "700", leading: "1.3", tracking: "-0.01em" },
+    h4: { size: "1.75rem", weight: "700", leading: "1.4", tracking: "normal" },
+    h5: { size: "1.5rem", weight: "700", leading: "1.4", tracking: "normal" },
+    h6: { size: "1.25rem", weight: "700", leading: "1.5", tracking: "normal" },
+    body1: { size: "1rem", weight: "400", leading: "1.7", tracking: "0.01em" },
+    body2: { size: "0.9375rem", weight: "400", leading: "1.7", tracking: "0.01em" },
+    body3: { size: "0.75rem", weight: "400", leading: "1.6", tracking: "normal" },
+  },
   dark: {
     ramps: darkRamps,
     semantic: {

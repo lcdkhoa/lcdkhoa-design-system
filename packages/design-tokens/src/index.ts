@@ -64,7 +64,7 @@ export {
 
 export { CHROME, frameCssVars, layout, motion, PAGE_PAD_STEPS, space } from "./frame";
 
-export { typeCssVars } from "./type-scale";
+export { typeCssVars, type SkinTypeScale, type TypeRole, type TypeRoleSpec } from "./type-scale";
 
 export { DEFAULT_SHAPE } from "./skins/default-shape";
 

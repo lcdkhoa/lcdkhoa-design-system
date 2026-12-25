@@ -114,6 +114,23 @@ label.noWrap {
   letter-spacing: var(--lh-type-body3-tracking);
 }
 
+.button {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-button-size);
+  font-weight: var(--lh-type-button-weight);
+  line-height: var(--lh-type-button-leading);
+  letter-spacing: var(--lh-type-button-tracking);
+}
+
+.overline {
+  font-family: var(--font-body);
+  font-size: var(--lh-type-overline-size);
+  font-weight: var(--lh-type-overline-weight);
+  line-height: var(--lh-type-overline-leading);
+  letter-spacing: var(--lh-type-overline-tracking);
+  text-transform: uppercase;
+}
+
 .caption {
   font-family: var(--font-body);
   font-size: var(--lh-type-caption-size);
