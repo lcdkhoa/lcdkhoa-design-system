@@ -21,7 +21,9 @@ function DefaultDemo() {
   const [openWide, setOpenWide] = useState(false);
 
   return (
-    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+    <div
+      style={{ display: "flex", gap: 12, flexWrap: "wrap", minHeight: 1600, alignContent: "start" }}
+    >
       <ModernButton onClick={() => setOpenLeft(true)}>Mở menu trái</ModernButton>
       <ModernButton buttonVariant="secondary" onClick={() => setOpenRight(true)}>
         Mở mục lục phải
@@ -82,7 +84,9 @@ function LongContentDemo() {
   const [openFull, setOpenFull] = useState(false);
 
   return (
-    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+    <div
+      style={{ display: "flex", gap: 12, flexWrap: "wrap", minHeight: 1600, alignContent: "start" }}
+    >
       <ModernButton onClick={() => setOpenLong(true)}>Mở nội dung dài</ModernButton>
       <ModernButton buttonVariant="secondary" onClick={() => setOpenFull(true)}>
         Mở con full height

@@ -133,17 +133,26 @@ test.describe("ModernSlider behavior and layout", () => {
     const valueEl = root.locator('input ~ [aria-hidden="true"]');
 
     // Hidden when idle
-    await expect(valueEl).toHaveCSS("opacity", "0");
+    await page.mouse.move(0, 0);
+    await expect(valueEl).toBeHidden();
 
     // Shown on hover
     await slider.hover();
-    await expect(valueEl).toHaveCSS("opacity", "1");
+    await expect(valueEl).toBeVisible();
+
+    // Move mouse away -> hidden again
+    await page.mouse.move(0, 0);
+    await expect(valueEl).toBeHidden();
+
+    // Shown on keyboard focus with mouse far away
+    await page.keyboard.press("Tab");
+    await slider.focus();
+    await expect(valueEl).toBeVisible();
 
     // Check alignment at min, middle, max
     for (const key of ["Home", "End"]) {
-      await slider.focus();
       await page.keyboard.press(key);
-      await expect(valueEl).toHaveCSS("opacity", "1");
+      await expect(valueEl).toBeVisible();
       const expectedCenter = await thumbX(slider);
       const box = (await valueEl.boundingBox())!;
       const actualCenter = box.x + box.width / 2;
@@ -156,6 +165,21 @@ test.describe("ModernSlider behavior and layout", () => {
     const midBox = (await valueEl.boundingBox())!;
     expect(Math.abs(midBox.x + midBox.width / 2 - midCenter)).toBeLessThan(1);
 
+    // Blur -> hidden again
+    await slider.blur();
+    await expect(valueEl).toBeHidden();
+
+    // Shown while dragging even when pointer moves outside the slider
+    const sBox = (await slider.boundingBox())!;
+    await page.mouse.move(sBox.x + sBox.width * 0.5, sBox.y + sBox.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(sBox.x + sBox.width * 0.7, sBox.y + sBox.height + 60);
+    await expect(valueEl).toBeVisible();
+    await page.mouse.up();
+    await page.mouse.move(0, 0);
+    await slider.blur();
+    await expect(valueEl).toBeHidden();
+
     // Check margin 0 and touch target height >= 24px on both sizes
     for (const name of ["Cỡ vừa", "Cỡ nhỏ"]) {
       const s = page.getByRole("slider", { name });
@@ -167,6 +191,74 @@ test.describe("ModernSlider behavior and layout", () => {
       expect(metrics.margin).toBe("0px");
       expect(metrics.height).toBeGreaterThanOrEqual(24);
     }
+    checkErrors();
+  });
+
+  test("stays at the committed value when parent updates value only in onCommit and re-renders during drag", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-modernslider--commit-only-parent");
+    const slider = page.getByRole("slider", { name: "Chỉ cập nhật khi thả" });
+    const box = (await slider.boundingBox())!;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(box.x + box.width * 0.25, y);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width * 0.8, y, { steps: 5 });
+    await page.mouse.up();
+
+    const committed = Number(await page.getByTestId("commit-only-value").textContent());
+    expect(committed).toBeGreaterThanOrEqual(75);
+    expect(Number(await slider.inputValue())).toBe(committed);
+    checkErrors();
+  });
+
+  test("uses exact browser value without re-rounding when min is omitted and handles off-step max", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-modernslider--step-rounding");
+    const noMin = page.getByRole("slider", { name: "Bước 10 không min" });
+    const noMinRoot = noMin.locator("..");
+    const noMinVal = noMinRoot.locator('input ~ [aria-hidden="true"]');
+
+    await noMin.focus();
+    const beforeVal = await noMin.inputValue();
+    await page.keyboard.press("ArrowRight");
+    const afterVal = await noMin.inputValue();
+    const expectedRatio = String(Number(afterVal) / 100);
+    expect(Number(afterVal)).toBeGreaterThan(Number(beforeVal));
+    await expect(noMinVal).toHaveText(`${afterVal}%`);
+    expect(await noMin.getAttribute("aria-valuetext")).toBe(`${afterVal}%`);
+    expect(
+      await noMinRoot.evaluate((el) =>
+        (el as HTMLElement).style.getPropertyValue("--lcd-slider-ratio"),
+      ),
+    ).toBe(expectedRatio);
+    expect(await page.getByTestId("step-last-commit").textContent()).toBe(afterVal);
+
+    const offMax = page.getByRole("slider", { name: "Max lệch bước" });
+    const offMaxRoot = offMax.locator("..");
+    const offMaxVal = offMaxRoot.locator('input ~ [aria-hidden="true"]');
+    expect(await offMax.inputValue()).toBe("8");
+    await expect(offMaxVal).toHaveText("8");
+    expect(
+      await offMaxRoot.evaluate((el) =>
+        (el as HTMLElement).style.getPropertyValue("--lcd-slider-ratio"),
+      ),
+    ).toBe("0.8");
+    checkErrors();
+  });
+
+  test("does not cause horizontal overflow on a 360px page when idle with a large value at max", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    const checkErrors = await openStory(page, "ui-modernslider--overflow-check");
+    await page.mouse.move(0, 0);
+    const overflow = await page.evaluate(() => ({
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    }));
+    expect(overflow.scrollWidth).toBeLessThanOrEqual(overflow.clientWidth);
     checkErrors();
   });
 });

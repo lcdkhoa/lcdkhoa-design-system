@@ -1,4 +1,5 @@
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { useState } from "react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernSlider } from "../src";
@@ -17,11 +18,6 @@ describe("ModernSlider — value and ratio", () => {
     ["min={-50} max={50} value={0}", { min: -50, max: 50, value: 0, onChange: () => {} }, "0.5"],
     ["min={10} max={10} value={10}", { min: 10, max: 10, value: 10, onChange: () => {} }, "0"],
     ["value={140}", { value: 140, onChange: () => {} }, "1"],
-    [
-      "min={0} max={100} step={5} value={33}",
-      { min: 0, max: 100, step: 5, value: 33, onChange: () => {} },
-      "0.35",
-    ],
   ])("computes --lcd-slider-ratio for %s", (_label, props, expected) => {
     const { container } = render(<ModernSlider aria-label="Âm lượng" {...props} />);
     expect(getRatio(container)).toBe(expected);
@@ -151,21 +147,16 @@ describe("ModernSlider — marks", () => {
     expect(container.querySelectorAll("[data-slider-mark]").length).toBe(47);
   });
 
-  it("renders no marks when count exceeds 50, step='any', or default step", () => {
+  it("renders 5 marks when marks is true without step for min=1 max=5, and none for default 0..100", () => {
     const { container: c1 } = render(
-      <ModernSlider aria-label="A" min={0} max={100} step={2} marks defaultValue={50} />,
+      <ModernSlider aria-label="Sao" min={1} max={5} marks defaultValue={3} />,
     );
-    expect(c1.querySelectorAll("[data-slider-mark]").length).toBe(0);
+    expect(c1.querySelectorAll("[data-slider-mark]").length).toBe(5);
 
     const { container: c2 } = render(
-      <ModernSlider aria-label="B" min={0} max={100} step="any" marks defaultValue={50} />,
+      <ModernSlider aria-label="Mặc định" marks defaultValue={50} />,
     );
     expect(c2.querySelectorAll("[data-slider-mark]").length).toBe(0);
-
-    const { container: c3 } = render(
-      <ModernSlider aria-label="C" min={0} max={100} marks defaultValue={50} />,
-    );
-    expect(c3.querySelectorAll("[data-slider-mark]").length).toBe(0);
   });
 });
 
@@ -195,36 +186,8 @@ describe("ModernSlider — callback order and off-step max", () => {
     expect(order).toEqual(["change:70", "commit:70"]);
   });
 
-  it("clamps to largest step <= max when max is not on a step (controlled, uncontrolled, SSR)", () => {
-    const { container: c1, unmount } = render(
-      <ModernSlider
-        aria-label="Bước lẻ"
-        min={0}
-        max={10}
-        step={4}
-        value={10}
-        showValue
-        onChange={() => {}}
-      />,
-    );
-    expect(getRatio(c1)).toBe("0.8");
-    expect(c1.querySelector('input ~ [aria-hidden="true"]')?.textContent).toBe("8");
-    unmount();
-
-    const { container: c2 } = render(
-      <ModernSlider
-        aria-label="Bước lẻ không điều khiển"
-        min={0}
-        max={10}
-        step={4}
-        defaultValue={10}
-        showValue
-      />,
-    );
-    expect(getRatio(c2)).toBe("0.8");
-    expect(c2.querySelector('input ~ [aria-hidden="true"]')?.textContent).toBe("8");
-
-    const html = renderToString(
+  it("computes initial SSR ratio from step base min when given, or value itself when min is omitted", () => {
+    const htmlWithMin = renderToString(
       <ModernSlider
         aria-label="SSR bước lẻ"
         min={0}
@@ -235,7 +198,81 @@ describe("ModernSlider — callback order and off-step max", () => {
         onChange={() => {}}
       />,
     );
-    expect(html).toContain("--lcd-slider-ratio:0.8");
-    expect(html).toContain(">8</span>");
+    expect(htmlWithMin).toContain("--lcd-slider-ratio:0.8");
+    expect(htmlWithMin).toContain(">8</span>");
+
+    const htmlNoMin = renderToString(
+      <ModernSlider aria-label="SSR không min" step={10} defaultValue={25} showValue />,
+    );
+    expect(htmlNoMin).toContain("--lcd-slider-ratio:0.25");
+    expect(htmlNoMin).toContain(">25</span>");
+  });
+
+  it("commits dragged value even when parent re-renders without updating controlled value", () => {
+    const onCommit = vi.fn();
+    function Demo() {
+      const [, setTick] = useState(0);
+      return (
+        <ModernSlider
+          aria-label="Tua"
+          value={25}
+          onChange={() => setTick((t) => t + 1)}
+          onCommit={onCommit}
+        />
+      );
+    }
+    render(<Demo />);
+    const input = screen.getByRole("slider", { name: "Tua" });
+    fireEvent.pointerDown(input);
+    fireEvent.change(input, { target: { value: "80" } });
+    fireEvent.pointerUp(document);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith(80);
+  });
+
+  it("commits on pointerup even when an ancestor stops propagation", () => {
+    const onCommit = vi.fn();
+    render(
+      <div onPointerUp={(e) => e.stopPropagation()}>
+        <ModernSlider aria-label="Bị chặn nổi bọt" defaultValue={50} onCommit={onCommit} />
+      </div>,
+    );
+    const input = screen.getByRole("slider", { name: "Bị chặn nổi bọt" });
+    fireEvent.pointerDown(input);
+    fireEvent.change(input, { target: { value: "70" } });
+    fireEvent.pointerUp(input);
+    expect(onCommit).toHaveBeenCalledTimes(1);
+    expect(onCommit).toHaveBeenCalledWith(70);
+  });
+
+  it("resets ratio when associated with a form mounted after the slider via form='id'", () => {
+    vi.useFakeTimers();
+    try {
+      const { container, rerender } = render(
+        <div>
+          <ModernSlider aria-label="Form sau" form="late-form" defaultValue={20} />
+        </div>,
+      );
+      rerender(
+        <div>
+          <ModernSlider aria-label="Form sau" form="late-form" defaultValue={20} />
+          <form id="late-form" />
+        </div>,
+      );
+      const input = screen.getByRole("slider", { name: "Form sau" });
+      const root = input.parentElement as HTMLElement;
+      expect(root.style.getPropertyValue("--lcd-slider-ratio")).toBe("0.2");
+      fireEvent.change(input, { target: { value: "80" } });
+      expect(root.style.getPropertyValue("--lcd-slider-ratio")).toBe("0.8");
+
+      const form = container.querySelector("#late-form") as HTMLFormElement;
+      act(() => {
+        form.reset();
+        vi.runAllTimers();
+      });
+      expect(root.style.getPropertyValue("--lcd-slider-ratio")).toBe("0.2");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

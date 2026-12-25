@@ -143,6 +143,10 @@
     color: HighlightText;
   }
 
+  .input:focus-visible {
+    outline-color: Highlight;
+  }
+
   .option:has(> .input:checked) .label *,
   .option:has(> .input:disabled) .label * {
     forced-color-adjust: none;
@@ -156,6 +160,11 @@
     color: GrayText;
   }
 
+  .option:has(> .input:checked:disabled) {
+    forced-color-adjust: none;
+    color: Canvas;
+  }
+
   .input:disabled {
     forced-color-adjust: none;
     border-color: GrayText;
@@ -163,7 +172,7 @@
 
   .input:checked:disabled {
     forced-color-adjust: none;
-    background-color: Canvas;
+    background-color: GrayText;
     border-color: GrayText;
   }
 }

@@ -116,3 +116,79 @@ function EventCounterDemo() {
 export const EventCounter: Story = {
   render: () => <EventCounterDemo />,
 };
+
+function CommitOnlyParentDemo() {
+  const [committed, setCommitted] = useState(25);
+  const [changes, setChanges] = useState(0);
+  return (
+    <div style={{ display: "grid", gap: 12, maxWidth: 420 }}>
+      <ModernField label="Chỉ cập nhật khi thả">
+        <ModernSlider
+          aria-label="Chỉ cập nhật khi thả"
+          value={committed}
+          onChange={() => setChanges((c) => c + 1)}
+          onCommit={(v) => setCommitted(v)}
+        />
+      </ModernField>
+      <div>
+        changes: <output data-testid="commit-only-changes">{changes}</output>, committed:{" "}
+        <output data-testid="commit-only-value">{committed}</output>
+      </div>
+    </div>
+  );
+}
+
+export const CommitOnlyParent: Story = {
+  render: () => <CommitOnlyParentDemo />,
+};
+
+function StepRoundingDemo() {
+  const [lastCommit, setLastCommit] = useState<number | null>(null);
+  return (
+    <div style={{ display: "grid", gap: 24, maxWidth: 420 }}>
+      <ModernField label="Bước 10 không min">
+        <ModernSlider
+          aria-label="Bước 10 không min"
+          step={10}
+          defaultValue={25}
+          showValue
+          formatValue={(v) => `${v}%`}
+          onCommit={(v) => setLastCommit(v)}
+        />
+      </ModernField>
+      <output data-testid="step-last-commit">{lastCommit ?? ""}</output>
+      <ModernField label="Max lệch bước">
+        <ModernSlider
+          aria-label="Max lệch bước"
+          min={0}
+          max={10}
+          step={4}
+          value={10}
+          showValue
+          onChange={() => {}}
+        />
+      </ModernField>
+    </div>
+  );
+}
+
+export const StepRounding: Story = {
+  render: () => <StepRoundingDemo />,
+};
+
+export const OverflowCheck: Story = {
+  render: () => (
+    <div style={{ width: "100%", paddingInline: 8, boxSizing: "border-box" }}>
+      <ModernField label="Giá trị lớn">
+        <ModernSlider
+          aria-label="Giá trị lớn"
+          min={0}
+          max={12000000}
+          defaultValue={12000000}
+          showValue
+          formatValue={(v) => `${v.toLocaleString("vi-VN")} ₫`}
+        />
+      </ModernField>
+    </div>
+  ),
+};

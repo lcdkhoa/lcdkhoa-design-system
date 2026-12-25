@@ -257,7 +257,7 @@ If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the inp
 
 ## `ModernToggleGroup`
 
-`ModernToggleGroup` takes its accessible name from `aria-label` or from a surrounding `ModernField`.
+A surrounding `ModernField` names its own outer group, not the `radiogroup`, so `ModernToggleGroup` still needs its own `aria-label` or `aria-labelledby`.
 
 ## `ModernDrawer`
 

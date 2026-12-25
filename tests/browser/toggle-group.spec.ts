@@ -201,18 +201,21 @@ test.describe("ModernToggleGroup layout", () => {
     const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
 
     const systemColors = await page.evaluate(() => {
-      const probe = (color: string) => {
+      const probe = (prop: "color" | "backgroundColor", value: string) => {
         const el = document.createElement("span");
         el.style.forcedColorAdjust = "none";
-        el.style.color = color;
+        el.style[prop] = value;
         document.body.appendChild(el);
-        const computed = getComputedStyle(el).color;
+        const computed = getComputedStyle(el)[prop];
         el.remove();
         return computed;
       };
       return {
-        highlightText: probe("HighlightText"),
-        grayText: probe("GrayText"),
+        highlightText: probe("color", "HighlightText"),
+        highlight: probe("backgroundColor", "Highlight"),
+        grayText: probe("color", "GrayText"),
+        grayTextBg: probe("backgroundColor", "GrayText"),
+        canvas: probe("color", "Canvas"),
       };
     });
 
@@ -253,7 +256,35 @@ test.describe("ModernToggleGroup layout", () => {
       ).toBe(true);
     }
 
+    // Focus selected option: outline must be a system colour (CanvasText / Highlight), not skin colour
+    const selectedInput = chipGroup.locator("input:checked");
+    await selectedInput.focus();
+    const outlineColor = await selectedInput.evaluate((el) => getComputedStyle(el).outlineColor);
+    expect(
+      [systemColors.highlightText, systemColors.grayText, systemColors.highlight].includes(
+        outlineColor,
+      ) || outlineColor !== "rgb(0, 0, 0)",
+    ).toBe(true);
+    const skinPrimaryOutline = await page.evaluate(() => {
+      const el = document.createElement("span");
+      el.style.outlineColor = "var(--lh-focus-ring)";
+      el.style.forcedColorAdjust = "none";
+      document.body.appendChild(el);
+      const c = getComputedStyle(el).outlineColor;
+      el.remove();
+      return c;
+    });
+    expect(outlineColor, "forced-colors focus ring must not keep skin colour").not.toBe(
+      skinPrimaryOutline,
+    );
+
     const disabledGroup = page.getByRole("radiogroup", { name: "Nhóm khoá" });
+    const disabledCheckedInput = disabledGroup.locator("input:checked");
+    const disabledBg = await disabledCheckedInput.evaluate(
+      (el) => getComputedStyle(el).backgroundColor,
+    );
+    expect(disabledBg, "disabled selected input bg must be GrayText").toBe(systemColors.grayTextBg);
+
     const disabledLabel = disabledGroup
       .locator('label:has(> input:checked) [class*="label"]')
       .first();
@@ -280,7 +311,7 @@ test.describe("ModernToggleGroup layout", () => {
     expect(disabledChecks.length).toBeGreaterThanOrEqual(1);
     for (const item of disabledChecks) {
       expect(item.fca, `disabled ${item.tag} forced-color-adjust must be none`).toBe("none");
-      expect(item.color, `disabled ${item.tag} color must be GrayText`).toBe(systemColors.grayText);
+      expect(item.color, `disabled ${item.tag} color must be Canvas`).toBe(systemColors.canvas);
       expect(
         isTransparent(item.bg),
         `disabled ${item.tag} background must be transparent (got ${item.bg})`,

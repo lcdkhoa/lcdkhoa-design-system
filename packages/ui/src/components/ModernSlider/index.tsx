@@ -65,18 +65,21 @@ function computeRatio(value: number, min: number, max: number): number {
 function computeInitialValue(
   valueProp: ModernSliderProps["value"],
   defaultValueProp: ModernSliderProps["defaultValue"],
+  minProp: number | string | undefined,
   min: number,
   max: number,
   stepProp: number | string | undefined,
 ): number {
   const rawProp = valueProp !== undefined ? valueProp : defaultValueProp;
   const raw = rawProp !== undefined && rawProp !== "" ? Number(rawProp) : min + (max - min) / 2;
-  return snapToStep(clamp(raw, min, max), min, max, stepProp);
+  const clamped = clamp(raw, min, max);
+  const hasMin = minProp !== undefined && minProp !== "";
+  return hasMin ? snapToStep(clamped, min, max, stepProp) : clamped;
 }
 
 function computeMarks(min: number, max: number, stepProp: number | string | undefined): number[] {
-  if (stepProp === undefined || stepProp === "" || stepProp === "any") return [];
-  const step = Number(stepProp);
+  if (stepProp === "any") return [];
+  const step = stepProp !== undefined && stepProp !== "" ? Number(stepProp) : 1;
   if (!(step > 0) || !Number.isFinite(step) || max <= min) return [];
   const count = Math.floor((max - min) / step + 1e-9) + 1;
   if (count < 2 || count > 50) return [];
@@ -114,7 +117,14 @@ export function ModernSlider({
 
   const isControlled = value !== undefined;
   const bounds = parseBounds(min, max);
-  const propNumericValue = computeInitialValue(value, defaultValue, bounds.min, bounds.max, step);
+  const propNumericValue = computeInitialValue(
+    value,
+    defaultValue,
+    min,
+    bounds.min,
+    bounds.max,
+    step,
+  );
   const propRatio = computeRatio(propNumericValue, bounds.min, bounds.max);
 
   const [displayValue, setDisplayValue] = useState<number>(propNumericValue);
@@ -135,12 +145,9 @@ export function ModernSlider({
     if (!input || !root) return;
     const domBounds = parseBounds(input.min, input.max);
     const domVal = Number(input.value);
-    const nextVal = Number.isFinite(domVal)
-      ? snapToStep(domVal, domBounds.min, domBounds.max, input.step)
-      : domBounds.min;
+    const nextVal = Number.isFinite(domVal) ? domVal : domBounds.min;
     const nextRatio = computeRatio(nextVal, domBounds.min, domBounds.max);
     root.style.setProperty("--lcd-slider-ratio", String(nextRatio));
-    lastInputValueRef.current = nextVal;
     setDisplayValue((prev) => (prev === nextVal ? prev : nextVal));
   }, []);
 
@@ -149,15 +156,15 @@ export function ModernSlider({
   });
 
   useEffect(() => {
-    const form = inputRef.current?.form;
-    if (!form) return;
     let timer: ReturnType<typeof setTimeout> | undefined;
-    const handleReset = () => {
+    const handleReset = (event: Event) => {
+      const form = inputRef.current?.form;
+      if (!form || event.target !== form) return;
       timer = setTimeout(syncFromDom, 0);
     };
-    form.addEventListener("reset", handleReset);
+    document.addEventListener("reset", handleReset, true);
     return () => {
-      form.removeEventListener("reset", handleReset);
+      document.removeEventListener("reset", handleReset, true);
       if (timer !== undefined) clearTimeout(timer);
     };
   }, [syncFromDom]);
@@ -172,11 +179,11 @@ export function ModernSlider({
         onCommitRef.current?.(lastInputValueRef.current);
       }
     };
-    document.addEventListener("pointerup", handlePointerEnd);
-    document.addEventListener("pointercancel", handlePointerEnd);
+    document.addEventListener("pointerup", handlePointerEnd, true);
+    document.addEventListener("pointercancel", handlePointerEnd, true);
     return () => {
-      document.removeEventListener("pointerup", handlePointerEnd);
-      document.removeEventListener("pointercancel", handlePointerEnd);
+      document.removeEventListener("pointerup", handlePointerEnd, true);
+      document.removeEventListener("pointercancel", handlePointerEnd, true);
     };
   }, []);
 

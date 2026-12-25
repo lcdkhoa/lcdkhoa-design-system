@@ -49,9 +49,23 @@ test.describe("ModernDrawer layout and behavior", () => {
     page,
   }) => {
     const checkErrors = await openStory(page, "ui-moderndrawer--long-content");
+
+    // Verify page behind actually scrolls when drawer is closed
+    await page.mouse.move(500, 300);
+    await page.mouse.wheel(0, 300);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
     await page.getByRole("button", { name: "Mở nội dung dài" }).click();
     const dialog = page.getByRole("dialog", { name: "Danh sách dài" });
     await expect(dialog).toBeVisible();
+
+    const scrollWhileOpen = await page.evaluate(() => window.scrollY);
+
+    // Turning mouse wheel over backdrop must not scroll the page behind
+    await page.mouse.move(800, 300);
+    await page.mouse.wheel(0, 400);
+    await page.waitForTimeout(100);
+    expect(await page.evaluate(() => window.scrollY)).toBe(scrollWhileOpen);
 
     const scrollMetrics = await dialog.evaluate((el) => {
       const scrollable = el.querySelector<HTMLElement>('[class*="scrollRegion"]')!;
@@ -65,7 +79,7 @@ test.describe("ModernDrawer layout and behavior", () => {
     });
     expect(scrollMetrics.scrollHeight).toBeGreaterThan(scrollMetrics.clientHeight);
     expect(scrollMetrics.scrollTop).toBeGreaterThan(0);
-    expect(scrollMetrics.pageScrollY).toBe(0);
+    expect(scrollMetrics.pageScrollY).toBe(scrollWhileOpen);
 
     await page.keyboard.press("Escape");
 

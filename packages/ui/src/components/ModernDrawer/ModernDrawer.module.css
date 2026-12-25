@@ -8,6 +8,7 @@
   width: min(var(--lcd-drawer-width, 280px), 86vw);
   background-color: var(--lh-surface-card);
   color: var(--lh-text-primary);
+  font-family: var(--font-body);
   box-shadow: var(--lh-elevation-16);
   box-sizing: border-box;
   overflow: hidden;
