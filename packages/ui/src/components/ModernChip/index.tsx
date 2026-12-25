@@ -3,24 +3,43 @@
 import type { HTMLAttributes, MouseEvent, MouseEventHandler, ReactNode, Ref } from "react";
 import SparkleIcon from "../../icons/SparkleIcon";
 import XIcon from "../../icons/XIcon";
+import { ActionElement } from "../../internal/ActionElement";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernChip.module.css";
 
 export type ChipTone =
   "neutral" | "success" | "warning" | "error" | "info" | "son" | "ultra" | "brand";
 
-export interface ModernChipProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> {
+interface ModernChipBaseProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "onClick"> {
   label: ReactNode;
   tone?: ChipTone;
   size?: "small" | "medium";
   icon?: ReactNode;
   selected?: boolean;
   disabled?: boolean;
+  ref?: Ref<HTMLElement>;
+}
+
+interface ModernChipLinkProps extends ModernChipBaseProps {
+  /** Renders the chip as a link through the provider's `LinkComponent`; cannot be combined with `onDelete`. */
+  href: string;
+  target?: string;
+  rel?: string;
+  onClick?: MouseEventHandler<HTMLAnchorElement>;
+  onDelete?: never;
+  deleteLabel?: never;
+}
+
+interface ModernChipActionProps extends ModernChipBaseProps {
+  href?: never;
+  target?: never;
+  rel?: never;
   onClick?: MouseEventHandler<HTMLButtonElement>;
   onDelete?: () => void;
   deleteLabel?: string;
-  ref?: Ref<HTMLElement>;
 }
+
+export type ModernChipProps = ModernChipLinkProps | ModernChipActionProps;
 
 export function ModernChip({
   label,
@@ -32,6 +51,9 @@ export function ModernChip({
   onClick,
   onDelete,
   deleteLabel,
+  href,
+  target,
+  rel,
   className,
   ref,
   ...rest
@@ -45,7 +67,9 @@ export function ModernChip({
     size === "medium" ? styles.medium : styles.small,
     selected ? styles.selected : "",
     disabled ? styles.disabled : "",
-    onClick && !onDelete ? styles.interactive : "",
+    (href !== undefined && !disabled) || (href === undefined && Boolean(onClick) && !onDelete)
+      ? styles.interactive
+      : "",
     onDelete ? styles.withDelete : "",
     className ?? "",
   ]
@@ -73,6 +97,33 @@ export function ModernChip({
     onDelete?.();
   };
 
+  // `selected` only changes the look of a link, because a link is not a toggle.
+  if (href !== undefined) {
+    return (
+      <ActionElement
+        asChild={false}
+        type="button"
+        isInert={disabled}
+        loading={false}
+        href={href}
+        target={target}
+        rel={rel}
+        className={rootClasses}
+        onClick={onClick as unknown as ((event: MouseEvent<HTMLElement>) => void) | undefined}
+        ref={ref as Ref<HTMLButtonElement | HTMLAnchorElement>}
+        rest={{ ...rest, "data-tone": tone }}
+        content={
+          <>
+            {iconNode}
+            {labelNode}
+          </>
+        }
+      />
+    );
+  }
+
+  const handleButtonClick = onClick as MouseEventHandler<HTMLButtonElement> | undefined;
+
   if (onDelete) {
     return (
       <span
@@ -88,7 +139,7 @@ export function ModernChip({
             disabled={disabled}
             aria-pressed={selected !== undefined ? selected : undefined}
             className={styles.mainButton}
-            onClick={onClick}
+            onClick={handleButtonClick}
           >
             {iconNode}
             {labelNode}
@@ -122,7 +173,7 @@ export function ModernChip({
         data-tone={tone}
         aria-pressed={selected !== undefined ? selected : undefined}
         className={rootClasses}
-        onClick={onClick}
+        onClick={handleButtonClick}
       >
         {iconNode}
         {labelNode}
