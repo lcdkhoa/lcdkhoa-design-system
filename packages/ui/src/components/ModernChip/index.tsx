@@ -108,6 +108,8 @@ export function ModernChip({
         href={href}
         target={target}
         rel={rel}
+        role={rest.role}
+        tabIndex={rest.tabIndex}
         className={rootClasses}
         onClick={onClick as unknown as ((event: MouseEvent<HTMLElement>) => void) | undefined}
         ref={ref as Ref<HTMLButtonElement | HTMLAnchorElement>}

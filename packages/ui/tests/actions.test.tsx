@@ -380,6 +380,15 @@ describe("ModernChip", () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
+  it("keeps role and tabIndex on a link", () => {
+    render(<ModernChip label="Item" href="#item" role="menuitem" tabIndex={-1} />);
+
+    const link = screen.getByRole("menuitem", { name: "Item" });
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    expect(link.getAttribute("href")).toBe("#item");
+  });
+
   it("rejects href together with onDelete", () => {
     const element = (
       <>
