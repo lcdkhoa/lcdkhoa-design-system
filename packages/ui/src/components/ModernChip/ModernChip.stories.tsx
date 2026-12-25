@@ -127,3 +127,20 @@ export const Truncation: Story = {
     </div>
   ),
 };
+
+export const Links: Story = {
+  render: () => (
+    <div style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
+      <ModernChip label="Plain link" href="#plain" />
+      <ModernChip
+        label="With icon"
+        tone="success"
+        icon={<CheckCircleIcon size={15} />}
+        href="#icon"
+      />
+      <ModernChip label="New tab" tone="info" href="https://example.com" target="_blank" />
+      <ModernChip label="Selected link" selected href="#selected" />
+      <ModernChip label="Disabled link" tone="warning" disabled href="#disabled" />
+    </div>
+  ),
+};

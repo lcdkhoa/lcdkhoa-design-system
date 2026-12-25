@@ -25,6 +25,14 @@ const EXTRA_FOCUS_STORIES: Array<{ title: string; storyId: string }> = [
     title: "Display/ModernChip (interactive)",
     storyId: "display-modernchip--interactive-and-deletable",
   },
+  {
+    title: "Display/ModernChip (links)",
+    storyId: "display-modernchip--links",
+  },
+  {
+    title: "UI/ModernDialog (full screen)",
+    storyId: "ui-moderndialog--full-screen-without-header",
+  },
 ];
 
 // Components whose content lives in a layer that must also be checked while open live in OPEN_LAYERS (stories.ts).
@@ -955,6 +963,24 @@ test.describe("Keyboard: action controls", () => {
     const stops = await collectTabStops(page);
     expect(stops).not.toContain("Disabled");
     expect(stops).not.toContain("Xoá Disabled");
+    checkErrors();
+  });
+
+  test("ModernChip links open on Enter and a disabled link is skipped", async ({ page }) => {
+    await openStory(page, "display-modernchip--links");
+
+    await tabTo(page, page.getByRole("link", { name: "Plain link", exact: true }));
+    await page.keyboard.press("Enter");
+    await expect.poll(() => new URL(page.url()).hash).toBe("#plain");
+
+    const checkErrors = await openStory(page, "display-modernchip--links");
+    expect(await collectTabStops(page)).toEqual([
+      "Plain link",
+      "With icon",
+      "New tab",
+      "Selected link",
+    ]);
+
     checkErrors();
   });
 

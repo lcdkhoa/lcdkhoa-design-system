@@ -164,4 +164,12 @@ export type IconName =
   | "printer"
   | "save"
   | "volume"
-  | "volume-off";
+  | "volume-off"
+  | "mail"
+  | "share"
+  | "link"
+  | "unlock"
+  | "shield"
+  | "rewind"
+  | "fast-forward"
+  | "inbox";

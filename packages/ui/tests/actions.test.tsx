@@ -292,6 +292,112 @@ describe("ModernChip", () => {
     expect(onClick).not.toHaveBeenCalled();
     expect(onDelete).not.toHaveBeenCalled();
   });
+
+  it("renders a link with its attributes, tone, class and ref", () => {
+    const ref = createRef<HTMLElement>();
+    const { container } = render(
+      <ModernChip
+        label="Email"
+        href="mailto:a@example.com"
+        tone="info"
+        className="mine"
+        id="chip"
+        ref={ref}
+      />,
+    );
+
+    const link = screen.getByRole("link", { name: "Email" });
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("href")).toBe("mailto:a@example.com");
+    expect(link.getAttribute("data-tone")).toBe("info");
+    expect(link.classList.contains("mine")).toBe(true);
+    expect(link.id).toBe("chip");
+    expect(ref.current).toBe(link);
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("calls onClick on a link", async () => {
+    const onClick = vi.fn((event: React.MouseEvent<HTMLAnchorElement>) => event.preventDefault());
+    render(<ModernChip label="Email" href="mailto:a@example.com" onClick={onClick} />);
+
+    await userEvent.click(screen.getByRole("link", { name: "Email" }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("adds a safe rel for _blank and keeps a given rel", () => {
+    render(
+      <>
+        <ModernChip label="Blank" href="https://example.com" target="_blank" />
+        <ModernChip label="Author" href="https://example.com" target="_blank" rel="author" />
+        <ModernChip label="Plain" href="https://example.com" />
+      </>,
+    );
+
+    expect(screen.getByRole("link", { name: "Blank" }).getAttribute("rel")).toBe(
+      "noopener noreferrer",
+    );
+    expect(screen.getByRole("link", { name: "Author" }).getAttribute("rel")).toBe("author");
+    expect(screen.getByRole("link", { name: "Plain" }).hasAttribute("rel")).toBe(false);
+  });
+
+  it("uses the LinkComponent of the provider", () => {
+    function RouterLink({
+      ref,
+      ...props
+    }: AnchorHTMLAttributes<HTMLAnchorElement> & {
+      href: string;
+      ref?: Ref<HTMLAnchorElement>;
+    }) {
+      return <a data-router="" ref={ref} {...props} />;
+    }
+
+    render(
+      <ModernUIProvider LinkComponent={RouterLink}>
+        <ModernChip label="Email" href="mailto:a@example.com" />
+      </ModernUIProvider>,
+    );
+
+    expect(screen.getByRole("link", { name: "Email" }).hasAttribute("data-router")).toBe(true);
+  });
+
+  it("does not announce a selected link as a toggle", () => {
+    render(<ModernChip label="Here" href="#here" selected />);
+
+    const link = screen.getByRole("link", { name: "Here" });
+    expect(link.hasAttribute("aria-pressed")).toBe(false);
+  });
+
+  it("makes a disabled link inert", () => {
+    const onClick = vi.fn();
+    render(<ModernChip label="Locked" href="#locked" disabled onClick={onClick} />);
+
+    const link = screen.getByRole("link", { name: "Locked" });
+    expect(link.hasAttribute("href")).toBe(false);
+    expect(link.getAttribute("aria-disabled")).toBe("true");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+
+    fireEvent.click(link);
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("keeps role and tabIndex on a link", () => {
+    render(<ModernChip label="Item" href="#item" role="menuitem" tabIndex={-1} />);
+
+    const link = screen.getByRole("menuitem", { name: "Item" });
+    expect(link.tagName).toBe("A");
+    expect(link.getAttribute("tabindex")).toBe("-1");
+    expect(link.getAttribute("href")).toBe("#item");
+  });
+
+  it("rejects href together with onDelete", () => {
+    const element = (
+      <>
+        {/* @ts-expect-error a link cannot contain a delete button */}
+        <ModernChip label="Both" href="#both" onDelete={() => undefined} />
+      </>
+    );
+    expect(element).toBeTruthy();
+  });
 });
 
 describe("ModernCopyButton & ModernShareButton", () => {

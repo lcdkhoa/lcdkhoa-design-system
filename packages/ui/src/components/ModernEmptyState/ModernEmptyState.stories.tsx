@@ -39,3 +39,21 @@ export const WithoutTitle: Story = {
     />
   ),
 };
+
+export const WithHeadingLevel: Story = {
+  render: () => (
+    <div style={{ display: "grid", gap: 16 }}>
+      <ModernEmptyState
+        icon={<BookIcon size={32} />}
+        title="No courses yet"
+        description="Create your first course to start organizing modules and lessons."
+      />
+      <ModernEmptyState
+        icon={<BookIcon size={32} />}
+        title="No courses yet"
+        description="Create your first course to start organizing modules and lessons."
+        headingLevel={2}
+      />
+    </div>
+  ),
+};

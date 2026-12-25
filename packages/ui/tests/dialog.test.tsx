@@ -4,6 +4,7 @@ import { StrictMode, useEffect, useRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ModernButton } from "../src/components/ModernButton";
 import { ModernDialog } from "../src/components/ModernDialog";
+import dialogStyles from "../src/components/ModernDialog/ModernDialog.module.css";
 import { ModernDrawerSection, ModernFormDrawer } from "../src/components/ModernFormDrawer";
 import { ModernLoadingOverlay } from "../src/components/ModernLoadingOverlay";
 import { ModernMenu } from "../src/components/ModernMenu";
@@ -852,6 +853,97 @@ describe("ModernDialog", () => {
     expect(onClose).toHaveBeenCalledTimes(0);
 
     await user.click(overlay as Element);
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("fullScreen wins over every size prop", () => {
+    renderWithProvider(
+      <ModernDialog
+        open
+        onClose={() => undefined}
+        fullScreen
+        maxWidth="md"
+        width={640}
+        height={420}
+        fullScreenBelow="sm"
+        title="CV"
+      >
+        Body
+      </ModernDialog>,
+    );
+
+    const frame = screen.getByRole("dialog", { name: "CV" });
+
+    expect(frame.getAttribute("data-fullscreen")).toBe("true");
+    expect(frame.hasAttribute("data-fullscreen-below")).toBe(false);
+    expect(frame.classList.contains(dialogStyles.maxMd!)).toBe(false);
+    expect(frame.classList.contains(dialogStyles.customWidth!)).toBe(false);
+    expect(frame.classList.contains(dialogStyles.customHeight!)).toBe(false);
+    expect(frame.style.getPropertyValue("--lcd-dialog-width")).toBe("");
+    expect(frame.style.getPropertyValue("--lcd-dialog-height")).toBe("");
+  });
+
+  it("fullScreen keeps the style of the app", () => {
+    renderWithProvider(
+      <ModernDialog open onClose={() => undefined} fullScreen title="CV" style={{ zIndex: 7 }}>
+        Body
+      </ModernDialog>,
+    );
+
+    const frame = screen.getByRole("dialog", { name: "CV" });
+    expect(frame.style.zIndex).toBe("7");
+  });
+
+  it("stays the same without fullScreen", () => {
+    renderWithProvider(
+      <ModernDialog open onClose={() => undefined} maxWidth="md" fullScreenBelow="sm" title="CV">
+        Body
+      </ModernDialog>,
+    );
+
+    const frame = screen.getByRole("dialog", { name: "CV" });
+
+    expect(frame.hasAttribute("data-fullscreen")).toBe(false);
+    expect(frame.getAttribute("data-fullscreen-below")).toBe("sm");
+    expect(frame.classList.contains(dialogStyles.maxMd!)).toBe(true);
+  });
+
+  it("hideHeader keeps the name and drops the bar, the icon and the close button", () => {
+    renderWithProvider(
+      <ModernDialog
+        open
+        onClose={() => undefined}
+        hideHeader
+        showClose
+        icon={<svg data-testid="icon" />}
+        title="CV"
+      >
+        <button type="button">Done</button>
+      </ModernDialog>,
+    );
+
+    const frame = screen.getByRole("dialog", { name: "CV" });
+
+    expect(screen.queryByTestId("icon")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    expect(frame.querySelector("." + dialogStyles.header!)).toBeNull();
+    expect(screen.getByRole("heading", { level: 2, name: "CV" })).toBeTruthy();
+  });
+
+  it("hideHeader still closes once on Escape", async () => {
+    const onClose = vi.fn();
+    const user = userEvent.setup();
+
+    renderWithProvider(
+      <ModernDialog open hideHeader title="CV" onClose={onClose}>
+        Body
+      </ModernDialog>,
+    );
+
+    expect(screen.getByRole("dialog", { name: "CV" })).toBeTruthy();
+
+    await user.keyboard("{Escape}");
+
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 });
