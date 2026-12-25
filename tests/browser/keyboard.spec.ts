@@ -1897,3 +1897,30 @@ test.describe("ModernToggleGroup keyboard", () => {
     checkErrors();
   });
 });
+
+test.describe("ModernSlider keyboard", () => {
+  test("Home, End, arrows and PageUp change value; disabled slider is skipped on Tab", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-modernslider--default");
+    const slider = page.getByRole("slider", { name: "Cỡ vừa" });
+    await tabTo(page, slider);
+    await expect(slider).toHaveValue("50");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveValue("51");
+
+    await page.keyboard.press("PageUp");
+    expect(Number(await slider.inputValue())).toBeGreaterThan(51);
+
+    await page.keyboard.press("End");
+    await expect(slider).toHaveValue("100");
+
+    await page.keyboard.press("Home");
+    await expect(slider).toHaveValue("0");
+
+    const stops = await collectTabStops(page);
+    expect(stops).not.toContain("Đã khoá");
+    checkErrors();
+  });
+});

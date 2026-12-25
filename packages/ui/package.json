@@ -161,6 +161,9 @@
       ],
       "ModernToggleGroup": [
         "./dist/components/ModernToggleGroup/index.d.ts"
+      ],
+      "ModernSlider": [
+        "./dist/components/ModernSlider/index.d.ts"
       ]
     }
   },
@@ -683,6 +686,16 @@
       "require": {
         "types": "./dist/components/ModernToggleGroup/index.d.cts",
         "default": "./dist/components/ModernToggleGroup/index.cjs"
+      }
+    },
+    "./ModernSlider": {
+      "import": {
+        "types": "./dist/components/ModernSlider/index.d.ts",
+        "default": "./dist/components/ModernSlider/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernSlider/index.d.cts",
+        "default": "./dist/components/ModernSlider/index.cjs"
       }
     },
     "./styles.css": {

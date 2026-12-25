@@ -140,6 +140,8 @@ const MUST_BE_CLIENT = [
   "components/ModernTooltip/index.cjs",
   "components/ModernToggleGroup/index.js",
   "components/ModernToggleGroup/index.cjs",
+  "components/ModernSlider/index.js",
+  "components/ModernSlider/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {

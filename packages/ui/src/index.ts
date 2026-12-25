@@ -148,3 +148,4 @@ export {
   type ModernToggleGroupProps,
   type ModernToggleOption,
 } from "./components/ModernToggleGroup";
+export { ModernSlider, type ModernSliderProps } from "./components/ModernSlider";
