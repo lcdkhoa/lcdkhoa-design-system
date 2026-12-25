@@ -2,7 +2,7 @@
 
 > **For agentic workers:** làm lần lượt từng task, mỗi task một commit. Đọc `AGENTS.md` và `docs/agent-handbook/ANTIGRAVITY.md` trước.
 
-**Trạng thái:** chờ owner duyệt.
+**Trạng thái:** owner đã duyệt ngày 2026-12-25 (D-34).
 
 **Goal:** `ModernToggleGroup`, `ModernSlider`, `ModernDrawer` có trong `@lcdkhoa/ui`, đủ story và test; hai gói lên `0.2.0`, sẵn sàng để owner phát hành.
 
@@ -26,9 +26,9 @@ Sự kiện và bố cục: Chromium, Firefox và WebKit trong image Playwright 
 | `--lh-tone-primary-text` trên `-soft` hoặc `--lh-state-selected` ở nền `raised` xuống 4,42:1. `-text` trên `--lh-surface-card` luôn trên 4,5:1. `-fill` trên `raised` thấp nhất 4,58:1. | Mục đang chọn: nền `--lh-surface-card`, chữ `--lh-tone-primary-text`, viền `--lh-tone-primary-fill`. Không tô nền nhạt.                              |
 | `--lh-tone-primary-fill` trên `--lh-track` thấp nhất 4,11:1; trên nền trang và thẻ thấp nhất 4,89:1.                                                                                    | Phần đã kéo và núm của slider dùng `-fill`, đạt 3:1, không cần thêm viền.                                                                            |
 
-## Owner xem giúp ba điểm
+## Ba điểm owner đã duyệt
 
-Spec không nói rõ, plan chọn như sau. Duyệt plan là đồng ý.
+Spec không nói rõ; owner đồng ý ngày 2026-12-25.
 
 1. **Kiểu nhìn ToggleGroup:** một khay nền `raised`, mỗi mục là một ô bo góc, mục đang chọn nổi lên với viền màu chính. Giống nhóm chọn giới tính ở trang hồ sơ LH, không giống dải nút MUI liền viền ở các chỗ còn lại. Dải liền viền nhìn hỏng khi xuống dòng.
 2. **Chọn nhiều:** mảng trả về chỉ gồm giá trị có trong `options`. App giữ giá trị lạ trong `value` thì nó mất ở lần bấm kế tiếp.
