@@ -1,11 +1,14 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import BellIcon from "../../icons/BellIcon";
+import ClockIcon from "../../icons/ClockIcon";
 import FilterIcon from "../../icons/FilterIcon";
 import { ModernButton } from "../ModernButton";
 import { ModernCheckbox } from "../ModernCheckbox";
+import { ModernDialog } from "../ModernDialog";
 import { ModernIconButton } from "../ModernIconButton";
 import { ModernSelect } from "../ModernSelect";
+import { ModernTextField } from "../ModernTextField";
 import { ModernPopover } from ".";
 
 const meta: Meta<typeof ModernPopover> = {
@@ -153,4 +156,86 @@ export const AlignCenter: Story = {
       </ModernPopover>
     </div>
   ),
+};
+
+function AnchoredFieldDemo() {
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const [open, setOpen] = useState(false);
+  const [url, setUrl] = useState("");
+
+  const exampleUrls = [
+    "https://example.com/bai-viet",
+    "https://example.org/tai-lieu",
+    "https://example.net/khoa-hoc",
+  ];
+
+  return (
+    <div ref={fieldRef} data-testid="url-field" style={{ width: 320, maxWidth: "100%" }}>
+      <ModernTextField
+        fullWidth
+        label="Địa chỉ liên kết"
+        value={url}
+        onChange={(event) => setUrl(event.target.value)}
+        endAdornment={
+          <ModernPopover
+            anchor={fieldRef}
+            width="anchor"
+            open={open}
+            onOpenChange={setOpen}
+            trigger={
+              <ModernIconButton size="small" label="Liên kết gần đây">
+                <ClockIcon size={18} />
+              </ModernIconButton>
+            }
+          >
+            <ul style={{ listStyle: "none", margin: 0, padding: 8, display: "grid", gap: 4 }}>
+              {exampleUrls.map((exampleUrl) => (
+                <li key={exampleUrl}>
+                  <ModernButton
+                    buttonVariant="ghost"
+                    size="small"
+                    onClick={() => {
+                      setUrl(exampleUrl);
+                      setOpen(false);
+                    }}
+                  >
+                    {exampleUrl}
+                  </ModernButton>
+                </li>
+              ))}
+            </ul>
+          </ModernPopover>
+        }
+      />
+    </div>
+  );
+}
+
+export const AnchoredToField: Story = {
+  render: () => <AnchoredFieldDemo />,
+};
+
+function AnchoredInDialogDemo() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <ModernButton buttonVariant="secondary" onClick={() => setOpen(true)}>
+        Mở trong hộp thoại
+      </ModernButton>
+      <ModernDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Kiểm tra liên kết"
+        maxWidth="sm"
+        showClose
+      >
+        <AnchoredFieldDemo />
+      </ModernDialog>
+    </>
+  );
+}
+
+export const AnchoredInDialog: Story = {
+  render: () => <AnchoredInDialogDemo />,
 };

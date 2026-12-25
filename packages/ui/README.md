@@ -293,6 +293,8 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
 </ModernPopover>
 ```
 
+To place the panel under another element, such as the field that contains the trigger, pass a ref to it as `anchor`. `width="anchor"` makes the panel as wide as that element (or as the trigger when there is no `anchor`). The trigger still names the panel and gets focus back; pressing the anchor counts as an outside press.
+
 - **`ModernSnackbar`** — controlled toast notification (`open` + `onClose` owned by the app). Changing a string `message` or `severity` restarts the countdown and re-announces the toast. A click elsewhere does not close it, so with `autoHideDuration={null}` also set `showClose`.
 
 ```tsx

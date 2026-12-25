@@ -4,11 +4,13 @@ import * as Popover from "@radix-ui/react-popover";
 import {
   useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useModernUI } from "../provider/ModernUIProvider";
 import { LOADING_LAYER_SELECTOR } from "./blockBackground";
@@ -25,7 +27,10 @@ export interface PopoverShellProps {
   children: ReactNode;
   "aria-label"?: string;
   align?: "start" | "center" | "end";
-  width?: number;
+  /** Element the panel is placed against instead of the trigger. */
+  anchor?: RefObject<HTMLElement | null>;
+  /** Fixed width in px, or "anchor" to match the element the panel is placed against. */
+  width?: number | "anchor";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   modal?: boolean;
@@ -39,6 +44,7 @@ export function PopoverShell({
   children,
   "aria-label": ariaLabel,
   align = "start",
+  anchor,
   width,
   open,
   onOpenChange,
@@ -50,6 +56,47 @@ export function PopoverShell({
   const { portalContainer } = useModernUI();
   const registerPopover = useContext(ModalPopoverContext);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreTriggerFocusRef = useRef(false);
+  const hasAnchor = anchor !== undefined;
+
+  // Radix mounts a new trigger node when a custom anchor registers, which drops focus to <body>.
+  // Move focus to the new node, unless something else has taken it.
+  // Clear the flag on a microtask so a trigger remounted in a later commit does not steal focus.
+  const setTriggerRef = useCallback(
+    (node: HTMLButtonElement | null) => {
+      if (node === null) {
+        if (
+          hasAnchor &&
+          triggerRef.current !== null &&
+          triggerRef.current === document.activeElement
+        ) {
+          restoreTriggerFocusRef.current = true;
+          queueMicrotask(() => {
+            restoreTriggerFocusRef.current = false;
+          });
+        }
+        triggerRef.current = null;
+        return;
+      }
+      triggerRef.current = node;
+      if (!restoreTriggerFocusRef.current) return;
+      restoreTriggerFocusRef.current = false;
+      if (document.activeElement === null || document.activeElement === document.body) {
+        node.focus({ preventScroll: true });
+      }
+    },
+    [hasAnchor],
+  );
+  const anchorRef = useMemo(
+    () =>
+      ({
+        // Fall back to the trigger so Radix always has an element to measure when the anchor is unmounted.
+        get current() {
+          return anchor?.current ?? triggerRef.current;
+        },
+      }) as RefObject<HTMLElement>,
+    [anchor],
+  );
   const triggerId = useTriggerId(trigger, triggerRef);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
@@ -87,7 +134,8 @@ export function PopoverShell({
 
   return (
     <Popover.Root open={renderedOpen} onOpenChange={setOpen} modal={modal}>
-      <Popover.Trigger asChild id={triggerId} ref={triggerRef}>
+      {anchor && <Popover.Anchor virtualRef={anchorRef} />}
+      <Popover.Trigger asChild id={triggerId} ref={setTriggerRef}>
         {trigger}
       </Popover.Trigger>
       <Popover.Portal container={portalContainer ?? undefined}>
@@ -97,7 +145,10 @@ export function PopoverShell({
           sideOffset={4}
           collisionPadding={16}
           className={contentClassName}
-          style={{ width, ...style }}
+          style={{
+            width: width === "anchor" ? "var(--radix-popover-trigger-width)" : width,
+            ...style,
+          }}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
           onOpenAutoFocus={
