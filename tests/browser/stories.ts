@@ -253,6 +253,7 @@ export const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
   "ui-modernloadingoverlay--default": { triggerName: /^Lưu$/, waitRole: "dialog" },
   "ui-modernmenu--with-header": { triggerName: /Tài khoản/, waitRole: "menu" },
   "ui-modernpopover--filters": { triggerName: /Bộ lọc/, waitRole: "dialog" },
+  "ui-modernpopover--anchored-to-field": { triggerName: /Liên kết gần đây/, waitRole: "dialog" },
   "ui-modernselect--default": {
     triggerRole: "combobox",
     triggerName: /Môn học/,
