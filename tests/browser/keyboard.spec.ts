@@ -1924,3 +1924,38 @@ test.describe("ModernSlider keyboard", () => {
     checkErrors();
   });
 });
+
+test.describe("ModernDrawer keyboard", () => {
+  test("Tab cycles close button and links, Enter on close button closes drawer", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderndrawer--default");
+    const opener = page.getByRole("button", { name: "Mở menu trái" });
+    await tabTo(page, opener);
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Menu chính" });
+    await expect(dialog).toBeVisible();
+
+    const closeBtn = dialog.getByRole("button", { name: "Đóng" });
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Tổng quan" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Bài học" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Cài đặt" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    checkErrors();
+  });
+});

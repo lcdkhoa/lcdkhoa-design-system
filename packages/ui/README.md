@@ -179,6 +179,7 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernTooltip` — `@lcdkhoa/ui/ModernTooltip`
 - `ModernToggleGroup` — `@lcdkhoa/ui/ModernToggleGroup`
 - `ModernSlider` — `@lcdkhoa/ui/ModernSlider`
+- `ModernDrawer` — `@lcdkhoa/ui/ModernDrawer`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -253,6 +254,10 @@ If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the inp
 ## `ModernSlider`
 
 `ModernSlider` wraps a native `<input type="range">`. `onChange` is the DOM event. `onCommit(value)` runs once when the pointer is released after any `input` (even if the value returned to where the drag started), and immediately on keyboard or programmatic `input`. To change the fill and thumb colour, override `--lh-tone-primary-fill` via `style` (for example `style={{ "--lh-tone-primary-fill": "var(--lh-tone-success-fill)" }}`).
+
+## `ModernDrawer`
+
+Clicking a link inside `ModernDrawer` does not close it automatically; call `onClose` from your link handler. To hide the drawer at a breakpoint, toggle `open` rather than hiding the frame with CSS, because the backdrop overlay stays mounted.
 
 ## Overlays
 

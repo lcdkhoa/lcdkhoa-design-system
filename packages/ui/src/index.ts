@@ -149,3 +149,4 @@ export {
   type ModernToggleOption,
 } from "./components/ModernToggleGroup";
 export { ModernSlider, type ModernSliderProps } from "./components/ModernSlider";
+export { ModernDrawer, type ModernDrawerProps } from "./components/ModernDrawer";

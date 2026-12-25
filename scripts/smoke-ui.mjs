@@ -64,6 +64,7 @@ const COMPONENTS = [
   "ModernTooltip",
   "ModernToggleGroup",
   "ModernSlider",
+  "ModernDrawer",
 ];
 
 function run(cmd, args, cwd) {

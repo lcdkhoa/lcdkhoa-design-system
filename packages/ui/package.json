@@ -164,6 +164,9 @@
       ],
       "ModernSlider": [
         "./dist/components/ModernSlider/index.d.ts"
+      ],
+      "ModernDrawer": [
+        "./dist/components/ModernDrawer/index.d.ts"
       ]
     }
   },
@@ -696,6 +699,16 @@
       "require": {
         "types": "./dist/components/ModernSlider/index.d.cts",
         "default": "./dist/components/ModernSlider/index.cjs"
+      }
+    },
+    "./ModernDrawer": {
+      "import": {
+        "types": "./dist/components/ModernDrawer/index.d.ts",
+        "default": "./dist/components/ModernDrawer/index.js"
+      },
+      "require": {
+        "types": "./dist/components/ModernDrawer/index.d.cts",
+        "default": "./dist/components/ModernDrawer/index.cjs"
       }
     },
     "./styles.css": {
