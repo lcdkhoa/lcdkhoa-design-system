@@ -784,6 +784,15 @@
             "The owner approved the plan `docs/superpowers/plans/2026-12-25-step-6c-controls.md` on 2026-12-25. Measured in Chromium, Firefox and WebKit: dragging a range input away and back before the release fires no `change`, and the audio player of the second app leaves its scrubbing state on release, so `change` would leave it stuck. A joined strip looks broken once it wraps, and the spec asks for wrapping; Little House changes its look in most places when it adopts the tray. The selected tile is `--lh-surface-card` with the primary `text` colour and a primary `fill` border: that text on a soft or selected tint over `--lh-surface-raised` drops to 4.42:1. A value outside `options` is lost on the next press, because the spec orders the result by `options`.",
           tags: ["Components", "Tokens"],
         },
+        {
+          id: "D-35",
+          date: "2026-12-25",
+          decision:
+            "**MayGuy adopts the library before Little House, and version 0.3.0 adds six things it needs.** `ModernChip` as a link, a full-screen `ModernDialog` without its header, a type scale per skin, eight icons, one import per skin, and a `ModernPopover` anchored to another element.",
+          notes:
+            "Approved by the owner on 2026-12-25. The order differs from section 10 of the 2026-12-22 spec, and MayGuy also replaces the controls inside its cards, landing page and resume, which section 8 left alone. Only `ink-mist` declares its own type scale, and only for headings and body text: labels, fields and buttons share the caption, subtitle and button roles. `littlehouse-css-vars.json` holds no `--lh-type-*` variable, so 0.3.0 needs a new fixture for the six other skins. Spec: `docs/superpowers/specs/2026-12-25-ui-0.3.0-design.md`.",
+          tags: ["Components", "Tokens", "Process"],
+        },
       ];
 
       // <</DECISIONS>>
