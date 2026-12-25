@@ -56,6 +56,24 @@ export function PopoverShell({
   const { portalContainer } = useModernUI();
   const registerPopover = useContext(ModalPopoverContext);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const restoreTriggerFocusRef = useRef(false);
+
+  // Radix mounts a new trigger node when a custom anchor registers, which drops focus to <body>.
+  // Move focus to the new node, unless something else has taken it.
+  const setTriggerRef = useCallback((node: HTMLButtonElement | null) => {
+    if (node === null) {
+      restoreTriggerFocusRef.current =
+        triggerRef.current !== null && triggerRef.current === document.activeElement;
+      triggerRef.current = null;
+      return;
+    }
+    triggerRef.current = node;
+    if (!restoreTriggerFocusRef.current) return;
+    restoreTriggerFocusRef.current = false;
+    if (document.activeElement === null || document.activeElement === document.body) {
+      node.focus({ preventScroll: true });
+    }
+  }, []);
   const anchorRef = useMemo(
     () =>
       ({
@@ -104,7 +122,7 @@ export function PopoverShell({
   return (
     <Popover.Root open={renderedOpen} onOpenChange={setOpen} modal={modal}>
       {anchor && <Popover.Anchor virtualRef={anchorRef} />}
-      <Popover.Trigger asChild id={triggerId} ref={triggerRef}>
+      <Popover.Trigger asChild id={triggerId} ref={setTriggerRef}>
         {trigger}
       </Popover.Trigger>
       <Popover.Portal container={portalContainer ?? undefined}>
