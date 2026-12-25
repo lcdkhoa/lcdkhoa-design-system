@@ -21,9 +21,7 @@ function DefaultDemo() {
   const [openWide, setOpenWide] = useState(false);
 
   return (
-    <div
-      style={{ display: "flex", gap: 12, flexWrap: "wrap", minHeight: 1600, alignContent: "start" }}
-    >
+    <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
       <ModernButton onClick={() => setOpenLeft(true)}>Mở menu trái</ModernButton>
       <ModernButton buttonVariant="secondary" onClick={() => setOpenRight(true)}>
         Mở mục lục phải

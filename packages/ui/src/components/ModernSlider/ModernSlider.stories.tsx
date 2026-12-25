@@ -168,6 +168,12 @@ function StepRoundingDemo() {
           onChange={() => {}}
         />
       </ModernField>
+      <ModernField label="Mặc định max 5">
+        <ModernSlider aria-label="Mặc định max 5" max={5} showValue />
+      </ModernField>
+      <ModernField label="Mặc định step 15">
+        <ModernSlider aria-label="Mặc định step 15" step={15} showValue />
+      </ModernField>
     </div>
   );
 }

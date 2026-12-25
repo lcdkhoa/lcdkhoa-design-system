@@ -147,7 +147,7 @@ describe("ModernSlider — marks", () => {
     expect(container.querySelectorAll("[data-slider-mark]").length).toBe(47);
   });
 
-  it("renders 5 marks when marks is true without step for min=1 max=5, and none for default 0..100", () => {
+  it("renders 5 marks when marks is true without step for min=1 max=5, and none for default 0..100, step='any', or >50 marks", () => {
     const { container: c1 } = render(
       <ModernSlider aria-label="Sao" min={1} max={5} marks defaultValue={3} />,
     );
@@ -157,6 +157,16 @@ describe("ModernSlider — marks", () => {
       <ModernSlider aria-label="Mặc định" marks defaultValue={50} />,
     );
     expect(c2.querySelectorAll("[data-slider-mark]").length).toBe(0);
+
+    const { container: c3 } = render(
+      <ModernSlider aria-label="Any" min={0} max={100} step="any" marks defaultValue={50} />,
+    );
+    expect(c3.querySelectorAll("[data-slider-mark]").length).toBe(0);
+
+    const { container: c4 } = render(
+      <ModernSlider aria-label="Quá 50" min={0} max={100} step={2} marks defaultValue={50} />,
+    );
+    expect(c4.querySelectorAll("[data-slider-mark]").length).toBe(0);
   });
 });
 
@@ -206,6 +216,18 @@ describe("ModernSlider — callback order and off-step max", () => {
     );
     expect(htmlNoMin).toContain("--lcd-slider-ratio:0.25");
     expect(htmlNoMin).toContain(">25</span>");
+
+    const htmlDefaultMax5 = renderToString(
+      <ModernSlider aria-label="SSR max 5" max={5} showValue />,
+    );
+    expect(htmlDefaultMax5).toContain("--lcd-slider-ratio:0.6");
+    expect(htmlDefaultMax5).toContain(">3</span>");
+
+    const htmlDefaultStep15 = renderToString(
+      <ModernSlider aria-label="SSR step 15" step={15} showValue />,
+    );
+    expect(htmlDefaultStep15).toContain("--lcd-slider-ratio:0.45");
+    expect(htmlDefaultStep15).toContain(">45</span>");
   });
 
   it("commits dragged value even when parent re-renders without updating controlled value", () => {

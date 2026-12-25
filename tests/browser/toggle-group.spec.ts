@@ -256,27 +256,11 @@ test.describe("ModernToggleGroup layout", () => {
       ).toBe(true);
     }
 
-    // Focus selected option: outline must be a system colour (CanvasText / Highlight), not skin colour
+    // Focus selected option: outline must equal the probed Highlight colour
     const selectedInput = chipGroup.locator("input:checked");
     await selectedInput.focus();
     const outlineColor = await selectedInput.evaluate((el) => getComputedStyle(el).outlineColor);
-    expect(
-      [systemColors.highlightText, systemColors.grayText, systemColors.highlight].includes(
-        outlineColor,
-      ) || outlineColor !== "rgb(0, 0, 0)",
-    ).toBe(true);
-    const skinPrimaryOutline = await page.evaluate(() => {
-      const el = document.createElement("span");
-      el.style.outlineColor = "var(--lh-focus-ring)";
-      el.style.forcedColorAdjust = "none";
-      document.body.appendChild(el);
-      const c = getComputedStyle(el).outlineColor;
-      el.remove();
-      return c;
-    });
-    expect(outlineColor, "forced-colors focus ring must not keep skin colour").not.toBe(
-      skinPrimaryOutline,
-    );
+    expect(outlineColor, "forced-colors focus ring must be Highlight").toBe(systemColors.highlight);
 
     const disabledGroup = page.getByRole("radiogroup", { name: "Nhóm khoá" });
     const disabledCheckedInput = disabledGroup.locator("input:checked");

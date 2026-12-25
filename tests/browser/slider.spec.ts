@@ -122,6 +122,36 @@ test.describe("ModernSlider behavior and layout", () => {
       expect(counts.commits[0]).toBeGreaterThanOrEqual(75);
       checkErrors();
     });
+
+    test("shows floating value tooltip during touch drag and hides it after release", async ({
+      page,
+      context,
+    }) => {
+      const checkErrors = await openStory(page, "ui-modernslider--default");
+      const slider = page.getByRole("slider", { name: "Có số giá trị" });
+      const valueEl = slider.locator("..").locator('input ~ [aria-hidden="true"]');
+      await expect(valueEl).toBeHidden();
+
+      const box = (await slider.boundingBox())!;
+      const startX = box.x + box.width * 0.5;
+      const y = box.y + box.height / 2;
+      const cdp = await context.newCDPSession(page);
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x: startX, y }],
+      });
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: box.x + box.width * 0.75, y: y + 40 }],
+      });
+      await expect(valueEl).toBeVisible();
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      });
+      await expect(valueEl).toBeHidden();
+      checkErrors();
+    });
   });
 
   test("aligns floating value tooltip with thumb center (<1px), toggles visibility, and meets touch target height", async ({
@@ -245,6 +275,35 @@ test.describe("ModernSlider behavior and layout", () => {
         (el as HTMLElement).style.getPropertyValue("--lcd-slider-ratio"),
       ),
     ).toBe("0.8");
+
+    for (const name of ["Mặc định max 5", "Mặc định step 15"]) {
+      const s = page.getByRole("slider", { name });
+      const valEl = s.locator("..").locator('input ~ [aria-hidden="true"]');
+      await expect(valEl).toHaveText(await s.inputValue());
+    }
+    checkErrors();
+  });
+
+  test("uses foil-readable colour for remaining marks on a foil card", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-modernslider--default");
+    const foilSlider = page.getByRole("slider", { name: "Âm lượng trên foil" });
+    const result = await foilSlider.evaluate((el) => {
+      const root = el.parentElement!;
+      const marks = Array.from(root.querySelectorAll<HTMLElement>("[data-slider-mark]"));
+      const lastMark = marks[marks.length - 1]!;
+      const probe = document.createElement("span");
+      probe.style.backgroundColor = "var(--lh-text-secondary)";
+      root.appendChild(probe);
+      const secondaryColor = getComputedStyle(probe).backgroundColor;
+      probe.remove();
+      return {
+        remainingBg: getComputedStyle(lastMark).backgroundColor,
+        secondaryColor,
+      };
+    });
+    expect(result.remainingBg, "remaining mark on foil must not use --lh-text-secondary").not.toBe(
+      result.secondaryColor,
+    );
     checkErrors();
   });
 

@@ -71,10 +71,12 @@ function computeInitialValue(
   stepProp: number | string | undefined,
 ): number {
   const rawProp = valueProp !== undefined ? valueProp : defaultValueProp;
-  const raw = rawProp !== undefined && rawProp !== "" ? Number(rawProp) : min + (max - min) / 2;
+  const hasValueProp = rawProp !== undefined && rawProp !== "";
+  const raw = hasValueProp ? Number(rawProp) : min + (max - min) / 2;
   const clamped = clamp(raw, min, max);
   const hasMin = minProp !== undefined && minProp !== "";
-  return hasMin ? snapToStep(clamped, min, max, stepProp) : clamped;
+  const shouldSnap = hasMin || !hasValueProp;
+  return shouldSnap ? snapToStep(clamped, min, max, stepProp) : clamped;
 }
 
 function computeMarks(min: number, max: number, stepProp: number | string | undefined): number[] {

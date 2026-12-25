@@ -253,7 +253,7 @@ If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the inp
 
 ## `ModernSlider`
 
-`ModernSlider` wraps a native `<input type="range">`. `onChange` is the DOM event and always runs before `onCommit(value)`. `onCommit(value)` runs once when the pointer is released after any `change` (even if the value returned to where the drag started), and immediately after `onChange` on keyboard or programmatic changes. Inside `ModernField`, `ModernSlider` still needs its own `aria-label` or `aria-labelledby`. To change the fill and thumb colour, override `--lh-tone-primary-fill` via `style` (for example `style={{ "--lh-tone-primary-fill": "var(--lh-tone-success-fill)" }}`).
+`ModernSlider` wraps a native `<input type="range">`. `onChange` is the DOM event and always runs before `onCommit(value)`. `onCommit(value)` runs once when the pointer is released after any `change` (even if the value returned to where the drag started), and immediately after `onChange` on keyboard or programmatic changes. Inside `ModernField`, `ModernSlider` still needs its own `aria-label` or `aria-labelledby`. Keep `formatValue` output short, because a wide label near the end of the track can extend past a narrow container while shown. To change the fill and thumb colour, override `--lh-tone-primary-fill` via `style` (for example `style={{ "--lh-tone-primary-fill": "var(--lh-tone-success-fill)" }}`).
 
 ## `ModernToggleGroup`
 
