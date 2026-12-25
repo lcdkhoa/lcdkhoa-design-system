@@ -43,18 +43,22 @@ test("the panel follows the field when the viewport shrinks", async ({ page }) =
   const trigger = field.getByRole("button", { name: "Liên kết gần đây" });
   const panel = page.getByRole("dialog", { name: "Liên kết gần đây" });
 
+  await field.evaluate((el) => {
+    el.style.width = "50vw";
+  });
+
   await trigger.click();
   await expect(panel).toBeVisible();
   await expectAligned(field, panel);
 
-  await page.setViewportSize({ width: 280, height: 700 });
+  await page.setViewportSize({ width: 500, height: 700 });
 
   await expect
     .poll(async () => {
       const box = await field.boundingBox();
       return box ? Math.round(box.width) : 0;
     })
-    .toBeLessThan(320);
+    .toBe(250);
 
   await expectAligned(field, panel);
 
