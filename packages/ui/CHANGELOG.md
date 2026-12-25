@@ -1,5 +1,23 @@
 # @lcdkhoa/ui
 
+## 0.2.0
+
+### Minor Changes
+
+- c62487d: Add `ModernTooltip`, `ModernAccordion`, `ModernAvatar`, `ModernSpinner`, `ModernProgressBar`, and eight icons (`SunIcon`, `MoonIcon`, `PhoneIcon`, `MapPinIcon`, `PrinterIcon`, `SaveIcon`, `VolumeIcon`, `VolumeOffIcon`).
+
+  Support wrapping a `ModernMenu` or `ModernPopover` trigger button in `ModernTooltip`.
+
+  Add the required `progress` message key ("Tiến độ" / "Progress") to `ModernMessages`. Apps passing a full `messages` object must add this key.
+
+- Add `ModernToggleGroup`, `ModernSlider` and `ModernDrawer`.
+
+  `ModernSlider` calls `onCommit` when the pointer is released after any change, and after each keyboard change. It always runs after `onChange`.
+
+### Patch Changes
+
+- @lcdkhoa/design-tokens@0.2.0
+
 ## 0.1.1
 
 ### Patch Changes

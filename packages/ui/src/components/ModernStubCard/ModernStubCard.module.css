@@ -33,6 +33,7 @@
   --lh-focus-ring: var(--lh-tone-primary-on);
   --lcd-on-foil: var(--lh-tone-primary-on);
   --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-primary-on) 55%, transparent);
+  --lcd-slider-mark-active: var(--lh-tone-primary-fill);
   --lcd-alert-base: var(--lh-surface-card);
 }
 
@@ -42,6 +43,7 @@
   --lh-focus-ring: var(--lh-tone-warning-on);
   --lcd-on-foil: var(--lh-tone-warning-on);
   --lcd-on-foil-disabled: color-mix(in srgb, var(--lh-tone-warning-on) 55%, transparent);
+  --lcd-slider-mark-active: var(--lh-tone-warning-fill);
   --lcd-alert-base: var(--lh-surface-card);
 }
 
@@ -56,9 +58,12 @@
 .foilPrimary :global(.lcd-ModernPagination-sizeSelect),
 .foilWarning :global(.lcd-ModernPagination-sizeSelect),
 .foilPrimary :global(.lcd-ModernAccordion-root),
-.foilWarning :global(.lcd-ModernAccordion-root) {
+.foilWarning :global(.lcd-ModernAccordion-root),
+.foilPrimary :global(.lcd-ModernToggleGroup-root),
+.foilWarning :global(.lcd-ModernToggleGroup-root) {
   --lcd-on-foil: initial;
   --lcd-on-foil-disabled: initial;
+  --lcd-slider-mark-active: initial;
   --lcd-alert-base: initial;
   --lh-focus-ring: var(--lcd-card-ring);
 }

@@ -241,6 +241,7 @@ export interface OpenLayerSpec {
 export const OPEN_LAYERS: Record<string, OpenLayerSpec> = {
   "ui-moderndatetimepicker--default": { triggerName: /Hạn nộp bài/, waitRole: "dialog" },
   "ui-moderndialog--confirm": { triggerName: /Mở hộp thoại xác nhận/, waitRole: "dialog" },
+  "ui-moderndrawer--default": { triggerName: /Mở menu trái/, waitRole: "dialog" },
   "ui-modernformdrawer--default": { triggerName: /Mở ngăn biểu mẫu/, waitRole: "dialog" },
   "ui-modernhelptooltip--default": { triggerName: /./, waitRole: "tooltip" },
   "ui-moderntooltip--default": { triggerName: /Bấm/, waitRole: "tooltip" },

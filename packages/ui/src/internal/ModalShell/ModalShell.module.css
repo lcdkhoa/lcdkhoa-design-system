@@ -55,7 +55,7 @@
 
 @keyframes lcdModalDrawerIn {
   from {
-    transform: translateX(100%);
+    transform: translateX(var(--lcd-drawer-from, 100%));
   }
   to {
     transform: translateX(0);

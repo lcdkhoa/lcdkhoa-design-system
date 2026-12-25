@@ -177,6 +177,9 @@ Every component is available from the root entry `@lcdkhoa/ui` and from its own 
 - `ModernAvatar` — `@lcdkhoa/ui/ModernAvatar`
 - `ModernAccordion` — `@lcdkhoa/ui/ModernAccordion`
 - `ModernTooltip` — `@lcdkhoa/ui/ModernTooltip`
+- `ModernToggleGroup` — `@lcdkhoa/ui/ModernToggleGroup`
+- `ModernSlider` — `@lcdkhoa/ui/ModernSlider`
+- `ModernDrawer` — `@lcdkhoa/ui/ModernDrawer`
 
 Icons are exported separately from `@lcdkhoa/ui/icons` so importing components never pulls the icon set.
 
@@ -247,6 +250,18 @@ import { ModernButton } from "@lcdkhoa/ui/ModernButton";
 When `disabled` or `loading` is set with `asChild`, `onClick` is always removed; `href` is removed only from HTML elements such as `<a>`, `aria-disabled="true"` and `tabIndex={-1}` are applied, and `<a>` children receive `role="link"`. Component children (such as `next/link`) keep `href` and receive `pointer-events: none` via CSS.
 
 If you wrap a `<label>` containing a file `<input>` with `asChild`, hide the input visually with `position: absolute` (not `fixed` or `display: none`) so it stays reachable by keyboard and the page scrolls to the button on Tab; the button root displays the focus ring via `:has(:focus-visible)`.
+
+## `ModernSlider`
+
+`ModernSlider` wraps a native `<input type="range">`. `onChange` is the DOM event and always runs before `onCommit(value)`. `onCommit(value)` runs once when the pointer is released after any `change` (even if the value returned to where the drag started), and immediately after `onChange` on keyboard or programmatic changes. Inside `ModernField`, `ModernSlider` still needs its own `aria-label` or `aria-labelledby`. Keep `formatValue` output short, because a wide label near the end of the track can extend past a narrow container while shown. To change the fill and thumb colour, override `--lh-tone-primary-fill` via `style` (for example `style={{ "--lh-tone-primary-fill": "var(--lh-tone-success-fill)" }}`).
+
+## `ModernToggleGroup`
+
+A surrounding `ModernField` names its own outer group, not the `radiogroup`, so `ModernToggleGroup` still needs its own `aria-label` or `aria-labelledby`.
+
+## `ModernDrawer`
+
+Clicking a link inside `ModernDrawer` does not close it automatically; call `onClose` from your link handler. To hide the drawer at a breakpoint, toggle `open` rather than hiding the frame with CSS, because the backdrop overlay stays mounted.
 
 ## Overlays
 

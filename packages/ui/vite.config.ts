@@ -69,6 +69,9 @@ const ENTRIES: Record<string, string> = {
   "components/ModernAvatar/index": resolve(srcDir, "components/ModernAvatar/index.tsx"),
   "components/ModernAccordion/index": resolve(srcDir, "components/ModernAccordion/index.tsx"),
   "components/ModernTooltip/index": resolve(srcDir, "components/ModernTooltip/index.tsx"),
+  "components/ModernToggleGroup/index": resolve(srcDir, "components/ModernToggleGroup/index.tsx"),
+  "components/ModernSlider/index": resolve(srcDir, "components/ModernSlider/index.tsx"),
+  "components/ModernDrawer/index": resolve(srcDir, "components/ModernDrawer/index.tsx"),
 };
 
 /**

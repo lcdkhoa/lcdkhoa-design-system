@@ -1,0 +1,178 @@
+.root {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px;
+  width: fit-content;
+  max-width: 100%;
+  box-sizing: border-box;
+  background-color: var(--lh-surface-raised);
+  border: 1px solid var(--lh-border-subtle);
+  border-radius: var(--lh-radius-sm);
+  font-family: var(--font-body);
+}
+
+.fullWidth {
+  display: flex;
+  width: 100%;
+}
+
+.option {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  max-width: 100%;
+  border-radius: var(--lh-radius-xs);
+  font-weight: 600;
+  color: var(--lh-text-secondary);
+  overflow-wrap: break-word;
+  cursor: pointer;
+  user-select: none;
+}
+
+.option:has(> .input:focus-visible) {
+  z-index: 2;
+}
+
+.optionSmall {
+  font-size: var(--lh-type-body2-size);
+  line-height: var(--lh-type-button-leading);
+  padding: 4px 12px;
+  min-height: 28px;
+}
+
+.optionMedium {
+  font-size: var(--lh-type-body1-size);
+  line-height: var(--lh-type-button-leading);
+  padding: 6px 18px;
+  min-height: 36px;
+}
+
+.fullWidth > .option {
+  flex: 1 1 0;
+}
+
+.input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  box-sizing: border-box;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background-color: transparent;
+  appearance: none;
+  cursor: inherit;
+}
+
+.input:focus-visible {
+  outline: 2px solid var(--lh-focus-ring);
+  outline-offset: 2px;
+}
+
+.option:hover > .input:not(:disabled):not(:checked) {
+  background-color: var(--lh-state-hover);
+}
+
+.option:hover:has(> .input:not(:disabled):not(:checked)) {
+  color: var(--lh-text-primary);
+}
+
+.input:checked {
+  background-color: var(--lh-surface-card);
+  border-color: var(--lh-tone-primary-fill);
+}
+
+.option:has(> .input:checked) {
+  color: var(--lh-tone-primary-text);
+}
+
+.option:has(> .input:disabled) {
+  color: var(--lh-text-disabled);
+  cursor: not-allowed;
+}
+
+.input:checked:disabled {
+  border-color: color-mix(in srgb, var(--lh-tone-primary-fill) 50%, transparent);
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-align: center;
+  pointer-events: none;
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.label {
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+@media (forced-colors: active) {
+  .root {
+    border-color: CanvasText;
+  }
+
+  .input:checked {
+    forced-color-adjust: none;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+
+  .option:has(> .input:checked) {
+    forced-color-adjust: none;
+    color: HighlightText;
+  }
+
+  .input:focus-visible {
+    outline-color: Highlight;
+  }
+
+  .option:has(> .input:checked) .label *,
+  .option:has(> .input:disabled) .label * {
+    forced-color-adjust: none;
+    color: inherit;
+    background: transparent;
+    border-color: currentColor;
+  }
+
+  .option:has(> .input:disabled) {
+    forced-color-adjust: none;
+    color: GrayText;
+  }
+
+  .option:has(> .input:checked:disabled) {
+    forced-color-adjust: none;
+    color: Canvas;
+  }
+
+  .input:disabled {
+    forced-color-adjust: none;
+    border-color: GrayText;
+  }
+
+  .input:checked:disabled {
+    forced-color-adjust: none;
+    background-color: GrayText;
+    border-color: GrayText;
+  }
+}

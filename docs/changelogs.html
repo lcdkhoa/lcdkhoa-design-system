@@ -775,6 +775,15 @@
             "The owner approved the plan `docs/superpowers/plans/2026-12-24-step-6b-display-components.md` on 2026-12-24. Measured on the tokens of `0.1.1`: `warning-fill` on `--lh-track` over a card reaches only 1.69 to 2.85:1 in the light skins, `warning-text` at least 5.48:1; the spec asks for 3:1 and forbids changing token values. Radix opens a tooltip on any focus that does not come from a held pointer, and on touch the focus arrives after `pointerup`. `ModernMenu` must not import `ModernTooltip` to find the id: that would add about 28 KB to every app that uses a menu. The pull request carries a `minor` changeset but no version bump: `0.2.0` is made after the second component pull request (D-30).",
           tags: ["Components", "Tokens"],
         },
+        {
+          id: "D-34",
+          date: "2026-12-25",
+          decision:
+            "**How the step 6c components behave where the spec was silent.** `ModernSlider` calls `onCommit` when the pointer is released after any `input`, also when the value is back where it started; without a held pointer it calls it on each `input`. `ModernToggleGroup` is a tray of separate tiles, not a joined strip, and with `multiple` it returns only values that are in `options`. The hidden close button of `ModernDrawer` is the first Tab stop.",
+          notes:
+            "The owner approved the plan `docs/superpowers/plans/2026-12-25-step-6c-controls.md` on 2026-12-25. Measured in Chromium, Firefox and WebKit: dragging a range input away and back before the release fires no `change`, and the audio player of the second app leaves its scrubbing state on release, so `change` would leave it stuck. A joined strip looks broken once it wraps, and the spec asks for wrapping; Little House changes its look in most places when it adopts the tray. The selected tile is `--lh-surface-card` with the primary `text` colour and a primary `fill` border: that text on a soft or selected tint over `--lh-surface-raised` drops to 4.42:1. A value outside `options` is lost on the next press, because the spec orders the result by `options`.",
+          tags: ["Components", "Tokens"],
+        },
       ];
 
       // <</DECISIONS>>

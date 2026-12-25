@@ -138,6 +138,12 @@ const MUST_BE_CLIENT = [
   "components/ModernAccordion/index.cjs",
   "components/ModernTooltip/index.js",
   "components/ModernTooltip/index.cjs",
+  "components/ModernToggleGroup/index.js",
+  "components/ModernToggleGroup/index.cjs",
+  "components/ModernSlider/index.js",
+  "components/ModernSlider/index.cjs",
+  "components/ModernDrawer/index.js",
+  "components/ModernDrawer/index.cjs",
 ];
 
 describe.skipIf(!hasDist)("ui build output", () => {
@@ -344,10 +350,12 @@ describe.skipIf(!hasDist)("ui build output", () => {
     expect(css).toContain("env(safe-area-inset-bottom)");
   });
 
-  it("resets ModernAccordion tokens inside both ModernStubCard foils", () => {
+  it("resets ModernAccordion and ModernToggleGroup tokens inside both ModernStubCard foils", () => {
     const css = readFileSync(resolve(distDir, "styles.css"), "utf8");
     expect(css).toContain(".lcd-ModernStubCard-foilPrimary .lcd-ModernAccordion-root");
     expect(css).toContain(".lcd-ModernStubCard-foilWarning .lcd-ModernAccordion-root");
+    expect(css).toContain(".lcd-ModernStubCard-foilPrimary .lcd-ModernToggleGroup-root");
+    expect(css).toContain(".lcd-ModernStubCard-foilWarning .lcd-ModernToggleGroup-root");
   });
 
   it("uses only declared --lh-* and --font-* variables when no fallback is provided", () => {

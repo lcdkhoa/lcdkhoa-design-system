@@ -1850,3 +1850,115 @@ test.describe("ModernTooltip keyboard", () => {
     checkErrors();
   });
 });
+
+test.describe("ModernToggleGroup keyboard", () => {
+  test("single select has one Tab stop and arrows change selection skipping disabled", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const group = page.getByRole("radiogroup", { name: "Cỡ vừa" });
+    const week = group.getByRole("radio", { name: "Tuần" });
+    const month = group.getByRole("radio", { name: "Tháng" });
+
+    await tabTo(page, week);
+    await expect(week).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await expect(month).toBeChecked();
+    await expect(month).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    const leftGroup = await group.evaluate((el) => !el.contains(document.activeElement));
+    expect(leftGroup, "Tab must leave the single-select toggle group").toBe(true);
+
+    const disabledGroup = page.getByRole("radiogroup", { name: "Có mục khoá" });
+    const openOpt = disabledGroup.getByRole("radio", { name: "Mở" });
+    const endOpt = disabledGroup.getByRole("radio", { name: "Cuối" });
+    await openOpt.focus();
+    await expect(openOpt).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await expect(endOpt).toBeChecked();
+    await expect(endOpt).toBeFocused();
+    checkErrors();
+  });
+
+  test("multiple select has one Tab stop per option and Space toggles each", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const group = page.getByRole("group", { name: "Chọn nhiều" });
+    const day = group.getByRole("checkbox", { name: "Ngày" });
+    const week = group.getByRole("checkbox", { name: "Tuần" });
+
+    await tabTo(page, day);
+    await expect(day).toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(day).not.toBeChecked();
+
+    await page.keyboard.press("Tab");
+    await expect(week).toBeFocused();
+    await expect(week).not.toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(week).toBeChecked();
+    checkErrors();
+  });
+});
+
+test.describe("ModernSlider keyboard", () => {
+  test("Home, End, arrows and PageUp change value; disabled slider is skipped on Tab", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-modernslider--default");
+    const slider = page.getByRole("slider", { name: "Cỡ vừa" });
+    await tabTo(page, slider);
+    await expect(slider).toHaveValue("50");
+
+    await page.keyboard.press("ArrowRight");
+    await expect(slider).toHaveValue("51");
+
+    await page.keyboard.press("PageUp");
+    expect(Number(await slider.inputValue())).toBeGreaterThan(51);
+
+    await page.keyboard.press("End");
+    await expect(slider).toHaveValue("100");
+
+    await page.keyboard.press("Home");
+    await expect(slider).toHaveValue("0");
+
+    const stops = await collectTabStops(page);
+    expect(stops).not.toContain("Đã khoá");
+    checkErrors();
+  });
+});
+
+test.describe("ModernDrawer keyboard", () => {
+  test("Tab cycles close button and links, Enter on close button closes drawer", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderndrawer--default");
+    const opener = page.getByRole("button", { name: "Mở menu trái" });
+    await tabTo(page, opener);
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Menu chính" });
+    await expect(dialog).toBeVisible();
+
+    const closeBtn = dialog.getByRole("button", { name: "Đóng" });
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Tổng quan" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Bài học" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("link", { name: "Cài đặt" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(closeBtn).toBeFocused();
+
+    await page.keyboard.press("Enter");
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    checkErrors();
+  });
+});

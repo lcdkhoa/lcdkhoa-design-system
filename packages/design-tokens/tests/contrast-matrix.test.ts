@@ -222,6 +222,18 @@ describe("contrast matrix", () => {
             3,
           );
         }
+
+        // Slider fill/thumb contrast against page, card, raised and track blended over each (minimum 3:1)
+        for (const [surfaceName, surfaceVar] of SURFACES) {
+          const bg = v[surfaceVar]!;
+          check(`${prefix}/component/slider-primary@${surfaceName}`, primaryFill, bg, 3);
+          check(
+            `${prefix}/component/slider-primary@track-${surfaceName}`,
+            primaryFill,
+            blendColor(v["--lh-track"]!, bg),
+            3,
+          );
+        }
       }
     }
 
