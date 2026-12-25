@@ -4,11 +4,13 @@ import * as Popover from "@radix-ui/react-popover";
 import {
   useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
   type ReactElement,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useModernUI } from "../provider/ModernUIProvider";
 import { LOADING_LAYER_SELECTOR } from "./blockBackground";
@@ -25,7 +27,10 @@ export interface PopoverShellProps {
   children: ReactNode;
   "aria-label"?: string;
   align?: "start" | "center" | "end";
-  width?: number;
+  /** Element the panel is placed against instead of the trigger. */
+  anchor?: RefObject<HTMLElement | null>;
+  /** Fixed width in px, or "anchor" to match the element the panel is placed against. */
+  width?: number | "anchor";
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
   modal?: boolean;
@@ -39,6 +44,7 @@ export function PopoverShell({
   children,
   "aria-label": ariaLabel,
   align = "start",
+  anchor,
   width,
   open,
   onOpenChange,
@@ -50,6 +56,16 @@ export function PopoverShell({
   const { portalContainer } = useModernUI();
   const registerPopover = useContext(ModalPopoverContext);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
+  const anchorRef = useMemo(
+    () =>
+      ({
+        // Fall back to the trigger so Radix always has an element to measure when the anchor is unmounted.
+        get current() {
+          return anchor?.current ?? triggerRef.current;
+        },
+      }) as RefObject<HTMLElement>,
+    [anchor],
+  );
   const triggerId = useTriggerId(trigger, triggerRef);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
@@ -87,6 +103,7 @@ export function PopoverShell({
 
   return (
     <Popover.Root open={renderedOpen} onOpenChange={setOpen} modal={modal}>
+      {anchor && <Popover.Anchor virtualRef={anchorRef} />}
       <Popover.Trigger asChild id={triggerId} ref={triggerRef}>
         {trigger}
       </Popover.Trigger>
@@ -97,7 +114,10 @@ export function PopoverShell({
           sideOffset={4}
           collisionPadding={16}
           className={contentClassName}
-          style={{ width, ...style }}
+          style={{
+            width: width === "anchor" ? "var(--radix-popover-trigger-width)" : width,
+            ...style,
+          }}
           aria-label={ariaLabel}
           aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
           onOpenAutoFocus={

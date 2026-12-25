@@ -1,6 +1,13 @@
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { StrictMode, useState, type ReactNode } from "react";
+import {
+  StrictMode,
+  createRef,
+  useRef,
+  useState,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -576,5 +583,118 @@ describe("ModernPopover", () => {
     await user.click(screen.getByRole("button", { name: "Thông báo" }));
     const dialog2 = await screen.findByRole("dialog", { name: "Thông báo" });
     expect(dialog2).toBeTruthy();
+  });
+});
+
+describe("ModernPopover with anchor", () => {
+  function AnchoredField({
+    buttonRef,
+    autoFocus,
+    ...props
+  }: {
+    buttonRef?: React.Ref<HTMLButtonElement>;
+    autoFocus?: boolean;
+  } & Partial<ComponentProps<typeof ModernPopover>>) {
+    const anchorRef = useRef<HTMLDivElement>(null);
+    return (
+      <div>
+        <div ref={anchorRef} data-testid="field">
+          <input aria-label="URL" />
+          <ModernPopover
+            anchor={anchorRef}
+            width="anchor"
+            trigger={
+              <button type="button" id="history" ref={buttonRef} autoFocus={autoFocus}>
+                History
+              </button>
+            }
+            {...props}
+          >
+            <button type="button">First URL</button>
+          </ModernPopover>
+        </div>
+        <button type="button">Outside</button>
+      </div>
+    );
+  }
+
+  it("keeps ref, id and focus of the trigger after mount", async () => {
+    const buttonRef = createRef<HTMLButtonElement>();
+    render(<AnchoredField buttonRef={buttonRef} autoFocus />);
+    await waitForTick();
+    const trigger = screen.getByRole("button", { name: "History" });
+    expect(trigger).toBe(buttonRef.current);
+    expect(trigger.id).toBe("history");
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("names the panel from the trigger and returns focus to it", async () => {
+    const user = userEvent.setup();
+    render(<AnchoredField />);
+    const trigger = screen.getByRole("button", { name: "History" });
+    await user.click(trigger);
+    await waitForTick();
+    const dialog = screen.getByRole("dialog", { name: "History" });
+    expect(trigger.getAttribute("aria-expanded")).toBe("true");
+    expect(trigger.getAttribute("aria-controls")).toBe(dialog.id);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "First URL" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
+  it("makes the panel as wide as the anchor", async () => {
+    const user = userEvent.setup();
+    const { unmount } = render(<AnchoredField />);
+    await user.click(screen.getByRole("button", { name: "History" }));
+    await waitForTick();
+    expect(screen.getByRole("dialog").style.width).toBe("var(--radix-popover-trigger-width)");
+    unmount();
+    render(<AnchoredField width={240} />);
+    await user.click(screen.getByRole("button", { name: "History" }));
+    await waitForTick();
+    expect(screen.getByRole("dialog").style.width).toBe("240px");
+  });
+
+  it("closes on a press on the anchor", async () => {
+    const user = userEvent.setup();
+    render(<AnchoredField />);
+    await user.click(screen.getByRole("button", { name: "History" }));
+    await waitForTick();
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    await user.click(screen.getByRole("textbox", { name: "URL" }));
+    await waitForTick();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("calls onOpenChange once with false when the trigger inside the anchor is pressed", async () => {
+    const user = userEvent.setup();
+    const onOpenChange = vi.fn();
+    render(<AnchoredField open onOpenChange={onOpenChange} />);
+    await waitForTick();
+    await user.click(screen.getByRole("button", { name: "History" }));
+    await waitForTick();
+    expect(onOpenChange).toHaveBeenCalledTimes(1);
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("still opens when the anchor element is missing", async () => {
+    const user = userEvent.setup();
+    render(
+      <ModernPopover
+        anchor={{ current: null }}
+        width="anchor"
+        trigger={<button type="button">History</button>}
+      >
+        <button type="button">First URL</button>
+      </ModernPopover>,
+    );
+    await user.click(screen.getByRole("button", { name: "History" }));
+    await waitForTick();
+    expect(screen.queryByRole("dialog", { name: "History" })).not.toBeNull();
   });
 });
