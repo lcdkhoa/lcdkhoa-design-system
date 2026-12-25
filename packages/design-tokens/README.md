@@ -111,6 +111,12 @@ const vars = skinCssVars(skin, { scheme });
 const css = skinCss(skin);
 ```
 
+To import a single skin without pulling in the other six:
+
+```ts
+import inkMist from "@lcdkhoa/design-tokens/skins/ink-mist";
+```
+
 ## License
 
 MIT

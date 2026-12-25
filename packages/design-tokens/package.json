@@ -7,6 +7,13 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "skins/*": [
+        "./dist/skins/*.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -16,6 +23,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./skins/*": {
+      "import": {
+        "types": "./dist/skins/*.d.ts",
+        "default": "./dist/skins/*.js"
+      },
+      "require": {
+        "types": "./dist/skins/*.d.cts",
+        "default": "./dist/skins/*.cjs"
       }
     },
     "./css/*.css": {
