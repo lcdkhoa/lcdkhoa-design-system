@@ -29,6 +29,10 @@ const EXTRA_FOCUS_STORIES: Array<{ title: string; storyId: string }> = [
     title: "Display/ModernChip (links)",
     storyId: "display-modernchip--links",
   },
+  {
+    title: "UI/ModernDialog (full screen)",
+    storyId: "ui-moderndialog--full-screen-without-header",
+  },
 ];
 
 // Components whose content lives in a layer that must also be checked while open live in OPEN_LAYERS (stories.ts).
