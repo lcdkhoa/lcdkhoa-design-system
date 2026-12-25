@@ -107,6 +107,10 @@ test.describe("ModernDrawer layout and behavior", () => {
     expect(visibleBox.width).toBeGreaterThanOrEqual(24);
     expect(visibleBox.y).toBeGreaterThanOrEqual(dialogBox.y);
     expect(visibleBox.x + visibleBox.width).toBeLessThanOrEqual(dialogBox.x + dialogBox.width + 1);
+    const inScrollRegion = await closeBtn.evaluate(
+      (el) => el.closest('[class*="scrollRegion"]') !== null,
+    );
+    expect(inScrollRegion, "close button must stay outside the scrollable region").toBe(false);
     checkErrors();
   });
 

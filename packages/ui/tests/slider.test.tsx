@@ -168,3 +168,74 @@ describe("ModernSlider — marks", () => {
     expect(c3.querySelectorAll("[data-slider-mark]").length).toBe(0);
   });
 });
+
+describe("ModernSlider — callback order and off-step max", () => {
+  it("calls onChange before onCommit for keyboard step and for drag release", () => {
+    const order: string[] = [];
+    render(
+      <ModernSlider
+        aria-label="Âm lượng"
+        defaultValue={50}
+        onChange={(e) => order.push(`change:${e.target.value}`)}
+        onCommit={(v) => order.push(`commit:${v}`)}
+      />,
+    );
+    const input = screen.getByRole("slider", { name: "Âm lượng" });
+
+    // Keyboard step (no pointer held)
+    fireEvent.change(input, { target: { value: "51" } });
+    expect(order).toEqual(["change:51", "commit:51"]);
+
+    // Drag step (pointer held -> change -> release)
+    order.length = 0;
+    fireEvent.pointerDown(input);
+    fireEvent.change(input, { target: { value: "70" } });
+    expect(order).toEqual(["change:70"]);
+    fireEvent.pointerUp(document);
+    expect(order).toEqual(["change:70", "commit:70"]);
+  });
+
+  it("clamps to largest step <= max when max is not on a step (controlled, uncontrolled, SSR)", () => {
+    const { container: c1, unmount } = render(
+      <ModernSlider
+        aria-label="Bước lẻ"
+        min={0}
+        max={10}
+        step={4}
+        value={10}
+        showValue
+        onChange={() => {}}
+      />,
+    );
+    expect(getRatio(c1)).toBe("0.8");
+    expect(c1.querySelector('input ~ [aria-hidden="true"]')?.textContent).toBe("8");
+    unmount();
+
+    const { container: c2 } = render(
+      <ModernSlider
+        aria-label="Bước lẻ không điều khiển"
+        min={0}
+        max={10}
+        step={4}
+        defaultValue={10}
+        showValue
+      />,
+    );
+    expect(getRatio(c2)).toBe("0.8");
+    expect(c2.querySelector('input ~ [aria-hidden="true"]')?.textContent).toBe("8");
+
+    const html = renderToString(
+      <ModernSlider
+        aria-label="SSR bước lẻ"
+        min={0}
+        max={10}
+        step={4}
+        value={10}
+        showValue
+        onChange={() => {}}
+      />,
+    );
+    expect(html).toContain("--lcd-slider-ratio:0.8");
+    expect(html).toContain(">8</span>");
+  });
+});

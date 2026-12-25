@@ -120,4 +120,77 @@ test.describe("ModernToggleGroup layout", () => {
     expect(after).toBe(before);
     checkErrors();
   });
+
+  test("keeps selected radio and checkbox text visible while focused by keyboard", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+
+    const checkOptionTextVisible = async (label: ReturnType<typeof page.locator>, name: string) => {
+      const beforePng = await label.screenshot();
+      const content = label.locator('[class*="content"]');
+      await content.evaluate((el) => {
+        (el as HTMLElement).style.visibility = "hidden";
+      });
+      const afterPng = await label.screenshot();
+      await content.evaluate((el) => {
+        (el as HTMLElement).style.visibility = "";
+      });
+      expect(
+        Buffer.compare(beforePng, afterPng),
+        `${name} text must be visible while focused`,
+      ).not.toBe(0);
+    };
+
+    const singleGroup = page.getByRole("radiogroup", { name: "Cỡ vừa" });
+    const weekRadio = singleGroup.getByRole("radio", { name: "Tuần" });
+    await weekRadio.focus();
+    await expect(weekRadio).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await checkOptionTextVisible(singleGroup.locator("label", { hasText: "Tuần" }), "radio Tuần");
+
+    const multiGroup = page.getByRole("group", { name: "Chọn nhiều" });
+    const dayCb = multiGroup.getByRole("checkbox", { name: "Ngày" });
+    await dayCb.focus();
+    await page.keyboard.press("Space");
+    await page.keyboard.press("Space");
+    await expect(dayCb).toBeChecked();
+    await checkOptionTextVisible(multiGroup.locator("label", { hasText: "Ngày" }), "checkbox Ngày");
+    checkErrors();
+  });
+
+  test("hugs its options inside a grid parent when fullWidth is false", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const group = page.getByRole("radiogroup", { name: "Cỡ vừa" });
+    const metrics = await group.evaluate((el) => {
+      const trayRight = el.getBoundingClientRect().right;
+      const labels = Array.from(el.querySelectorAll("label"));
+      const lastRight = labels[labels.length - 1]!.getBoundingClientRect().right;
+      return { trayRight, lastRight };
+    });
+    expect(Math.abs(metrics.trayRight - metrics.lastRight)).toBeLessThanOrEqual(6);
+    checkErrors();
+  });
+
+  test("renders one-line medium options at 36-38px and small at 28-30px in nha-nho", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const mediumH = await page
+      .getByRole("radiogroup", { name: "Cỡ vừa" })
+      .locator("label")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().height);
+    const smallH = await page
+      .getByRole("radiogroup", { name: "Cỡ nhỏ" })
+      .locator("label")
+      .first()
+      .evaluate((el) => el.getBoundingClientRect().height);
+    expect(mediumH).toBeGreaterThanOrEqual(36);
+    expect(mediumH).toBeLessThanOrEqual(38);
+    expect(smallH).toBeGreaterThanOrEqual(28);
+    expect(smallH).toBeLessThanOrEqual(30);
+    checkErrors();
+  });
 });

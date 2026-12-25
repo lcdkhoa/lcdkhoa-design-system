@@ -4,6 +4,7 @@
   align-items: stretch;
   gap: 2px;
   padding: 3px;
+  width: fit-content;
   max-width: 100%;
   box-sizing: border-box;
   background-color: var(--lh-surface-raised);
@@ -19,6 +20,7 @@
 
 .option {
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -32,16 +34,20 @@
   user-select: none;
 }
 
+.option:has(> .input:focus-visible) {
+  z-index: 2;
+}
+
 .optionSmall {
   font-size: var(--lh-type-body2-size);
-  line-height: var(--lh-type-body2-leading);
+  line-height: var(--lh-type-button-leading);
   padding: 4px 12px;
   min-height: 28px;
 }
 
 .optionMedium {
   font-size: var(--lh-type-body1-size);
-  line-height: var(--lh-type-body1-leading);
+  line-height: var(--lh-type-button-leading);
   padding: 6px 18px;
   min-height: 36px;
 }
@@ -67,7 +73,6 @@
 .input:focus-visible {
   outline: 2px solid var(--lh-focus-ring);
   outline-offset: 2px;
-  z-index: 2;
 }
 
 .option:hover > .input:not(:disabled):not(:checked) {
@@ -136,5 +141,20 @@
   .option:has(> .input:checked) {
     forced-color-adjust: none;
     color: HighlightText;
+  }
+
+  .label * {
+    forced-color-adjust: auto;
+  }
+
+  .option:has(> .input:disabled) {
+    forced-color-adjust: none;
+    color: GrayText;
+  }
+
+  .input:checked:disabled {
+    forced-color-adjust: none;
+    background-color: Canvas;
+    border-color: GrayText;
   }
 }

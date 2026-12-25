@@ -25,7 +25,7 @@
 }
 
 .disabled {
-  --lcd-slider-accent: var(--lh-text-disabled);
+  --lcd-slider-accent: var(--lcd-on-foil-disabled, var(--lh-text-disabled));
 }
 
 .track {
@@ -76,7 +76,7 @@
 }
 
 .markActive {
-  background-color: var(--lh-tone-primary-on);
+  background-color: var(--lcd-slider-mark-active, var(--lh-tone-primary-on));
 }
 
 .input {
@@ -176,13 +176,34 @@
     background-color: Highlight;
   }
 
+  .disabled .fill {
+    background-color: GrayText;
+  }
+
+  .mark {
+    forced-color-adjust: none;
+    background-color: CanvasText;
+  }
+
+  .markActive {
+    background-color: HighlightText;
+  }
+
   .input::-webkit-slider-thumb {
     forced-color-adjust: none;
     background-color: Highlight;
   }
 
+  .disabled .input::-webkit-slider-thumb {
+    background-color: GrayText;
+  }
+
   .input::-moz-range-thumb {
     forced-color-adjust: none;
     background-color: Highlight;
+  }
+
+  .disabled .input::-moz-range-thumb {
+    background-color: GrayText;
   }
 }

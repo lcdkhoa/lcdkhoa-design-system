@@ -7,8 +7,8 @@ import {
   useMemo,
   useRef,
   useState,
+  type ChangeEvent,
   type CSSProperties,
-  type InputEvent,
   type InputHTMLAttributes,
   type PointerEvent,
   type Ref,
@@ -50,8 +50,11 @@ function snapToStep(
   if (stepProp === "any") return clamp(raw, min, max);
   const step = stepProp !== undefined && stepProp !== "" ? Number(stepProp) : 1;
   if (!(step > 0) || !Number.isFinite(step)) return clamp(raw, min, max);
-  const snapped = min + Math.round((raw - min) / step) * step;
-  return clamp(Number(snapped.toPrecision(12)), min, max);
+  const maxStepIndex = Math.floor((max - min) / step + 1e-9);
+  const maxStep = Number((min + maxStepIndex * step).toPrecision(12));
+  const upper = maxStep >= min && maxStep <= max ? maxStep : max;
+  const snapped = min + Math.round((clamp(raw, min, max) - min) / step) * step;
+  return clamp(Number(snapped.toPrecision(12)), min, upper);
 }
 
 function computeRatio(value: number, min: number, max: number): number {
@@ -100,7 +103,7 @@ export function ModernSlider({
   className,
   style,
   ref,
-  onInput,
+  onChange,
   onPointerDown,
   "aria-valuetext": ariaValueText,
   ...rest
@@ -123,10 +126,8 @@ export function ModernSlider({
   const onCommitRef = useRef(onCommit);
   onCommitRef.current = onCommit;
 
-  const currentNumericValue = isControlled ? propNumericValue : displayValue;
-  const currentRatio = isControlled
-    ? propRatio
-    : computeRatio(currentNumericValue, bounds.min, bounds.max);
+  const currentNumericValue = displayValue;
+  const currentRatio = computeRatio(currentNumericValue, bounds.min, bounds.max);
 
   const syncFromDom = useCallback(() => {
     const input = inputRef.current;
@@ -134,18 +135,14 @@ export function ModernSlider({
     if (!input || !root) return;
     const domBounds = parseBounds(input.min, input.max);
     const domVal = Number(input.value);
-    const nextVal = isControlled
-      ? propNumericValue
-      : Number.isFinite(domVal)
-        ? clamp(domVal, domBounds.min, domBounds.max)
-        : domBounds.min;
+    const nextVal = Number.isFinite(domVal)
+      ? snapToStep(domVal, domBounds.min, domBounds.max, input.step)
+      : domBounds.min;
     const nextRatio = computeRatio(nextVal, domBounds.min, domBounds.max);
     root.style.setProperty("--lcd-slider-ratio", String(nextRatio));
-    lastInputValueRef.current = Number.isFinite(domVal) ? domVal : nextVal;
-    if (!isControlled) {
-      setDisplayValue((prev) => (prev === nextVal ? prev : nextVal));
-    }
-  }, [isControlled, propNumericValue]);
+    lastInputValueRef.current = nextVal;
+    setDisplayValue((prev) => (prev === nextVal ? prev : nextVal));
+  }, []);
 
   useLayoutEffect(() => {
     syncFromDom();
@@ -190,7 +187,7 @@ export function ModernSlider({
     onPointerDown?.(event);
   };
 
-  const handleInput = (event: InputEvent<HTMLInputElement>) => {
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
     const nextVal = Number(event.currentTarget.value);
     lastInputValueRef.current = nextVal;
     if (!isControlled) {
@@ -202,12 +199,13 @@ export function ModernSlider({
       rootRef.current.style.setProperty("--lcd-slider-ratio", String(propRatio));
     }
 
+    onChange?.(event);
+
     if (pointerDownRef.current) {
       dirtyDuringDragRef.current = true;
     } else {
       onCommitRef.current?.(nextVal);
     }
-    onInput?.(event);
   };
 
   const markRatios = useMemo(
@@ -272,7 +270,7 @@ export function ModernSlider({
         aria-valuetext={resolvedAriaValueText}
         className={styles.input}
         onPointerDown={handlePointerDown}
-        onInput={handleInput}
+        onChange={handleChange}
       />
       {showValue ? (
         <span className={styles.value} aria-hidden="true">

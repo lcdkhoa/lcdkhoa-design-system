@@ -57,7 +57,19 @@ export const Default: Story = {
       <ModernStubCard
         tone="foil"
         foilTone="primary"
-        stub={<ModernSlider aria-label="Âm lượng trên foil" defaultValue={45} />}
+        stub={
+          <div style={{ display: "grid", gap: 12 }}>
+            <ModernSlider
+              aria-label="Âm lượng trên foil"
+              min={0}
+              max={100}
+              step={20}
+              marks
+              defaultValue={60}
+            />
+            <ModernSlider aria-label="Thanh trượt khoá trên foil" defaultValue={45} disabled />
+          </div>
+        }
       >
         <p style={{ margin: 0 }}>Thanh trượt trên nền foil.</p>
       </ModernStubCard>
