@@ -143,3 +143,8 @@ export { ModernProgressBar, type ModernProgressBarProps } from "./components/Mod
 export { ModernAvatar, type ModernAvatarProps } from "./components/ModernAvatar";
 export { ModernAccordion, type ModernAccordionProps } from "./components/ModernAccordion";
 export { ModernTooltip, type ModernTooltipProps } from "./components/ModernTooltip";
+export {
+  ModernToggleGroup,
+  type ModernToggleGroupProps,
+  type ModernToggleOption,
+} from "./components/ModernToggleGroup";

@@ -1850,3 +1850,50 @@ test.describe("ModernTooltip keyboard", () => {
     checkErrors();
   });
 });
+
+test.describe("ModernToggleGroup keyboard", () => {
+  test("single select has one Tab stop and arrows change selection skipping disabled", async ({
+    page,
+  }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const group = page.getByRole("radiogroup", { name: "Cỡ vừa" });
+    const week = group.getByRole("radio", { name: "Tuần" });
+    const month = group.getByRole("radio", { name: "Tháng" });
+
+    await tabTo(page, week);
+    await expect(week).toBeChecked();
+    await page.keyboard.press("ArrowRight");
+    await expect(month).toBeChecked();
+    await expect(month).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    const leftGroup = await group.evaluate((el) => !el.contains(document.activeElement));
+    expect(leftGroup, "Tab must leave the single-select toggle group").toBe(true);
+
+    const disabledGroup = page.getByRole("radiogroup", { name: "Có mục khoá" });
+    const openOpt = disabledGroup.getByRole("radio", { name: "Mở" });
+    await openOpt.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(openOpt).toBeChecked();
+    checkErrors();
+  });
+
+  test("multiple select has one Tab stop per option and Space toggles each", async ({ page }) => {
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+    const group = page.getByRole("group", { name: "Chọn nhiều" });
+    const day = group.getByRole("checkbox", { name: "Ngày" });
+    const week = group.getByRole("checkbox", { name: "Tuần" });
+
+    await tabTo(page, day);
+    await expect(day).toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(day).not.toBeChecked();
+
+    await page.keyboard.press("Tab");
+    await expect(week).toBeFocused();
+    await expect(week).not.toBeChecked();
+    await page.keyboard.press("Space");
+    await expect(week).toBeChecked();
+    checkErrors();
+  });
+});
