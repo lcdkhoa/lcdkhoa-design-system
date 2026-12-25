@@ -75,10 +75,14 @@ try {
       'import assert from "node:assert/strict";',
       'import { createRequire } from "node:module";',
       'import { getSkin } from "@lcdkhoa/design-tokens";',
+      'import inkMist from "@lcdkhoa/design-tokens/skins/ink-mist";',
       'assert.equal(getSkin("ink-mist").id, "ink-mist", "ESM getSkin failed");',
+      'assert.equal(inkMist.id, "ink-mist", "ESM skin subpath failed");',
       "const req = createRequire(import.meta.url);",
       'const cjs = req("@lcdkhoa/design-tokens");',
       'assert.equal(cjs.getSkin("ink-mist").id, "ink-mist", "CJS getSkin failed");',
+      'const cjsInkMist = req("@lcdkhoa/design-tokens/skins/ink-mist");',
+      'assert.equal(cjsInkMist.default.id, "ink-mist", "CJS skin subpath failed");',
       'const cssPath = req.resolve("@lcdkhoa/design-tokens/css/ink-mist.css");',
       'assert.ok(cssPath.endsWith("ink-mist.css"), `Unexpected CSS path: ${cssPath}`);',
     ].join("\n"),
@@ -121,8 +125,47 @@ try {
     );
   }
 
+  // Verify CJS default import typing and runtime under node16 + esModuleInterop.
+  const cjsOutDir = join(appDir, "cjs-out");
+  writeFileSync(
+    join(appDir, "skin-cjs.cts"),
+    [
+      'import type { Skin } from "@lcdkhoa/design-tokens";',
+      'import inkMist from "@lcdkhoa/design-tokens/skins/ink-mist";',
+      "const skin: Skin = inkMist;",
+      'if (skin.id !== "ink-mist") {',
+      "  throw new Error(`CJS esModuleInterop default import failed: got ${skin.id}`);",
+      "}",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  execFileSync(
+    process.execPath,
+    [
+      tscBin,
+      "--module",
+      "node16",
+      "--moduleResolution",
+      "node16",
+      "--esModuleInterop",
+      "--strict",
+      "--outDir",
+      cjsOutDir,
+      join(appDir, "skin-cjs.cts"),
+    ],
+    {
+      cwd: appDir,
+      stdio: "inherit",
+    },
+  );
+  execFileSync(process.execPath, [join(cjsOutDir, "skin-cjs.cjs")], {
+    cwd: appDir,
+    stdio: "inherit",
+  });
+
   console.log(
-    "smoke-pack passed: ESM, CJS, CSS export, TypeScript CSS imports, and tarball contents verified.",
+    "smoke-pack passed: ESM, CJS (including node16 esModuleInterop), CSS export, TypeScript CSS imports, and tarball contents verified.",
   );
 } finally {
   rmSync(tempDir, { recursive: true, force: true });

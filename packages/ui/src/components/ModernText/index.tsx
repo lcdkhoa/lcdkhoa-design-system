@@ -13,6 +13,8 @@ export type ModernTextVariant =
   | "body1"
   | "body2"
   | "body3"
+  | "button"
+  | "overline"
   | "caption"
   | "caption1"
   | "caption2"
@@ -41,7 +43,9 @@ function defaultTag(variant: ModernTextVariant): ModernTextElement {
   ) {
     return variant;
   }
-  if (variant.startsWith("caption")) return "span";
+  if (variant.startsWith("caption") || variant === "overline" || variant === "button") {
+    return "span";
+  }
   return "p";
 }
 

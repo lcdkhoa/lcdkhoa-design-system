@@ -107,4 +107,104 @@ describe("skinCssVars", () => {
       }
     }
   });
+
+  it.each(["light", "dark"] as const)(
+    "applies Ink & Mist type scale overrides in %s while keeping caption default",
+    (scheme) => {
+      const v = skinCssVars(getSkin("ink-mist"), { scheme });
+      expect(v["--lh-h1"]).toBe("3rem");
+      expect(v["--lh-heading-wt-1"]).toBe("700");
+      expect(v["--lh-type-h1-leading"]).toBe("1.2");
+      expect(v["--lh-type-h1-tracking"]).toBe("-0.02em");
+      expect(v["--lh-h2"]).toBe("2.5rem");
+      expect(v["--lh-heading-wt"]).toBe("700");
+      expect(v["--lh-type-h2-leading"]).toBe("1.3");
+      expect(v["--lh-type-h2-tracking"]).toBe("-0.01em");
+      expect(v["--lh-h3"]).toBe("2rem");
+      expect(v["--lh-type-h3-leading"]).toBe("1.3");
+      expect(v["--lh-type-h3-tracking"]).toBe("-0.01em");
+      expect(v["--lh-h4"]).toBe("1.75rem");
+      expect(v["--lh-type-h4-leading"]).toBe("1.4");
+      expect(v["--lh-type-h4-tracking"]).toBe("normal");
+      expect(v["--lh-type-h5-size"]).toBe("1.5rem");
+      expect(v["--lh-type-h5-weight"]).toBe("700");
+      expect(v["--lh-type-h5-leading"]).toBe("1.4");
+      expect(v["--lh-type-h5-tracking"]).toBe("normal");
+      expect(v["--lh-type-h6-size"]).toBe("1.25rem");
+      expect(v["--lh-type-h6-weight"]).toBe("700");
+      expect(v["--lh-type-h6-leading"]).toBe("1.5");
+      expect(v["--lh-type-h6-tracking"]).toBe("normal");
+      expect(v["--lh-type-body1-size"]).toBe("1rem");
+      expect(v["--lh-type-body1-weight"]).toBe("400");
+      expect(v["--lh-type-body1-leading"]).toBe("1.7");
+      expect(v["--lh-type-body1-tracking"]).toBe("0.01em");
+      expect(v["--lh-type-body2-size"]).toBe("0.9375rem");
+      expect(v["--lh-type-body2-weight"]).toBe("400");
+      expect(v["--lh-type-body2-leading"]).toBe("1.7");
+      expect(v["--lh-type-body2-tracking"]).toBe("0.01em");
+      expect(v["--lh-type-body3-size"]).toBe("0.75rem");
+      expect(v["--lh-type-body3-weight"]).toBe("400");
+      expect(v["--lh-type-body3-leading"]).toBe("1.6");
+      expect(v["--lh-type-body3-tracking"]).toBe("normal");
+      expect(v["--lh-type-caption-size"]).toBe("0.8125rem");
+    },
+  );
+
+  it("lets a valid shapePatch.typeRatio override the skin heading scale", () => {
+    const skin = getSkin("ink-mist");
+    const patched = skinCssVars(skin, { shapePatch: { typeRatio: 1.2 } });
+    expect(patched["--lh-h1"]).toBe("2.375rem");
+    expect(patched["--lh-heading-wt-1"]).toBe("700");
+    expect(patched["--lh-heading-wt"]).toBe("600");
+
+    const invalid = skinCssVars(skin, {
+      shapePatch: { typeRatio: 1.5 as never },
+    });
+    expect(invalid["--lh-h1"]).toBe("3rem");
+    expect(invalid["--lh-heading-wt"]).toBe("700");
+
+    const undef = skinCssVars(skin, { shapePatch: { typeRatio: undefined } });
+    expect(undef["--lh-h1"]).toBe("3rem");
+    expect(undef["--lh-heading-wt"]).toBe("700");
+  });
+
+  it("requires h2, h3 and h4 to all declare the same weight when any of them does", () => {
+    for (const id of SKIN_IDS) {
+      const t = getSkin(id).type;
+      if (!t) continue;
+      const weights = [t.h2?.weight, t.h3?.weight, t.h4?.weight];
+      const declared = weights.filter((w): w is string => w !== undefined);
+      if (declared.length > 0) {
+        expect(declared, `${id} must declare weight on all of h2, h3, h4`).toHaveLength(3);
+        expect(new Set(declared).size, `${id} h2/h3/h4 weights must match`).toBe(1);
+      }
+    }
+  });
+
+  it("keeps defaults and emits no undefined values when skin.type heading roles are partial or empty", () => {
+    const base = getSkin("nha-nho");
+    const baseVars = skinCssVars(base);
+    const partialSkin = {
+      ...base,
+      type: {
+        h1: { size: "3rem" },
+        h2: {},
+        h3: { leading: "1.25" },
+        h4: { weight: "700" },
+      },
+    };
+    const v = skinCssVars(partialSkin);
+    for (const [k, val] of Object.entries(v)) {
+      expect(val, `${k} must be defined`).toBeDefined();
+      expect(val, `${k} must not be literal undefined`).not.toBe("undefined");
+    }
+    expect(v["--lh-h1"]).toBe("3rem");
+    expect(v["--lh-heading-wt-1"]).toBe(baseVars["--lh-heading-wt-1"]);
+    expect(v["--lh-h2"]).toBe(baseVars["--lh-h2"]);
+    expect(v["--lh-type-h2-leading"]).toBe(baseVars["--lh-type-h2-leading"]);
+    expect(v["--lh-h3"]).toBe(baseVars["--lh-h3"]);
+    expect(v["--lh-type-h3-leading"]).toBe("1.25");
+    expect(v["--lh-h4"]).toBe(baseVars["--lh-h4"]);
+    expect(v["--lh-heading-wt"]).toBe("700");
+  });
 });

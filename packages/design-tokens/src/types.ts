@@ -1,5 +1,6 @@
 import type { PagePatternKey } from "./page-pattern";
 import type { ShapeTokens } from "./shape";
+import type { SkinTypeScale } from "./type-scale";
 
 export type Scheme = "light" | "dark";
 
@@ -92,5 +93,6 @@ export interface Skin {
   /** Font family stacks referencing app-supplied CSS variables (e.g. `--font-plex-mono`). */
   fonts: { display: string; body: string; mono: string };
   shape: SkinShape;
+  type?: SkinTypeScale;
   dark?: SkinDark;
 }

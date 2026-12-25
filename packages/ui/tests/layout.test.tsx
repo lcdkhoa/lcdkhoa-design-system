@@ -28,6 +28,8 @@ describe("ModernText", () => {
         <ModernText variant="caption1">Caption1</ModernText>
         <ModernText variant="caption2">Caption2</ModernText>
         <ModernText variant="caption3">Caption3</ModernText>
+        <ModernText variant="overline">Overline</ModernText>
+        <ModernText variant="button">ButtonLabel</ModernText>
         <ModernText variant="subtitle1">Sub1</ModernText>
         <ModernText variant="body1">Body1</ModernText>
         <ModernText variant="body2" as="div">
@@ -46,6 +48,8 @@ describe("ModernText", () => {
     expect(screen.getByText("Caption1").tagName).toBe("SPAN");
     expect(screen.getByText("Caption2").tagName).toBe("SPAN");
     expect(screen.getByText("Caption3").tagName).toBe("SPAN");
+    expect(screen.getByText("Overline").tagName).toBe("SPAN");
+    expect(screen.getByText("ButtonLabel").tagName).toBe("SPAN");
     expect(screen.getByText("Sub1").tagName).toBe("P");
     expect(screen.getByText("Body1").tagName).toBe("P");
     expect(screen.getByText("Override").tagName).toBe("DIV");

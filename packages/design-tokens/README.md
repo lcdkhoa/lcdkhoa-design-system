@@ -97,8 +97,9 @@ This package does not bundle or fetch webfonts. It references the following CSS 
 | ------------------------------------------------------------------------------------------ | --------------------- | ----------------------- |
 | `h1`                                                                                       | `var(--font-display)` | `--lh-heading-wt-1`     |
 | `h2`–`h4`                                                                                  | `var(--font-display)` | `--lh-heading-wt`       |
+| `h5`, `h6`                                                                                 | `var(--font-display)` | —                       |
 | `caption3`                                                                                 | `var(--font-mono)`    | —                       |
-| `h5`, `h6`, `body1`–`body3`, `subtitle1`, `subtitle2`, `button`, `caption`, `caption1`–`2` | `var(--font-body)`    | —                       |
+| `body1`–`body3`, `subtitle1`, `subtitle2`, `button`, `overline`, `caption`, `caption1`–`2` | `var(--font-body)`    | —                       |
 
 ### JavaScript / TypeScript API
 
@@ -109,6 +110,12 @@ const skin = getSkin("ink-mist");
 const scheme = resolveScheme(skin, "dark");
 const vars = skinCssVars(skin, { scheme });
 const css = skinCss(skin);
+```
+
+To import a single skin without pulling in the other six:
+
+```ts
+import inkMist from "@lcdkhoa/design-tokens/skins/ink-mist";
 ```
 
 ## License

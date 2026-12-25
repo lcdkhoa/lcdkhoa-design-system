@@ -132,7 +132,7 @@ export function skinCssVars(
     "--font-display": skin.fonts.display,
     "--font-body": skin.fonts.body,
     "--font-mono": skin.fonts.mono,
-    ...typeCssVars(),
+    ...typeCssVars(skin.type),
     ...toneVars,
     "--lh-state-hover": s.action.hover,
     "--lh-state-selected": s.action.selected,

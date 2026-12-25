@@ -42,6 +42,7 @@ const TYPE_ROLES = [
   "subtitle1",
   "subtitle2",
   "button",
+  "overline",
   "caption",
   "caption1",
   "caption2",
@@ -152,11 +153,17 @@ function TypographyScale() {
             <p
               style={{
                 margin: 0,
-                fontFamily: role === "caption3" ? "var(--font-mono)" : "var(--font-body)",
+                fontFamily:
+                  role === "caption3"
+                    ? "var(--font-mono)"
+                    : role === "h5" || role === "h6"
+                      ? "var(--font-display)"
+                      : "var(--font-body)",
                 fontSize: `var(--lh-type-${role}-size)`,
                 fontWeight: `var(--lh-type-${role}-weight)`,
                 lineHeight: `var(--lh-type-${role}-leading)`,
                 letterSpacing: `var(--lh-type-${role}-tracking)`,
+                textTransform: role === "overline" ? "uppercase" : undefined,
                 color: "var(--lh-text-primary)",
               }}
             >

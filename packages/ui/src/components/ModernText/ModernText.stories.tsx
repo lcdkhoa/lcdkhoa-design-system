@@ -13,6 +13,8 @@ const ALL_VARIANTS: ModernTextVariant[] = [
   "body1",
   "body2",
   "body3",
+  "button",
+  "overline",
   "caption",
   "caption1",
   "caption2",
