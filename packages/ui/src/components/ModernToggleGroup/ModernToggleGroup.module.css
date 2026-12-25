@@ -143,13 +143,22 @@
     color: HighlightText;
   }
 
-  .label * {
-    forced-color-adjust: auto;
+  .option:has(> .input:checked) .label *,
+  .option:has(> .input:disabled) .label * {
+    forced-color-adjust: none;
+    color: inherit;
+    background: transparent;
+    border-color: currentColor;
   }
 
   .option:has(> .input:disabled) {
     forced-color-adjust: none;
     color: GrayText;
+  }
+
+  .input:disabled {
+    forced-color-adjust: none;
+    border-color: GrayText;
   }
 
   .input:checked:disabled {

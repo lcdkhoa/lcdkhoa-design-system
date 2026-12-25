@@ -193,4 +193,99 @@ test.describe("ModernToggleGroup layout", () => {
     expect(smallH).toBeLessThanOrEqual(30);
     checkErrors();
   });
+
+  test("keeps nested label elements readable in forced colors without Canvas backplates", async ({
+    page,
+  }) => {
+    await page.emulateMedia({ forcedColors: "active" });
+    const checkErrors = await openStory(page, "ui-moderntogglegroup--default");
+
+    const systemColors = await page.evaluate(() => {
+      const probe = (color: string) => {
+        const el = document.createElement("span");
+        el.style.forcedColorAdjust = "none";
+        el.style.color = color;
+        document.body.appendChild(el);
+        const computed = getComputedStyle(el).color;
+        el.remove();
+        return computed;
+      };
+      return {
+        highlightText: probe("HighlightText"),
+        grayText: probe("GrayText"),
+      };
+    });
+
+    const isTransparent = (bg: string) =>
+      bg === "transparent" || /^rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0(?:\.0+)?\s*\)$/.test(bg);
+
+    const chipGroup = page.getByRole("radiogroup", { name: "Có ModernChip trong nhãn" });
+    const selectedLabel = chipGroup.locator('label:has(> input:checked) [class*="label"]').first();
+    const selectedChecks = await selectedLabel.evaluate((root) => {
+      const results: Array<{ tag: string; color: string; bg: string; fca: string }> = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      const seen = new Set<Element>();
+      while ((node = walker.nextNode())) {
+        if (!node.textContent?.trim()) continue;
+        const el = node.parentElement;
+        if (!el || seen.has(el)) continue;
+        seen.add(el);
+        const cs = getComputedStyle(el);
+        results.push({
+          tag: el.tagName,
+          color: cs.color,
+          bg: cs.backgroundColor,
+          fca: cs.forcedColorAdjust,
+        });
+      }
+      return results;
+    });
+    expect(selectedChecks.length).toBeGreaterThanOrEqual(2);
+    for (const item of selectedChecks) {
+      expect(item.fca, `selected ${item.tag} forced-color-adjust must be none`).toBe("none");
+      expect(item.color, `selected ${item.tag} color must be HighlightText`).toBe(
+        systemColors.highlightText,
+      );
+      expect(
+        isTransparent(item.bg),
+        `selected ${item.tag} background must be transparent (got ${item.bg})`,
+      ).toBe(true);
+    }
+
+    const disabledGroup = page.getByRole("radiogroup", { name: "Nhóm khoá" });
+    const disabledLabel = disabledGroup
+      .locator('label:has(> input:checked) [class*="label"]')
+      .first();
+    const disabledChecks = await disabledLabel.evaluate((root) => {
+      const results: Array<{ tag: string; color: string; bg: string; fca: string }> = [];
+      const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      let node: Node | null;
+      const seen = new Set<Element>();
+      while ((node = walker.nextNode())) {
+        if (!node.textContent?.trim()) continue;
+        const el = node.parentElement;
+        if (!el || seen.has(el)) continue;
+        seen.add(el);
+        const cs = getComputedStyle(el);
+        results.push({
+          tag: el.tagName,
+          color: cs.color,
+          bg: cs.backgroundColor,
+          fca: cs.forcedColorAdjust,
+        });
+      }
+      return results;
+    });
+    expect(disabledChecks.length).toBeGreaterThanOrEqual(1);
+    for (const item of disabledChecks) {
+      expect(item.fca, `disabled ${item.tag} forced-color-adjust must be none`).toBe("none");
+      expect(item.color, `disabled ${item.tag} color must be GrayText`).toBe(systemColors.grayText);
+      expect(
+        isTransparent(item.bg),
+        `disabled ${item.tag} background must be transparent (got ${item.bg})`,
+      ).toBe(true);
+    }
+    checkErrors();
+  });
 });
