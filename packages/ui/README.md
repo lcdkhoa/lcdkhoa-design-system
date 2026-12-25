@@ -235,6 +235,10 @@ const { register, control, handleSubmit } = useForm({
 - Inside a foil `ModernStubCard`, unfilled buttons (`secondary`, `ghost`), icon buttons, `ModernCopyButton`, and the focus ring adopt the foil's text colour. Nesting a `ModernStubCard` inside another `ModernStubCard` is not supported.
 - Pass multiple actions to `ModernPanel` or `ModernPageHeader` as a fragment (`<>...</>`) so individual controls can wrap on narrow widths.
 
+## `ModernChip` as a link
+
+Pass `href` (with `target` and `rel` when needed) and the chip renders through the provider's `LinkComponent`. `target="_blank"` gets `rel="noopener noreferrer"` unless you set `rel`. A link chip cannot have `onDelete`, and `selected` only changes how it looks: a link is not a toggle, so it gets no `aria-pressed`.
+
 ## `asChild`
 
 `ModernButton` and `ModernIconButton` support `asChild` to merge button styles, icons, loading spinners, and inert-state guards onto a single child element (such as a `<label>` or custom router link) without nesting interactive elements:
@@ -316,6 +320,8 @@ Default strings for overlays live on `ModernMessages`: `messages.locked` ("Đã 
   <ModernTextField autoFocus label="Title" />
 </ModernDialog>
 ```
+
+`fullScreen` covers the screen at every width and wins over `maxWidth`, `width`, `height` and `fullScreenBelow`. `hideHeader` removes the header bar with its `icon` and `showClose` button; `title` still names the dialog for screen readers. With `hideHeader`, put your own visible close button in the content, because the library does not draw one.
 
 - **`ModernFormDrawer`** — right-side drawer sharing the same modal rules as `ModernDialog` (`onClose` only asks, Escape respects `stopPropagation()`, `autoFocus` sets initial focus). Compose the body with `ModernDrawerSection`.
 
