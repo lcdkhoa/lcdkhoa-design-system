@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHAPE_VAR_NAMES, shapeCssVars } from "../src/shape";
+import { inkMist } from "../src/skins/ink-mist";
 import { sampleSkin as sample } from "./helpers/sample-skin";
 
 describe("shapeCssVars", () => {
@@ -163,5 +164,20 @@ describe("shapeCssVars", () => {
       radiusScale: Number.NaN,
     } as unknown as Parameters<typeof shapeCssVars>[1];
     expect(shapeCssVars(sample, badPatch)).toEqual(shapeCssVars(sample));
+  });
+
+  it("applies skin.type heading overrides in shapeCssVars unless typeRatio is patched", () => {
+    const scaled = shapeCssVars(inkMist, { radiusScale: 0.5 });
+    expect(scaled["--lh-h1"]).toBe("3rem");
+    expect(scaled["--lh-h2"]).toBe("2.5rem");
+    expect(scaled["--lh-h3"]).toBe("2rem");
+    expect(scaled["--lh-h4"]).toBe("1.75rem");
+    expect(scaled["--lh-heading-wt-1"]).toBe("700");
+    expect(scaled["--lh-heading-wt"]).toBe("700");
+
+    const patched = shapeCssVars(inkMist, { typeRatio: 1.2 });
+    expect(patched["--lh-h1"]).toBe("2.375rem");
+    expect(patched["--lh-heading-wt-1"]).toBe("700");
+    expect(patched["--lh-heading-wt"]).toBe("600");
   });
 });

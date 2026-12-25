@@ -125,8 +125,47 @@ try {
     );
   }
 
+  // Verify CJS default import typing and runtime under node16 + esModuleInterop.
+  const cjsOutDir = join(appDir, "cjs-out");
+  writeFileSync(
+    join(appDir, "skin-cjs.cts"),
+    [
+      'import type { Skin } from "@lcdkhoa/design-tokens";',
+      'import inkMist from "@lcdkhoa/design-tokens/skins/ink-mist";',
+      "const skin: Skin = inkMist;",
+      'if (skin.id !== "ink-mist") {',
+      "  throw new Error(`CJS esModuleInterop default import failed: got ${skin.id}`);",
+      "}",
+      "",
+    ].join("\n"),
+    "utf8",
+  );
+  execFileSync(
+    process.execPath,
+    [
+      tscBin,
+      "--module",
+      "node16",
+      "--moduleResolution",
+      "node16",
+      "--esModuleInterop",
+      "--strict",
+      "--outDir",
+      cjsOutDir,
+      join(appDir, "skin-cjs.cts"),
+    ],
+    {
+      cwd: appDir,
+      stdio: "inherit",
+    },
+  );
+  execFileSync(process.execPath, [join(cjsOutDir, "skin-cjs.cjs")], {
+    cwd: appDir,
+    stdio: "inherit",
+  });
+
   console.log(
-    "smoke-pack passed: ESM, CJS, CSS export, TypeScript CSS imports, and tarball contents verified.",
+    "smoke-pack passed: ESM, CJS (including node16 esModuleInterop), CSS export, TypeScript CSS imports, and tarball contents verified.",
   );
 } finally {
   rmSync(tempDir, { recursive: true, force: true });

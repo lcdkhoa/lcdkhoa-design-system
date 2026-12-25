@@ -168,17 +168,43 @@ describe("skinCssVars", () => {
     expect(undef["--lh-heading-wt"]).toBe("700");
   });
 
-  it("keeps h2, h3 and h4 weights aligned for every skin declaring type", () => {
+  it("requires h2, h3 and h4 to all declare the same weight when any of them does", () => {
     for (const id of SKIN_IDS) {
       const t = getSkin(id).type;
       if (!t) continue;
-      const w2 = t.h2?.weight;
-      const w3 = t.h3?.weight;
-      const w4 = t.h4?.weight;
-      const weights = [w2, w3, w4].filter((w) => w !== undefined);
-      if (weights.length > 0) {
-        expect(new Set(weights).size, `${id} h2/h3/h4 weights must match`).toBe(1);
+      const weights = [t.h2?.weight, t.h3?.weight, t.h4?.weight];
+      const declared = weights.filter((w): w is string => w !== undefined);
+      if (declared.length > 0) {
+        expect(declared, `${id} must declare weight on all of h2, h3, h4`).toHaveLength(3);
+        expect(new Set(declared).size, `${id} h2/h3/h4 weights must match`).toBe(1);
       }
     }
+  });
+
+  it("keeps defaults and emits no undefined values when skin.type heading roles are partial or empty", () => {
+    const base = getSkin("nha-nho");
+    const baseVars = skinCssVars(base);
+    const partialSkin = {
+      ...base,
+      type: {
+        h1: { size: "3rem" },
+        h2: {},
+        h3: { leading: "1.25" },
+        h4: { weight: "700" },
+      },
+    };
+    const v = skinCssVars(partialSkin);
+    for (const [k, val] of Object.entries(v)) {
+      expect(val, `${k} must be defined`).toBeDefined();
+      expect(val, `${k} must not be literal undefined`).not.toBe("undefined");
+    }
+    expect(v["--lh-h1"]).toBe("3rem");
+    expect(v["--lh-heading-wt-1"]).toBe(baseVars["--lh-heading-wt-1"]);
+    expect(v["--lh-h2"]).toBe(baseVars["--lh-h2"]);
+    expect(v["--lh-type-h2-leading"]).toBe(baseVars["--lh-type-h2-leading"]);
+    expect(v["--lh-h3"]).toBe(baseVars["--lh-h3"]);
+    expect(v["--lh-type-h3-leading"]).toBe("1.25");
+    expect(v["--lh-h4"]).toBe(baseVars["--lh-h4"]);
+    expect(v["--lh-heading-wt"]).toBe("700");
   });
 });

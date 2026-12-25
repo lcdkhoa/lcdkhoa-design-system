@@ -97,8 +97,9 @@ This package does not bundle or fetch webfonts. It references the following CSS 
 | ------------------------------------------------------------------------------------------ | --------------------- | ----------------------- |
 | `h1`                                                                                       | `var(--font-display)` | `--lh-heading-wt-1`     |
 | `h2`–`h4`                                                                                  | `var(--font-display)` | `--lh-heading-wt`       |
+| `h5`, `h6`                                                                                 | `var(--font-display)` | —                       |
 | `caption3`                                                                                 | `var(--font-mono)`    | —                       |
-| `h5`, `h6`, `body1`–`body3`, `subtitle1`, `subtitle2`, `button`, `caption`, `caption1`–`2` | `var(--font-body)`    | —                       |
+| `body1`–`body3`, `subtitle1`, `subtitle2`, `button`, `overline`, `caption`, `caption1`–`2` | `var(--font-body)`    | —                       |
 
 ### JavaScript / TypeScript API
 

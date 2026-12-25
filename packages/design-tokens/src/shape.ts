@@ -32,7 +32,10 @@ export type ShapeTokens = {
 };
 
 export type ShapePatch = Partial<ShapeTokens>;
-export type ShapeSource = Pick<Skin, "shape" | "semantic" | "ramps" | "shadowRgbLight" | "dark">;
+export type ShapeSource = Pick<
+  Skin,
+  "shape" | "semantic" | "ramps" | "shadowRgbLight" | "dark" | "type"
+>;
 
 const DENSITY_MAP: Record<Density, string> = {
   compact: "0.75",
@@ -72,6 +75,10 @@ export const SHAPE_VAR_NAMES: readonly string[] = Object.freeze([
   "--lh-heading-wt",
 ]);
 
+function isValidTypeRatio(value: unknown): value is TypeRatio {
+  return TYPE_RATIOS.includes(value as TypeRatio);
+}
+
 function pickAllowed<T>(allowed: readonly T[], value: unknown, fallback: T): T {
   return allowed.includes(value as T) ? (value as T) : fallback;
 }
@@ -95,7 +102,7 @@ export function resolveShape(base: SkinShape, patch?: ShapePatch | null): SkinSh
     shadowStyle: pickAllowed(SHADOW_STYLES, patch.shadowStyle, base.shadowStyle),
     surface: pickAllowed(SURFACES, patch.surface, base.surface),
     density: pickAllowed(DENSITIES, patch.density, base.density),
-    typeRatio: pickAllowed(TYPE_RATIOS, patch.typeRatio, base.typeRatio),
+    typeRatio: isValidTypeRatio(patch.typeRatio) ? patch.typeRatio : base.typeRatio,
   };
 }
 
@@ -151,6 +158,8 @@ export function shapeCssVars(
 
   const [h1, h2, h3, h4] = TYPE_SCALES[s.typeRatio];
   const isHeavyHeading = s.typeRatio === 1.333;
+  const t = isValidTypeRatio(patch?.typeRatio) ? undefined : skin.type;
+  const hWeight = t?.h2?.weight ?? t?.h3?.weight ?? t?.h4?.weight;
 
   return {
     "--lh-radius-xs": `${r.xs}px`,
@@ -170,11 +179,11 @@ export function shapeCssVars(
     "--lh-card-bg": s.surface === "filled" ? semantic.background.body : semantic.background.paper,
     "--lh-shadow-btn": s.shadowStyle === "hard" ? `2px 2px 0 ${ink}` : "none",
     "--lh-density": DENSITY_MAP[s.density],
-    "--lh-h1": h1,
-    "--lh-h2": h2,
-    "--lh-h3": h3,
-    "--lh-h4": h4,
-    "--lh-heading-wt-1": isHeavyHeading ? "800" : "700",
-    "--lh-heading-wt": isHeavyHeading ? "700" : "600",
+    "--lh-h1": t?.h1?.size !== undefined ? t.h1.size : h1,
+    "--lh-h2": t?.h2?.size !== undefined ? t.h2.size : h2,
+    "--lh-h3": t?.h3?.size !== undefined ? t.h3.size : h3,
+    "--lh-h4": t?.h4?.size !== undefined ? t.h4.size : h4,
+    "--lh-heading-wt-1": t?.h1?.weight !== undefined ? t.h1.weight : isHeavyHeading ? "800" : "700",
+    "--lh-heading-wt": hWeight !== undefined ? hWeight : isHeavyHeading ? "700" : "600",
   };
 }
