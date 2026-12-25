@@ -690,24 +690,112 @@ describe("ModernPopover with anchor", () => {
     }
   });
 
-  it("does not take focus back when something else has it", async () => {
-    const buttonRef = createRef<HTMLButtonElement>();
-    const inputRef = createRef<HTMLInputElement>();
-    function FocusMovesAway() {
-      useEffect(() => {
-        buttonRef.current?.focus();
-        inputRef.current?.focus();
-      }, []);
+  it("does not take focus when the trigger disappears and comes back", async () => {
+    function ToggleableTrigger({
+      hidden,
+      ref,
+      ...props
+    }: ComponentProps<"button"> & { hidden?: boolean }) {
+      if (hidden) return null;
+      return <button type="button" ref={ref} {...props} />;
+    }
+
+    function Harness({ hidden }: { hidden: boolean }) {
+      const anchorRef = useRef<HTMLDivElement>(null);
       return (
-        <div>
-          <AnchoredField buttonRef={buttonRef} />
-          <input ref={inputRef} aria-label="Other field" />
+        <div ref={anchorRef}>
+          <ModernPopover
+            anchor={anchorRef}
+            width="anchor"
+            trigger={<ToggleableTrigger hidden={hidden}>History</ToggleableTrigger>}
+          >
+            <button type="button">First URL</button>
+          </ModernPopover>
         </div>
       );
     }
-    render(<FocusMovesAway />);
+
+    const { rerender } = render(<Harness hidden={false} />);
     await waitForTick();
-    expect(document.activeElement).toBe(inputRef.current);
+    const trigger = screen.getByRole("button", { name: "History" });
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    rerender(<Harness hidden />);
+    await waitForTick();
+    rerender(<Harness hidden={false} />);
+    await waitForTick();
+
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("leaves focus alone when the app swaps the trigger without an anchor", async () => {
+    const { rerender } = render(
+      <ModernPopover
+        width={240}
+        trigger={
+          <button key="first" type="button">
+            History
+          </button>
+        }
+      >
+        <button type="button">First URL</button>
+      </ModernPopover>,
+    );
+    const initial = screen.getByRole("button", { name: "History" });
+    initial.focus();
+    expect(document.activeElement).toBe(initial);
+
+    rerender(
+      <ModernPopover
+        width={240}
+        trigger={
+          <button key="second" type="button">
+            History
+          </button>
+        }
+      >
+        <button type="button">First URL</button>
+      </ModernPopover>,
+    );
+    await waitForTick();
+
+    const current = screen.getByRole("button", { name: "History" });
+    expect(current).not.toBe(initial);
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("does not take focus from a field that gets it in the same update", async () => {
+    function Harness({ swapped }: { swapped: boolean }) {
+      const anchorRef = useRef<HTMLDivElement>(null);
+      return (
+        <div ref={anchorRef}>
+          {swapped && <input autoFocus aria-label="New field" />}
+          <ModernPopover
+            anchor={anchorRef}
+            width="anchor"
+            trigger={
+              <button key={swapped ? "second" : "first"} type="button">
+                History
+              </button>
+            }
+          >
+            <button type="button">First URL</button>
+          </ModernPopover>
+        </div>
+      );
+    }
+
+    const { rerender } = render(<Harness swapped={false} />);
+    await waitForTick();
+    const trigger = screen.getByRole("button", { name: "History" });
+    trigger.focus();
+    expect(document.activeElement).toBe(trigger);
+
+    rerender(<Harness swapped />);
+    await waitForTick();
+
+    expect(document.activeElement).toBe(screen.getByRole("textbox", { name: "New field" }));
   });
 
   it("names the panel from the trigger and returns focus to it", async () => {
