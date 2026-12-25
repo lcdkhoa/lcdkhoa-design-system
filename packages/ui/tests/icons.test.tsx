@@ -13,6 +13,14 @@ const NEW_ICONS: ReadonlyArray<{ exportName: string; iconName: IconName }> = [
   { exportName: "SaveIcon", iconName: "save" },
   { exportName: "VolumeIcon", iconName: "volume" },
   { exportName: "VolumeOffIcon", iconName: "volume-off" },
+  { exportName: "MailIcon", iconName: "mail" },
+  { exportName: "ShareIcon", iconName: "share" },
+  { exportName: "LinkIcon", iconName: "link" },
+  { exportName: "UnlockIcon", iconName: "unlock" },
+  { exportName: "ShieldIcon", iconName: "shield" },
+  { exportName: "RewindIcon", iconName: "rewind" },
+  { exportName: "FastForwardIcon", iconName: "fast-forward" },
+  { exportName: "InboxIcon", iconName: "inbox" },
 ];
 
 describe("Step 6b icons", () => {
