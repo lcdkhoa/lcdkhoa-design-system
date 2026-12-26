@@ -14,6 +14,7 @@ import {
 } from "react";
 import { hasContent } from "../../internal/hasContent";
 import { Tooltip, type TooltipPlacement } from "../../internal/Tooltip";
+import { withFallbackId } from "../../internal/withFallbackId";
 
 export type ModernTooltipPlacement = TooltipPlacement;
 
@@ -142,7 +143,9 @@ export function ModernTooltip(props: ModernTooltipProps) {
         onBlur={handleBlur}
         ref={setComposedRef}
       >
-        {children}
+        {typeof slotProps.id === "string" && slotProps.id.length > 0
+          ? withFallbackId(children, slotProps.id)
+          : children}
       </Slot>
     </Tooltip>
   );

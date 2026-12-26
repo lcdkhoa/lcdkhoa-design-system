@@ -19,6 +19,7 @@ import { overlayEventBlockers } from "../../internal/overlayEvents";
 import { useLayerOpen } from "../../internal/useLayerOpen";
 import { useTapDismiss } from "../../internal/useTapDismiss";
 import { useTriggerId } from "../../internal/useTriggerId";
+import { withFallbackId } from "../../internal/withFallbackId";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernMenu.module.css";
 
@@ -269,7 +270,7 @@ export function ModernMenu({
         onPointerDown={handleTriggerPointerDown}
         onClick={handleTriggerClick}
       >
-        {trigger}
+        {withFallbackId(trigger, triggerId)}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal container={portalContainer ?? undefined}>
         <DropdownMenu.Content
