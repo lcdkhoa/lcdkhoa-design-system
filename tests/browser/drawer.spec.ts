@@ -160,6 +160,10 @@ test.describe("ModernDrawer layout and behavior", () => {
       );
       const trigger = page.getByRole("button", { name: triggerName });
       await expect(trigger).toBeVisible();
+      // Freeze CSS animations so getAnimations() still reports them on a busy machine.
+      await page.addStyleTag({
+        content: "*, *::before, *::after { animation-play-state: paused !important; }",
+      });
       await trigger.click();
       const dialog = page.getByRole("dialog").first();
       await expect(dialog).toBeAttached();
