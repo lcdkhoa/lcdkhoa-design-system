@@ -21,6 +21,7 @@ import styles from "./PopoverShell.module.css";
 import { useLayerOpen } from "./useLayerOpen";
 import { useOutsidePress } from "./useOutsidePress";
 import { useTriggerId } from "./useTriggerId";
+import { withFallbackId } from "./withFallbackId";
 
 export interface PopoverShellProps {
   trigger: ReactElement;
@@ -97,7 +98,7 @@ export function PopoverShell({
       }) as RefObject<HTMLElement>,
     [anchor],
   );
-  const triggerId = useTriggerId(trigger, triggerRef);
+  const { triggerId, labelId } = useTriggerId(trigger, triggerRef);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
 
@@ -136,7 +137,7 @@ export function PopoverShell({
     <Popover.Root open={renderedOpen} onOpenChange={setOpen} modal={modal}>
       {anchor && <Popover.Anchor virtualRef={anchorRef} />}
       <Popover.Trigger asChild id={triggerId} ref={setTriggerRef}>
-        {trigger}
+        {withFallbackId(trigger, triggerId)}
       </Popover.Trigger>
       <Popover.Portal container={portalContainer ?? undefined}>
         <Popover.Content
@@ -150,7 +151,7 @@ export function PopoverShell({
             ...style,
           }}
           aria-label={ariaLabel}
-          aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
+          aria-labelledby={ariaLabel !== undefined ? undefined : labelId}
           onOpenAutoFocus={
             focusPanel
               ? (event) => {

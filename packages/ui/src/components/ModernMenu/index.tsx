@@ -19,6 +19,7 @@ import { overlayEventBlockers } from "../../internal/overlayEvents";
 import { useLayerOpen } from "../../internal/useLayerOpen";
 import { useTapDismiss } from "../../internal/useTapDismiss";
 import { useTriggerId } from "../../internal/useTriggerId";
+import { withFallbackId } from "../../internal/withFallbackId";
 import { useModernUI } from "../../provider/ModernUIProvider";
 import styles from "./ModernMenu.module.css";
 
@@ -140,7 +141,7 @@ export function ModernMenu({
 }: ModernMenuProps) {
   const { LinkComponent, portalContainer } = useModernUI();
   const triggerRef = useRef<HTMLButtonElement | null>(null);
-  const triggerId = useTriggerId(trigger, triggerRef);
+  const { triggerId, labelId } = useTriggerId(trigger, triggerRef);
   const headerId = useId();
   const baseLabelId = useId();
 
@@ -269,7 +270,7 @@ export function ModernMenu({
         onPointerDown={handleTriggerPointerDown}
         onClick={handleTriggerClick}
       >
-        {trigger}
+        {withFallbackId(trigger, triggerId)}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal container={portalContainer ?? undefined}>
         <DropdownMenu.Content
@@ -279,7 +280,7 @@ export function ModernMenu({
           align={align}
           loop
           aria-label={ariaLabel}
-          aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
+          aria-labelledby={ariaLabel !== undefined ? undefined : labelId}
           aria-describedby={showHeader ? headerId : undefined}
           className={contentClassName}
           style={{ minWidth, ...style }}

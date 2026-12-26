@@ -13,6 +13,7 @@ import {
 } from "react";
 import { useModernUI } from "../provider/ModernUIProvider";
 import styles from "./ActionElement.module.css";
+import { withFallbackId } from "./withFallbackId";
 
 export interface ActionElementProps {
   asChild: boolean;
@@ -105,6 +106,7 @@ export function ActionElement({
       } else if (Object.keys(overrides).length > 0) {
         child = cloneElement(childEl, overrides);
       }
+      child = withFallbackId(child, rest.id);
     }
 
     const slotProps: Record<string, unknown> = {
