@@ -4,7 +4,10 @@ import { cloneElement, isValidElement, type ReactElement } from "react";
  * Radix Slot merges `{ ...slotProps, ...childProps }`, so a child `id` of `undefined` or `""`
  * would override the generated trigger id passed through `asChild`.
  */
-export function withFallbackId(element: ReactElement, fallbackId: string): ReactElement {
+export function withFallbackId(element: ReactElement, fallbackId: unknown): ReactElement {
+  if (typeof fallbackId !== "string" || fallbackId.length === 0) {
+    return element;
+  }
   const candidate = element as ReactElement<{ id?: unknown }>;
   if (
     isValidElement(candidate) &&

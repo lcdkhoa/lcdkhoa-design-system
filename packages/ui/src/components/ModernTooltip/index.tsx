@@ -143,9 +143,7 @@ export function ModernTooltip(props: ModernTooltipProps) {
         onBlur={handleBlur}
         ref={setComposedRef}
       >
-        {typeof slotProps.id === "string" && slotProps.id.length > 0
-          ? withFallbackId(children, slotProps.id)
-          : children}
+        {withFallbackId(children, slotProps.id)}
       </Slot>
     </Tooltip>
   );

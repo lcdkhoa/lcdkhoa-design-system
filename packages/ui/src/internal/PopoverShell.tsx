@@ -98,7 +98,7 @@ export function PopoverShell({
       }) as RefObject<HTMLElement>,
     [anchor],
   );
-  const triggerId = useTriggerId(trigger, triggerRef);
+  const { triggerId, labelId } = useTriggerId(trigger, triggerRef);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const unregisterRef = useRef<(() => void) | null>(null);
 
@@ -151,7 +151,7 @@ export function PopoverShell({
             ...style,
           }}
           aria-label={ariaLabel}
-          aria-labelledby={ariaLabel !== undefined ? undefined : triggerId}
+          aria-labelledby={ariaLabel !== undefined ? undefined : labelId}
           onOpenAutoFocus={
             focusPanel
               ? (event) => {
